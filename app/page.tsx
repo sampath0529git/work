@@ -190,7 +190,6 @@ export default function HomePage() {
   const featuredCards = [
     {
       title: 'Take Home Pay Calculator',
-      categoryLabel: 'Salary & Pay',
       href: '/take-home-pay-calculator/',
       description:
         'All-in-one 2026/27 UK PAYE net salary calculator supporting England, Wales, NI & Scottish tax bands, pensions, and student loans.',
@@ -214,7 +213,6 @@ export default function HomePage() {
     },
     {
       title: 'Self-Employed Tax Calculator',
-      categoryLabel: 'Self-Employed',
       href: '/self-employed-tax-calculator/',
       description:
         'Estimate Income Tax and Class 4/Class 2 National Insurance on UK sole trader and freelance profits, with optional PAYE salary.',
@@ -240,7 +238,6 @@ export default function HomePage() {
     },
     {
       title: 'VAT Calculator',
-      categoryLabel: 'Tax & NI',
       href: '/vat-calculator/',
       description:
         'Add or extract UK VAT from net or gross amounts across 20% standard, 5% reduced, or custom invoice rates with threshold warnings.',
@@ -258,7 +255,6 @@ export default function HomePage() {
     },
     {
       title: 'Annual Leave Calculator',
-      categoryLabel: 'Employment',
       href: '/annual-leave-calculator/',
       description:
         'Calculate statutory UK holiday entitlement in days or hours for full-time, part-time, irregular-hours, and part-year leavers.',
@@ -348,23 +344,19 @@ export default function HomePage() {
               <Link
                 key={tile.href}
                 href={tile.href}
-                className="group flex min-h-[68px] items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#007958]/60 hover:shadow-sm active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+                className="flex min-h-[68px] items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#007958]/50 focus-visible:outline-2 focus-visible:outline-[#005EB8]"
               >
                 <span
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105 ${tile.iconBg} ${tile.iconColor}`}
+                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tile.iconBg} ${tile.iconColor}`}
                 >
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[#172033] transition-colors group-hover:text-[#005EB8]">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-[#172033]">
                     {tile.title}
                   </span>
                   <span className="block truncate text-xs text-[#475569]">{tile.subtitle}</span>
                 </span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-[#94A3B8] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#005EB8]"
-                />
               </Link>
             );
           })}
@@ -384,15 +376,12 @@ export default function HomePage() {
           {featuredCards.map((card) => (
             <article
               key={card.href}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-xl border-[1.5px] border-[#FACC15] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#EAB308] hover:shadow-md active:translate-y-0 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-[#005EB8] has-[a:focus-visible]:ring-offset-2"
+              className="flex flex-col justify-between overflow-hidden rounded-xl border-[1.5px] border-[#FACC15] bg-white"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 pr-5 sm:pr-6">
-                  <span className="inline-block rounded-br-lg bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
-                    Featured
-                  </span>
-                  <span className="text-xs font-medium text-[#475569]">{card.categoryLabel}</span>
-                </div>
+                <span className="inline-block rounded-br-lg bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
+                  Featured
+                </span>
 
                 <div className="px-5 pb-4 pt-3 sm:px-6">
                   {/* 3 Metric Preview Tiles */}
@@ -400,7 +389,7 @@ export default function HomePage() {
                     {card.stats.map((stat) => (
                       <div
                         key={stat.label}
-                        className="rounded-lg bg-[#F4F7FA] px-2.5 py-2.5 text-center transition-colors group-hover:bg-[#EDF2F7]"
+                        className="rounded-lg bg-[#F4F7FA] px-2.5 py-2.5 text-center"
                       >
                         <p className="truncate text-[11px] font-medium text-[#475569]">
                           {stat.label}
@@ -412,11 +401,8 @@ export default function HomePage() {
                     ))}
                   </div>
 
-                  <h3 className="mt-4 text-lg font-bold text-[#172033] transition-colors group-hover:text-[#005EB8]">
-                    <Link
-                      href={card.href}
-                      className="rounded-sm focus:outline-none after:absolute after:inset-0 after:content-['']"
-                    >
+                  <h3 className="mt-4 text-lg font-bold text-[#172033]">
+                    <Link href={card.href} className="hover:text-[#005EB8]">
                       {card.title}
                     </Link>
                   </h3>
@@ -434,17 +420,17 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#FFFDF5] px-5 py-3.5 transition-colors group-hover:bg-[#FEFCE8] sm:px-6">
+              <div className="flex items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-3.5 sm:px-6">
                 <span className="font-mono text-sm font-bold tabular-nums text-[#006B4E]">
                   {card.footerMetric}
                 </span>
-                <span className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-[#005EB8] whitespace-nowrap shrink-0">
+                <Link
+                  href={card.href}
+                  className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-[#005EB8] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                >
                   <span>Open calculator</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
               </div>
             </article>
           ))}

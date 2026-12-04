@@ -1,8 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { getSiteUrl } from '@/lib/seo';
+import { SITE_CONFIG } from '@/data/routes';
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = getSiteUrl();
   return {
     rules: [
       {
@@ -11,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/'],
       },
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
+    sitemap: `${SITE_CONFIG.domain}/sitemap.xml`,
+    host: SITE_CONFIG.domain,
   };
 }

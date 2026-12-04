@@ -9,12 +9,6 @@ import {
 } from '@/data/routes';
 import { BLOG_ARTICLES } from '@/data/blog/articles';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
-import { PROGRAMMATIC_SALARIES } from '@/lib/tax/config';
-import {
-  ANNUAL_TO_HOURLY_SALARIES,
-  HOURLY_TO_ANNUAL_RATES,
-  formatRateSlug,
-} from '@/lib/wage/config';
 import sitemap from '@/app/sitemap';
 
 const SINHALA_RANGE = /[\u0D80-\u0DFF]/;
@@ -85,13 +79,6 @@ describe('Phase 7: End-to-End Internal Links, Metadata & Purity Audit', () => {
       ...STATIC_ROUTES.map((r) => r.url),
       ...CATEGORIES.map((c) => c.url),
       ...CALCULATORS.map((c) => c.url),
-      ...PROGRAMMATIC_SALARIES.map((s) => `/take-home-pay-calculator/${s}/`),
-      ...HOURLY_TO_ANNUAL_RATES.map(
-        (r) => `/hourly-wage-calculator/hourly-to-annual/${formatRateSlug(r)}/`,
-      ),
-      ...ANNUAL_TO_HOURLY_SALARIES.map(
-        (s) => `/hourly-wage-calculator/annual-to-hourly/${s}/`,
-      ),
       ...BLOG_CATEGORIES.map((b) => b.url),
       ...BLOG_ARTICLES.map((a) => a.url),
     ]);
@@ -113,14 +100,9 @@ describe('Phase 7: End-to-End Internal Links, Metadata & Purity Audit', () => {
     }
   });
 
-  it('matches all sitemap canonical URLs to real App Router pages', () => {
+  it('matches all 46 sitemap canonical URLs to real App Router pages', () => {
     const entries = sitemap();
-    expect(entries.length).toBe(
-      46 +
-        PROGRAMMATIC_SALARIES.length +
-        HOURLY_TO_ANNUAL_RATES.length +
-        ANNUAL_TO_HOURLY_SALARIES.length,
-    );
+    expect(entries.length).toBe(46);
 
     const appDir = path.join(rootDir, 'app');
     for (const entry of entries) {
@@ -129,22 +111,6 @@ describe('Phase 7: End-to-End Internal Links, Metadata & Purity Audit', () => {
         expect(fs.existsSync(path.join(appDir, 'page.tsx'))).toBe(true);
       } else if (pathname.startsWith('/blog/') && pathname !== '/blog/') {
         expect(fs.existsSync(path.join(appDir, 'blog', '[slug]', 'page.tsx'))).toBe(true);
-      } else if (/^\/take-home-pay-calculator\/\d+\/$/.test(pathname)) {
-        expect(
-          fs.existsSync(path.join(appDir, 'take-home-pay-calculator', '[salary]', 'page.tsx')),
-        ).toBe(true);
-      } else if (/^\/hourly-wage-calculator\/hourly-to-annual\/[^/]+\/$/.test(pathname)) {
-        expect(
-          fs.existsSync(
-            path.join(appDir, 'hourly-wage-calculator', 'hourly-to-annual', '[rate]', 'page.tsx'),
-          ),
-        ).toBe(true);
-      } else if (/^\/hourly-wage-calculator\/annual-to-hourly\/\d+\/$/.test(pathname)) {
-        expect(
-          fs.existsSync(
-            path.join(appDir, 'hourly-wage-calculator', 'annual-to-hourly', '[salary]', 'page.tsx'),
-          ),
-        ).toBe(true);
       } else {
         const slug = pathname.replace(/^\/|\/$/g, '');
         expect(

@@ -185,18 +185,10 @@ export function CalculatorPageLayout({
               <Link
                 key={rel.id}
                 href={rel.url}
-                className="group flex min-h-[56px] items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#007958]/60 hover:shadow-sm active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+                className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm font-semibold text-[#172033] hover:border-[#007958]/50 hover:text-[#005EB8] transition-colors"
               >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#172033] transition-colors group-hover:text-[#005EB8]">
-                    {rel.name}
-                  </p>
-                  <p className="mt-0.5 truncate text-xs text-[#475569]">{rel.summary}</p>
-                </div>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-[#475569] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#005EB8]"
-                />
+                <span className="truncate">{rel.name}</span>
+                <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#475569]" />
               </Link>
             ))}
           </div>

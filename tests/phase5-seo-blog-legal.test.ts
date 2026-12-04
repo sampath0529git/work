@@ -3,11 +3,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BLOG_CATEGORIES, CALCULATORS, CATEGORIES, SITE_CONFIG, getCalculatorById } from '@/data/routes';
 import { BLOG_ARTICLES, getBlogArticlesByCategory } from '@/data/blog/articles';
-import { PROGRAMMATIC_SALARIES } from '@/lib/tax/config';
-import {
-  ANNUAL_TO_HOURLY_SALARIES,
-  HOURLY_TO_ANNUAL_RATES,
-} from '@/lib/wage/config';
 import { buildArticleSchema } from '@/lib/seo/schema';
 import { getPublicSiteEnv } from '@/lib/config/analytics';
 import sitemap from '@/app/sitemap';
@@ -79,19 +74,9 @@ describe('Phase 5: Blog, Legal Pages, Sitemap, Robots & Analytics Config', () =>
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
 
-    // Expect home + directory + 5 legal + blog + 5 categories + 22 calcs + 28 take-home salary pages + 46 hourly-to-annual + 56 annual-to-hourly + 5 blog cats + 6 articles
+    // Expect home + directory + 5 legal + blog + 5 categories + 22 calcs + 5 blog cats + 6 articles = 46 URLs
     const expectedMinimum =
-      1 +
-      1 +
-      5 +
-      1 +
-      CATEGORIES.length +
-      CALCULATORS.length +
-      PROGRAMMATIC_SALARIES.length +
-      HOURLY_TO_ANNUAL_RATES.length +
-      ANNUAL_TO_HOURLY_SALARIES.length +
-      BLOG_CATEGORIES.length +
-      BLOG_ARTICLES.length;
+      1 + 1 + 5 + 1 + CATEGORIES.length + CALCULATORS.length + BLOG_CATEGORIES.length + BLOG_ARTICLES.length;
     expect(entries.length).toBe(expectedMinimum);
 
     for (const url of urls) {
