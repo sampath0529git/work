@@ -1,0 +1,666 @@
+export interface PageKeywordSpec {
+  id: string;
+  url: `/${string}`;
+  pageType: 'home' | 'directory' | 'category' | 'calculator' | 'blog-hub' | 'legal';
+  primaryKeyword: string;
+  secondaryKeywords: string[];
+  supportingKeywords: string[];
+  questionKeywords: string[];
+  seoTitle: string;
+  metaDescription: string;
+  h1: string;
+  notes?: string;
+}
+
+export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
+  home: {
+    id: 'home',
+    url: '/',
+    pageType: 'home',
+    primaryKeyword: 'uk salary tax and employment calculators',
+    secondaryKeywords: ['my work calculators', 'uk payroll and tax calculators 2026/27'],
+    supportingKeywords: [
+      'uk take home pay calculator',
+      'uk self employed tax calculator',
+      'uk employment calculators',
+      'uk pension calculators',
+    ],
+    questionKeywords: [
+      'how to calculate uk take home pay and tax for 2026/27',
+    ],
+    seoTitle: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    metaDescription:
+      'Free UK salary, Income Tax, National Insurance, self-employed, pension, and statutory employment calculators built for the 2026/27 tax year.',
+    h1: 'Free UK Salary, Tax & Employment Calculators',
+  },
+  directory: {
+    id: 'directory',
+    url: '/calculators/',
+    pageType: 'directory',
+    primaryKeyword: 'uk work calculators directory',
+    secondaryKeywords: ['all uk salary and tax calculators'],
+    supportingKeywords: [
+      'uk pay calculators',
+      'uk tax tools 2026/27',
+      'uk hr and payroll calculators',
+    ],
+    questionKeywords: ['which uk tax or salary calculator do i need'],
+    seoTitle: 'All UK Salary, Tax & Employment Calculators | My Work Calculators',
+    metaDescription:
+      'Browse and search all 2026/27 UK calculators for take-home pay, self-employed tax, National Insurance, pensions, annual leave, and statutory pay.',
+    h1: 'All UK Salary, Tax & Employment Calculators',
+  },
+  'salary-pay-calculators': {
+    id: 'salary-pay-calculators',
+    url: '/salary-pay-calculators/',
+    pageType: 'category',
+    primaryKeyword: 'uk salary and pay calculators',
+    secondaryKeywords: ['uk wage and pay after tax calculators'],
+    supportingKeywords: [
+      'take home pay calculator uk',
+      'hourly wage calculator uk',
+      'part time salary calculator',
+      'overtime pay calculator',
+    ],
+    questionKeywords: ['how is uk salary and take-home pay calculated'],
+    seoTitle: 'UK Salary & Pay Calculators (2026/27) | My Work Calculators',
+    metaDescription:
+      'Calculate UK take-home pay, hourly wages, pro-rata part-time salaries, overtime pay, and student loan deductions for 2026/27.',
+    h1: 'UK Salary & Pay Calculators',
+  },
+  'tax-calculators': {
+    id: 'tax-calculators',
+    url: '/tax-calculators/',
+    pageType: 'category',
+    primaryKeyword: 'uk tax and national insurance calculators',
+    secondaryKeywords: ['uk income tax and vat calculators'],
+    supportingKeywords: [
+      'self employed tax calculator uk',
+      'national insurance calculator',
+      'employers ni calculator',
+      'online vat calculator',
+    ],
+    questionKeywords: ['how are uk income tax and national insurance calculated'],
+    seoTitle: 'UK Tax & National Insurance Calculators (2026/27) | My Work Calculators',
+    metaDescription:
+      'Free UK calculators for Self Assessment, sole trader tax, Class 1 and Class 4 National Insurance, Employer NI, employment costs, and VAT.',
+    h1: 'UK Tax & National Insurance Calculators',
+  },
+  'pension-calculators': {
+    id: 'pension-calculators',
+    url: '/pension-calculators/',
+    pageType: 'category',
+    primaryKeyword: 'uk pension calculators',
+    secondaryKeywords: ['uk workplace pension and tax relief calculators'],
+    supportingKeywords: [
+      'salary sacrifice calculator',
+      'workplace pension calculator',
+      'pension tax relief calculator',
+      'pension drawdown calculator uk',
+    ],
+    questionKeywords: ['how do uk pension contributions and tax relief work'],
+    seoTitle: 'UK Pension & Salary Sacrifice Calculators (2026/27) | My Work Calculators',
+    metaDescription:
+      'Estimate workplace pension contributions, salary sacrifice pension and EV savings, HMRC tax relief, and illustrative pension drawdown.',
+    h1: 'UK Pension Calculators',
+  },
+  'employment-calculators': {
+    id: 'employment-calculators',
+    url: '/employment-calculators/',
+    pageType: 'category',
+    primaryKeyword: 'uk employment and statutory pay calculators',
+    secondaryKeywords: ['uk hr and statutory entitlement calculators'],
+    supportingKeywords: [
+      'annual leave calculator uk',
+      'statutory sick pay calculator',
+      'maternity pay calculator uk',
+      'redundancy calculator uk',
+    ],
+    questionKeywords: ['how are uk statutory employment entitlements calculated'],
+    seoTitle: 'UK Employment & Statutory Pay Calculators (2026/27) | My Work Calculators',
+    metaDescription:
+      'Calculate UK holiday entitlement, Statutory Sick Pay (SSP), Statutory Maternity Pay (SMP), and statutory redundancy pay for 2026/27.',
+    h1: 'UK Employment & Statutory Pay Calculators',
+  },
+  'self-employment-calculators': {
+    id: 'self-employment-calculators',
+    url: '/self-employment-calculators/',
+    pageType: 'category',
+    primaryKeyword: 'uk self employment tax calculators',
+    secondaryKeywords: ['sole trader and self assessment calculators uk'],
+    supportingKeywords: [
+      'self employed tax calculator',
+      'sole trader tax calculator',
+      'self assessment tax calculator',
+      'freelance tax calculator uk',
+    ],
+    questionKeywords: ['how much tax does a uk sole trader or freelancer pay'],
+    seoTitle: 'UK Self-Employment & Sole Trader Tax Calculators | My Work Calculators',
+    metaDescription:
+      'Tools for UK sole traders, freelancers, and self-employed workers to estimate Income Tax, Class 4 NI, and Self Assessment bills.',
+    h1: 'UK Self-Employment Calculators',
+  },
+
+  // 1. Take Home Pay Calculator
+  'take-home-pay': {
+    id: 'take-home-pay',
+    url: '/take-home-pay-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'take home pay calculator uk',
+    secondaryKeywords: ['pay after tax calculator'],
+    supportingKeywords: [
+      'salary calculator uk take home pay',
+      'uk take home pay calculator',
+      'calculate take home pay',
+      'monthly take home pay calculator',
+      'take home pay calculator for teachers',
+      'calculate pay after tax',
+      'after tax pay calculator',
+      'calculate take home pay after taxes',
+      'uk pay after tax calculator',
+    ],
+    questionKeywords: [
+      'how to calculate take home pay',
+      'how do i calculate take home pay',
+      'how to calculate pay after taxes',
+      'how can i calculate my take home pay after taxes',
+    ],
+    seoTitle: 'Take Home Pay Calculator UK (2026/27) | Pay After Tax Calculator',
+    metaDescription:
+      'Calculate your 2026/27 UK take-home pay after Income Tax, National Insurance, pension, and student loans for England, Wales, NI, and Scotland.',
+    h1: 'UK Take Home Pay Calculator (2026/27)',
+    notes: 'Includes dedicated Teachers Pension Scheme worked section rather than a separate URL.',
+  },
+
+  // 2. Hourly Wage Calculator
+  'hourly-wage': {
+    id: 'hourly-wage',
+    url: '/hourly-wage-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'hourly wage calculator',
+    secondaryKeywords: ['hourly wage calculator uk'],
+    supportingKeywords: [
+      'hours and wage calculator',
+      'wage calculator hourly',
+      'wage per hour calculator',
+    ],
+    questionKeywords: [
+      'how do you calculate hourly wage from annual salary',
+      'how to calculate annual salary to hourly wage',
+      'how to calculate hourly wage from yearly salary',
+      'how to calculate your hourly wage from salary',
+    ],
+    seoTitle: 'Hourly Wage Calculator UK (2026/27) | Hours & Wage Calculator',
+    metaDescription:
+      'Convert your UK hourly wage and weekly hours into daily, weekly, monthly, and annual pay for 2026/27.',
+    h1: 'Hourly Wage Calculator UK',
+    notes: 'Direction: hourly rate + hours worked -> daily/weekly/monthly/annual earnings, with FAQ answering annual-to-hourly questions and linking to #3.',
+  },
+
+  // 3. Salary to Hourly Rate Calculator
+  'salary-to-hourly-rate': {
+    id: 'salary-to-hourly-rate',
+    url: '/salary-to-hourly-rate-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'salary to hourly rate calculator uk',
+    secondaryKeywords: ['rate per hour to salary calculator'],
+    supportingKeywords: ['rate per hour to salary calculator'],
+    questionKeywords: [
+      'how to calculate hourly rate from an annual salary',
+      'how to calculate hourly rate from salary',
+      'how do you calculate a salary to an hourly rate',
+    ],
+    seoTitle: 'Salary to Hourly Rate Calculator UK (2026/27) | My Work Calculators',
+    metaDescription:
+      'Convert an annual UK salary into an exact hourly rate with transparent weekly hours, working weeks, and paid holiday assumptions.',
+    h1: 'Salary to Hourly Rate Calculator UK',
+    notes: 'Differentiated from #2 by calculation direction (annual -> hourly) and explicit holiday-week assumptions.',
+  },
+
+  // 4. Part-Time Salary Calculator
+  'part-time-salary': {
+    id: 'part-time-salary',
+    url: '/part-time-salary-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'part time salary calculator',
+    secondaryKeywords: ['part time salary calculator uk'],
+    supportingKeywords: [
+      'part time work salary calculator',
+      'calculate part time salary',
+      'salary calculator part time',
+      'calculate part time salary uk',
+    ],
+    questionKeywords: ['how to calculate part time salary'],
+    seoTitle: 'Part-Time Salary Calculator UK (2026/27) | Pro-Rata Pay Calculator',
+    metaDescription:
+      'Calculate your pro-rata UK part-time salary and estimated take-home pay from full-time equivalent salary and weekly hours.',
+    h1: 'Part-Time Salary Calculator UK',
+  },
+
+  // 5. Overtime Pay Calculator
+  'overtime-pay': {
+    id: 'overtime-pay',
+    url: '/overtime-pay-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'overtime pay calculator',
+    secondaryKeywords: ['overtime pay calculator uk'],
+    supportingKeywords: [
+      'overtime holiday pay calculator uk',
+      'overtime pay calculator with taxes',
+      'overtime pay rate calculator',
+      'overtime pay tax calculator',
+      'pay overtime calculator',
+    ],
+    questionKeywords: [
+      'how do you calculate overtime pay',
+      'how do i calculate overtime pay',
+    ],
+    seoTitle: 'Overtime Pay Calculator UK (2026/27) | Rate & Tax Impact',
+    metaDescription:
+      'Calculate UK overtime pay with custom multipliers (1.25x, 1.5x, 2x), optional tax and NI impact, and holiday pay guidance.',
+    h1: 'Overtime Pay Calculator UK',
+  },
+
+  // 6. Student Loan Repayment Calculator
+  'student-loan-repayment': {
+    id: 'student-loan-repayment',
+    url: '/student-loan-repayment-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'student loan repayment calculator',
+    secondaryKeywords: ['student loan repayment calculator uk'],
+    supportingKeywords: [
+      'student loan calculator repayment calculator',
+      'calculate repayment student loan',
+    ],
+    questionKeywords: [
+      'how is student loan repayment calculated',
+      'how are student loan repayments calculated',
+    ],
+    seoTitle: 'Student Loan Repayment Calculator UK (2026/27) | Plans 1, 2, 4, 5 & PG',
+    metaDescription:
+      'Calculate UK student loan repayments for 2026/27 across Plan 1, Plan 2, Plan 4, Plan 5, and Postgraduate Loans.',
+    h1: 'UK Student Loan Repayment Calculator',
+  },
+
+  // 7. Self-Employed Tax Calculator (also covers freelance tax intent)
+  'self-employed-tax': {
+    id: 'self-employed-tax',
+    url: '/self-employed-tax-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'self employed tax calculator',
+    secondaryKeywords: ['freelance tax calculator', 'self employed tax calculator uk'],
+    supportingKeywords: [
+      'tax calculator for self employed',
+      'employed and self employed tax calculator',
+      'self employment tax calculator',
+      'self-employed tax calculator',
+      'tax calculator self employed',
+      'freelance tax calculator uk',
+      'tax calculator freelance uk',
+      'calculate freelance tax',
+    ],
+    questionKeywords: [
+      'how to calculate self employment tax',
+      'how do i calculate self employment tax',
+      'how do you calculate self employment tax',
+      'how to calculate tax as a freelancer',
+      'how to calculate tax for freelancers',
+    ],
+    seoTitle: 'Self-Employed & Freelance Tax Calculator UK (2026/27)',
+    metaDescription:
+      'Calculate UK Income Tax and Class 4/Class 2 National Insurance for self-employed workers and freelancers for 2026/27.',
+    h1: 'Self-Employed Tax Calculator UK',
+    notes: 'Covers freelance tax calculator intent via dedicated H2 section & FAQ without creating a duplicate-intent page.',
+  },
+
+  // 8. Sole Trader Tax Calculator
+  'sole-trader-tax': {
+    id: 'sole-trader-tax',
+    url: '/sole-trader-tax-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'sole trader tax calculator',
+    secondaryKeywords: ['sole trader tax calculator uk'],
+    supportingKeywords: [
+      'sole trader tax uk calculator',
+      'tax calculator sole trader',
+      'calculate sole trader tax',
+      'ltd company vs sole trader tax calculator',
+      'sole trader income tax calculator',
+    ],
+    questionKeywords: [
+      'how much tax will i pay sole trader calculator',
+      'how to calculate sole trader tax',
+      'how to calculate tax as a sole trader',
+    ],
+    seoTitle: 'Sole Trader Tax Calculator UK (2026/27) | Turnover to Tax Bill',
+    metaDescription:
+      'Work out UK sole trader taxable profit from turnover and allowable expenses, plus Income Tax and Class 4 NI for 2026/27.',
+    h1: 'Sole Trader Tax Calculator UK',
+    notes: 'Includes explanatory comparison section on sole trader vs limited company.',
+  },
+
+  // 9. Self Assessment Tax Calculator
+  'self-assessment-tax': {
+    id: 'self-assessment-tax',
+    url: '/self-assessment-tax-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'self assessment tax calculator',
+    secondaryKeywords: ['self assessment tax return calculator'],
+    supportingKeywords: [
+      'self assessment tax calculator uk',
+      'calculate self assessment tax',
+      'tax calculator self assessment',
+      'self assessment tax calculation',
+      'self assessment tax calculation uk',
+    ],
+    questionKeywords: [
+      'how to calculate self assessment tax',
+      'how is self assessment tax calculated',
+      'how to calculate self assessment tax return',
+    ],
+    seoTitle: 'Self Assessment Tax Calculator UK (2026/27) | Return & PoA Estimate',
+    metaDescription:
+      'Estimate your 2026/27 UK Self Assessment tax return bill across PAYE, self-employed, and other income, with Payments on Account notes.',
+    h1: 'Self Assessment Tax Calculator UK',
+  },
+
+  // 10. VAT Calculator
+  'vat': {
+    id: 'vat',
+    url: '/vat-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'online vat calculator',
+    secondaryKeywords: ['vat calculator 2026', 'remove vat calculator'],
+    supportingKeywords: [
+      'vat calculator remove vat',
+      'calculate vat from gross',
+    ],
+    questionKeywords: [
+      'how to calculate vat',
+      'how to calculate vat from gross',
+      'how do i calculate vat',
+      'how do i calculate vat from gross',
+      'how to calculate vat on gross amount',
+    ],
+    seoTitle: 'Online VAT Calculator UK (2026) | Add or Remove 20% VAT',
+    metaDescription:
+      'Add or remove UK VAT (20%, 5%, or custom rate) from net or gross amounts instantly, with 2026/27 VAT threshold notes.',
+    h1: 'Online VAT Calculator UK',
+  },
+
+  // 11. National Insurance Calculator
+  'national-insurance': {
+    id: 'national-insurance',
+    url: '/national-insurance-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'tax and national insurance contributions calculator',
+    secondaryKeywords: ['employee national insurance calculator'],
+    supportingKeywords: [
+      'employer national insurance calculator',
+      'calculate national insurance',
+      'calculate employers national insurance',
+      'calculating national insurance',
+    ],
+    questionKeywords: [
+      'how do you calculate national insurance contributions',
+      'how national insurance calculated',
+    ],
+    seoTitle: 'Tax & National Insurance Contributions Calculator UK (2026/27)',
+    metaDescription:
+      'Calculate UK Class 1 employee, Class 4 self-employed, and Class 2 National Insurance contributions separately for 2026/27.',
+    h1: 'UK National Insurance Calculator (2026/27)',
+  },
+
+  // 12. Employer NI Calculator
+  'employer-ni': {
+    id: 'employer-ni',
+    url: '/employer-ni-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'employers ni calculator',
+    secondaryKeywords: ['employer ni calculator'],
+    supportingKeywords: [
+      'calculate employers ni',
+      'ni employer calculator',
+      'employer ni contributions calculator',
+    ],
+    questionKeywords: [
+      'how to calculate employers ni',
+      'how do i calculate employers ni contributions',
+      'how is employers ni calculated',
+      'how to calculate employer ni',
+    ],
+    seoTitle: 'Employers NI Calculator UK (2026/27) | Secondary Class 1 NI',
+    metaDescription:
+      'Calculate UK Employer Class 1 National Insurance contributions for 2026/27, including category reliefs and Employment Allowance notes.',
+    h1: 'Employers NI Calculator UK (2026/27)',
+  },
+
+  // 13. Employment Cost Calculator
+  'employment-cost': {
+    id: 'employment-cost',
+    url: '/employment-cost-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'employer cost calculator',
+    secondaryKeywords: ['employment cost calculator uk'],
+    supportingKeywords: [
+      'cost of employment calculator',
+      'cost to employer calculator',
+      'employment cost calculator',
+      'cost to employer calculator uk',
+      'employer cost calculator uk',
+    ],
+    questionKeywords: [
+      'how much do i cost my employer calculator',
+      'how much does it cost to employ someone calculator',
+    ],
+    seoTitle: 'Employer Cost Calculator UK (2026/27) | Total Cost to Employ',
+    metaDescription:
+      'Calculate the true cost to employ someone in the UK for 2026/27, combining gross pay, Employer NI, and workplace pension.',
+    h1: 'Employer Cost Calculator UK',
+  },
+
+  // 14. Salary Sacrifice Calculator
+  'salary-sacrifice': {
+    id: 'salary-sacrifice',
+    url: '/salary-sacrifice-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'salary sacrifice calculator',
+    secondaryKeywords: ['salary sacrifice pension calculator'],
+    supportingKeywords: [
+      'pension salary sacrifice calculator',
+      'salary sacrifice car scheme calculator',
+      'calculate salary sacrifice',
+      'salary sacrifice calculator pension',
+      'ev salary sacrifice calculator',
+      'salary sacrifice calculator car',
+    ],
+    questionKeywords: [
+      'how to calculate salary sacrifice',
+      'how to calculate salary sacrifice pension contributions',
+    ],
+    seoTitle: 'Salary Sacrifice Calculator UK (2026/27) | Pension & EV Car Scheme',
+    metaDescription:
+      'Compare UK salary sacrifice pension and EV car scheme scenarios, showing Income Tax, National Insurance, and BIK tax impact.',
+    h1: 'Salary Sacrifice Calculator UK',
+  },
+
+  // 15. Workplace Pension Calculator
+  'workplace-pension': {
+    id: 'workplace-pension',
+    url: '/workplace-pension-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'workplace pension calculator',
+    secondaryKeywords: ['workplace pension calculator uk'],
+    supportingKeywords: [
+      'workplace pension contribution calculator',
+      'calculate workplace pension',
+      'pension calculator workplace',
+    ],
+    questionKeywords: [
+      'how is my workplace pension calculated',
+      'how are workplace pension contributions calculated',
+      'how is the workplace pension calculated',
+    ],
+    seoTitle: 'Workplace Pension Calculator UK (2026/27) | Auto-Enrolment',
+    metaDescription:
+      'Calculate employee and employer UK workplace pension contributions using qualifying earnings bands or total salary for 2026/27.',
+    h1: 'Workplace Pension Calculator UK',
+  },
+
+  // 16. Pension Tax Relief Calculator
+  'pension-tax-relief': {
+    id: 'pension-tax-relief',
+    url: '/pension-tax-relief-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'pension tax relief calculator',
+    secondaryKeywords: ['pension tax relief calculator hmrc'],
+    supportingKeywords: [
+      'calculate tax relief on pension',
+      'salary sacrifice pension tax relief calculator',
+      'tax relief on pension contributions calculator',
+    ],
+    questionKeywords: [
+      'how much tax relief on pension contributions calculator',
+      'how to calculate tax relief on pension contributions',
+    ],
+    seoTitle: 'Pension Tax Relief Calculator UK (2026/27) | Relief at Source vs Net Pay',
+    metaDescription:
+      'Calculate HMRC pension tax relief for 2026/27 and compare Relief at Source, Net Pay, and Salary Sacrifice tax savings.',
+    h1: 'Pension Tax Relief Calculator UK',
+  },
+
+  // 17. Pension Drawdown Calculator
+  'pension-drawdown': {
+    id: 'pension-drawdown',
+    url: '/pension-drawdown-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'pension drawdown calculator',
+    secondaryKeywords: ['pension drawdown calculator uk'],
+    supportingKeywords: [
+      'pension income drawdown calculator',
+      'free pension drawdown calculator',
+      'uk pension drawdown calculator',
+    ],
+    questionKeywords: ['which pension drawdown calculator'],
+    seoTitle: 'Pension Drawdown Calculator UK (Free Illustrative Tool 2026/27)',
+    metaDescription:
+      'Illustrative UK pension drawdown calculator showing potential pot longevity and net drawdown income under transparent growth and fee assumptions.',
+    h1: 'Pension Drawdown Calculator UK',
+  },
+
+  // 18. Annual Leave Calculator
+  'annual-leave': {
+    id: 'annual-leave',
+    url: '/annual-leave-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'annual leave calculator',
+    secondaryKeywords: ['holiday entitlement calculator'],
+    supportingKeywords: [
+      'annual leave calculator uk',
+      'calculate annual leave',
+      'annual leave entitlement calculator',
+      'calculating annual leave',
+      'calculate holiday entitlement',
+      'holiday entitlement calculator uk',
+      'calculate holiday entitlement based on hours worked',
+      'holiday entitlement when leaving a job calculator',
+    ],
+    questionKeywords: [
+      'how is annual leave calculated',
+      'how to calculate annual leave',
+      'how to calculate annual leave entitlement',
+      'how do you calculate annual leave',
+      'how to calculate pro rata annual leave',
+      'how to calculate holiday entitlement',
+      'how do you calculate holiday entitlement',
+    ],
+    seoTitle: 'Annual Leave Calculator UK (2026/27) | Holiday Entitlement Calculator',
+    metaDescription:
+      'Calculate UK statutory annual leave in days or hours for full-time, part-time, irregular-hours, and leavers under GOV.UK rules.',
+    h1: 'UK Annual Leave & Holiday Entitlement Calculator',
+  },
+
+  // 19. Statutory Sick Pay Calculator
+  'statutory-sick-pay': {
+    id: 'statutory-sick-pay',
+    url: '/statutory-sick-pay-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'sick pay calculator',
+    secondaryKeywords: ['statutory sick pay calculator'],
+    supportingKeywords: [
+      'calculating statutory sick pay',
+      'calculate statutory sick pay',
+      'sick pay calculator uk',
+    ],
+    questionKeywords: [
+      'how is statutory sick pay calculated',
+      'how to calculate statutory sick pay',
+    ],
+    seoTitle: 'Statutory Sick Pay (SSP) Calculator UK (2026/27) | Sick Pay Calculator',
+    metaDescription:
+      'Check UK Statutory Sick Pay (SSP) eligibility and calculate weekly and daily sick pay entitlements for 2026/27.',
+    h1: 'Statutory Sick Pay (SSP) Calculator UK',
+  },
+
+  // 20. Maternity Pay Calculator
+  'maternity-pay': {
+    id: 'maternity-pay',
+    url: '/maternity-pay-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'maternity pay calculator',
+    secondaryKeywords: ['statutory maternity pay calculator'],
+    supportingKeywords: [
+      'calculator for maternity pay',
+      'maternity pay calculator uk',
+      'calculate maternity pay',
+    ],
+    questionKeywords: [
+      'how to calculate maternity pay',
+      'how is maternity pay calculated',
+    ],
+    seoTitle: 'Maternity Pay Calculator UK (2026/27) | Statutory Maternity Pay (SMP)',
+    metaDescription:
+      'Calculate UK Statutory Maternity Pay (SMP) across the 6-week 90% pay period and remaining 33 statutory weeks for 2026/27.',
+    h1: 'Maternity Pay Calculator UK (SMP)',
+  },
+
+  // 21. Redundancy Calculator
+  'redundancy': {
+    id: 'redundancy',
+    url: '/redundancy-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'redundancy calculator',
+    secondaryKeywords: ['redundancy pay calculator'],
+    supportingKeywords: [
+      'redundancy calculator uk',
+      'calculate redundancy pay',
+      'estimated redundancy payment',
+    ],
+    questionKeywords: [
+      'how much is a redundancy payment',
+      'how much redundancy will i get',
+      'how does redundancy pay work',
+      'how is redundancy calculated',
+    ],
+    seoTitle: 'Redundancy Pay Calculator UK (2026/27) | Statutory Entitlement',
+    metaDescription:
+      'Calculate UK statutory redundancy pay based on age, complete years of service, and capped weekly earnings for 2026/27.',
+    h1: 'UK Statutory Redundancy Calculator',
+  },
+
+  // 22. NHS Salary Calculator (Optional / Phase 2)
+  'nhs-salary': {
+    id: 'nhs-salary',
+    url: '/nhs-salary-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'nhs salary calculator',
+    secondaryKeywords: ['nhs agenda for change take home pay calculator'],
+    supportingKeywords: ['nhs pay bands 2026/27', 'nhs pension tiers'],
+    questionKeywords: ['how is nhs take home pay calculated'],
+    seoTitle: 'NHS Salary Calculator UK (2026/27) | Agenda for Change Pay',
+    metaDescription:
+      'Estimate NHS Agenda for Change take-home pay using verified 2026/27 pay circular bands and NHS Pension tiers.',
+    h1: 'NHS Salary Calculator (2026/27)',
+    notes: 'Optional Phase 2 calculator; only enabled if official 2026/27 NHS Employers pay values are verified.',
+  },
+};

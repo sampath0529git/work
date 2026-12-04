@@ -1,0 +1,445 @@
+import type { CalculatorContentSpec } from '@/components/calculators/CalculatorPageLayout';
+import { calculateAnnualLeave } from '@/lib/calculations/annualLeave';
+import { calculateEmployeePayroll } from '@/lib/calculations/payrollEngine';
+import { calculatePensionDrawdown } from '@/lib/calculations/pensionDrawdown';
+import {
+  calculateStatutoryMaternityPay,
+  calculateStatutoryRedundancy,
+  calculateStatutorySickPay,
+} from '@/lib/calculations/statutoryPay';
+import { formatPenceAsGbp } from '@/lib/formatting/money';
+
+export function buildPensionAndEmploymentContent(): Record<string, CalculatorContentSpec> {
+  const ssBaseline = calculateEmployeePayroll({
+    annualGrossSalaryPence: 55_000_00,
+    region: 'rUK',
+    pensionMethod: 'none',
+  });
+  const ssPension = calculateEmployeePayroll({
+    annualGrossSalaryPence: 55_000_00,
+    region: 'rUK',
+    pensionMethod: 'salary-sacrifice',
+    employeePensionPercent: 8,
+  });
+
+  const wpEx = calculateEmployeePayroll({
+    annualGrossSalaryPence: 35_000_00,
+    region: 'rUK',
+    pensionMethod: 'relief-at-source',
+    pensionBasis: 'qualifying-earnings',
+    employeePensionPercent: 5,
+    employerPensionPercent: 3,
+  });
+
+  const ptrBase = calculateEmployeePayroll({
+    annualGrossSalaryPence: 60_000_00,
+    region: 'rUK',
+    pensionMethod: 'none',
+  });
+  const ptrRas = calculateEmployeePayroll({
+    annualGrossSalaryPence: 60_000_00,
+    region: 'rUK',
+    pensionMethod: 'relief-at-source',
+    employeePensionFixedAnnualPence: 5_000_00,
+  });
+
+  const pdEx = calculatePensionDrawdown({
+    startingPotPence: 250_000_00,
+    takeTaxFreeLumpSum25Percent: true,
+    annualWithdrawalGrossPence: 15_000_00,
+    annualGrowthPercent: 4.5,
+    annualFeePercent: 0.5,
+    annualInflationPercent: 2.0,
+    projectionYears: 25,
+    region: 'rUK',
+  });
+
+  const alEx = calculateAnnualLeave({ basis: 'days', daysPerWeek: 3 });
+  const sspEx = calculateStatutorySickPay({
+    averageWeeklyEarningsPence: 450_00,
+    qualifyingDaysPerWeek: 5,
+    sickDaysInPeriod: 5,
+  });
+  const smpEx = calculateStatutoryMaternityPay({
+    averageWeeklyEarningsPence: 550_00,
+    weeksOfMaternityLeave: 39,
+    continuousService26WeeksByQualifyingWeek: true,
+  });
+  const redEx = calculateStatutoryRedundancy({
+    ageAtDismissal: 44,
+    completeYearsOfService: 8,
+    grossWeeklyPayPence: 680_00,
+  });
+  const nhsEx = calculateEmployeePayroll({
+    annualGrossSalaryPence: 32_073_00,
+    region: 'rUK',
+    pensionMethod: 'net-pay',
+    employeePensionPercent: 8.3,
+  });
+
+  return {
+    'salary-sacrifice': {
+      id: 'salary-sacrifice',
+      intro:
+        'Calculate UK salary sacrifice savings for both workplace pensions and electric vehicle (EV) car schemes in 2026/27, including Income Tax, Class 1 NI, Employer NI, and 4% EV Benefit-in-Kind tax.',
+      assumptions: [
+        '2026/27 zero-emission EV Benefit-in-Kind rate is 4% of P11D list price.',
+        'Flags when sacrifice brings post-sacrifice salary close to National Living Wage limits.',
+        'Pension and EV car schemes are modelled as separate scenarios.',
+      ],
+      methodology:
+        'Deducts the sacrificed amount from contractual gross salary before Income Tax, Employee Class 1 NI, and Employer NI are calculated. For EV car schemes, adds 4% of P11D price back into taxable income for Income Tax.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How to calculate salary sacrifice pension contributions?',
+          answer:
+            'Multiply your gross salary by the sacrifice percentage and subtract it from contractual pay before running PAYE Income Tax and Class 1 NI. Because gross pay drops, a higher-rate taxpayer saves 40% Income Tax plus 2% NI (42% total in rUK).',
+        },
+        {
+          question: 'How does an EV salary sacrifice car scheme work for tax in 2026/27?',
+          answer:
+            'The monthly EV lease cost is taken from gross salary, saving Income Tax and Employee NI, while you pay Income Tax on the 2026/27 4% Benefit-in-Kind value of the vehicle’s P11D list price.',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Salary sacrifice for employers', url: 'https://www.gov.uk/guidance/salary-sacrifice-and-the-effects-on-paye' },
+        { label: 'GOV.UK: Company car Benefit-in-Kind', url: 'https://www.gov.uk/expenses-and-benefits-company-cars' },
+      ],
+      workedExample: {
+        title: 'Worked Example: £55,000 Salary with 8% Pension Salary Sacrifice (rUK)',
+        scenario: '£55,000 gross salary, 8% (£4,400) pension salary sacrifice.',
+        rows: [
+          { label: 'Sacrificed gross into pension', value: formatPenceAsGbp(ssPension.salarySacrificeTotalPence) },
+          { label: 'Income Tax saved', value: formatPenceAsGbp(ssBaseline.incomeTaxAnnualPence - ssPension.incomeTaxAnnualPence) },
+          { label: 'Employee NI saved', value: formatPenceAsGbp(ssBaseline.employeeNiAnnualPence - ssPension.employeeNiAnnualPence) },
+          { label: 'Actual take-home reduction', value: formatPenceAsGbp(ssBaseline.netTakeHomeAnnualPence - ssPension.netTakeHomeAnnualPence) },
+        ],
+        conclusion: `Putting £4,400 into your pension reduces net take-home pay by only ${formatPenceAsGbp(ssBaseline.netTakeHomeAnnualPence - ssPension.netTakeHomeAnnualPence)}.`,
+      },
+    },
+
+    'workplace-pension': {
+      id: 'workplace-pension',
+      intro:
+        'Calculate employee, tax-relief, and employer UK workplace pension contributions for 2026/27 on either auto-enrolment qualifying earnings (£6,240–£50,270) or total gross salary.',
+      assumptions: [
+        '2026/27 auto-enrolment qualifying earnings band remains £6,240 to £50,270 per year.',
+        'Statutory minimum total contribution is 8% (at least 3% employer).',
+      ],
+      methodology:
+        'Computes pensionable pay on either total salary or the slice between £6,240 and £50,270, then splits employee Relief at Source net payment (80%) and basic-rate government relief (20%) alongside employer contributions.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How is my workplace pension calculated?',
+          answer:
+            'Under statutory auto-enrolment, contributions are usually calculated on qualifying earnings between £6,240 and £50,270 rather than total salary—unless your employer chooses to calculate percentages on full basic pay.',
+        },
+        {
+          question: 'What is the minimum UK workplace pension contribution in 2026/27?',
+          answer:
+            'Statutory auto-enrolment requires a minimum total contribution of 8% of qualifying earnings, including at least 3% from the employer and 5% from the employee (4% net pay plus 1% basic-rate tax relief under Relief at Source).',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Workplace pensions', url: 'https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay' },
+      ],
+      workedExample: {
+        title: 'Worked Example: £35,000 Salary on Qualifying Earnings (5% / 3%)',
+        scenario: 'Qualifying earnings (£35,000 − £6,240 = £28,760), 5% employee gross + 3% employer.',
+        rows: [
+          { label: 'Employee net out-of-pocket', value: formatPenceAsGbp(wpEx.employeePensionNetOutOfPocketPence) },
+          { label: 'Basic-rate 20% tax relief', value: formatPenceAsGbp(wpEx.employeePensionTaxReliefAtSourcePence) },
+          { label: 'Employer contribution (3%)', value: formatPenceAsGbp(wpEx.employerPensionContributionPence) },
+          { label: 'Total added to pension pot', value: formatPenceAsGbp(wpEx.totalPensionPotContributionPence) },
+        ],
+        conclusion: `Combined annual pension savings equal ${formatPenceAsGbp(wpEx.totalPensionPotContributionPence)}.`,
+      },
+    },
+
+    'pension-tax-relief': {
+      id: 'pension-tax-relief',
+      intro:
+        'Compare HMRC tax relief on pension contributions across Relief at Source, Net Pay arrangements, and Salary Sacrifice for basic, higher, additional, and Scottish tax bands.',
+      assumptions: [
+        'Standard Annual Allowance is £60,000 for 2026/27 (personal relief capped at 100% of relevant UK earnings).',
+        'Higher-rate and Scottish Intermediate/Higher taxpayers using Relief at Source must claim extra relief above 20% from HMRC.',
+      ],
+      methodology:
+        'Runs your salary and gross contribution independently through Relief at Source (20% added to pot + basic-rate band extension), Net Pay (deducted pre-tax), and Salary Sacrifice (deducted pre-tax and pre-NI).',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How to calculate tax relief on pension contributions?',
+          answer:
+            'Under Relief at Source, you pay 80% of the gross contribution and your provider adds 20%; higher-rate taxpayers reclaim an extra 20% through HMRC. Under Net Pay, full marginal relief happens automatically on your payslip.',
+        },
+        {
+          question: 'What is the UK pension Annual Allowance for 2026/27?',
+          answer:
+            'The standard Annual Allowance is £60,000 across personal and employer contributions, though personal tax-relievable contributions cannot exceed 100% of your relevant UK earnings (or £3,600 gross if you have low or no earnings).',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Tax on your private pension contributions', url: 'https://www.gov.uk/tax-on-your-private-pension-contributions' },
+      ],
+      workedExample: {
+        title: 'Worked Example: £5,000 Gross Contribution on £60,000 rUK Salary',
+        scenario: 'Higher-rate taxpayer (£60,000) contributing £5,000 gross via Relief at Source.',
+        rows: [
+          { label: 'Net payment to provider (80%)', value: formatPenceAsGbp(ptrRas.employeePensionNetOutOfPocketPence) },
+          { label: 'Basic-rate relief added by provider', value: formatPenceAsGbp(ptrRas.employeePensionTaxReliefAtSourcePence) },
+          { label: 'Higher-rate tax saved via HMRC', value: formatPenceAsGbp(ptrBase.incomeTaxAnnualPence - ptrRas.incomeTaxAnnualPence) },
+        ],
+        conclusion: `Total Income Tax relief on the £5,000 gross contribution equals ${formatPenceAsGbp(ptrRas.employeePensionTaxReliefAtSourcePence + (ptrBase.incomeTaxAnnualPence - ptrRas.incomeTaxAnnualPence))} (40%).`,
+      },
+    },
+
+    'pension-drawdown': {
+      id: 'pension-drawdown',
+      intro:
+        'Model illustrative UK pension drawdown pot longevity, 25% tax-free lump sum, annual fees, inflation-linked withdrawals, and estimated Income Tax with zero guaranteed return claims.',
+      assumptions: [
+        'Strictly illustrative projection; real investment returns vary and are never guaranteed.',
+        'Assumes 25% tax-free lump sum (PCLS) is within your Lump Sum Allowance.',
+        'Applies 2026/27 rUK or Scottish Income Tax bands annually to gross withdrawals.',
+      ],
+      methodology:
+        'Each projection year applies investment growth to opening balance, deducts percentage charges, increases target withdrawal by inflation, and computes Income Tax on the taxable withdrawal.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01) at each annual step.',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'Which pension drawdown calculator assumptions matter most?',
+          answer:
+            'Investment return after fees, withdrawal inflation rate, and whether you also receive the State Pension (£12,547.60/year in 2026/27) are the biggest drivers of pot longevity and Income Tax on drawdown.',
+        },
+        {
+          question: 'Is pension drawdown taxed as earned income in the UK?',
+          answer:
+            'Typically 25% of your pension pot can be taken tax-free (up to the Lump Sum Allowance), while regular flexi-access drawdown withdrawals from the remaining 75% are taxed at your marginal Income Tax rate with no National Insurance.',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Personal pensions and drawdown', url: 'https://www.gov.uk/personal-pensions-your-rights' },
+        { label: 'MoneyHelper: Flexi-access drawdown guidance', url: 'https://www.moneyhelper.org.uk/en/pensions-and-retirement/taking-your-pension/flexi-access-drawdown' },
+      ],
+      workedExample: {
+        title: 'Worked Example: £250,000 Pot, £15,000/yr Initial Drawdown (25 Years)',
+        scenario: '25% tax-free lump sum taken, 4.5% growth, 0.5% fee, 2% inflation, rUK.',
+        rows: [
+          { label: '25% tax-free lump sum', value: formatPenceAsGbp(pdEx.taxFreeLumpSumPence) },
+          { label: 'Initial drawdown pot', value: formatPenceAsGbp(pdEx.initialDrawdownPotPence) },
+          { label: 'Total gross withdrawn (25 yrs)', value: formatPenceAsGbp(pdEx.totalGrossWithdrawnPence) },
+          { label: 'Projected balance at Year 25', value: formatPenceAsGbp(pdEx.finalRemainingBalancePence) },
+        ],
+        conclusion: `Under those illustrative assumptions, the pot sustains 25 years of inflation-linked withdrawals with ${formatPenceAsGbp(pdEx.finalRemainingBalancePence)} remaining.`,
+      },
+    },
+
+    'annual-leave': {
+      id: 'annual-leave',
+      intro:
+        'Calculate UK statutory holiday entitlement in days or hours for full-time staff, part-time schedules, irregular-hours workers (12.07%), and joiners or leavers.',
+      assumptions: [
+        'Statutory minimum entitlement is 5.6 weeks per year, capped at 28 days for 5+ days/week.',
+        'Irregular-hours and part-year accrual uses the 12.07% statutory multiplier.',
+      ],
+      methodology:
+        'Multiplies weekly days or hours by 5.6 (capping full-time day calculations at 28 days), then prorates by exact calendar days worked when joining or leaving mid-year.',
+      roundingPolicy: 'Rounded to 2 decimal places; employers cannot round statutory leave down.',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How is annual leave calculated in the UK?',
+          answer:
+            'Multiply the number of days or hours you work each week by 5.6. Full-time staff working 5 or more days receive the statutory cap of 28 days, while part-time staff receive a pro-rata fraction and irregular-hours workers accrue 12.07% of hours worked.',
+        },
+        {
+          question: 'How to calculate holiday entitlement when leaving a job?',
+          answer:
+            'Multiply your full-year holiday entitlement by the proportion of the leave year you were employed, then subtract any holiday days you have already taken. Positive unused balances must be paid in your final payslip.',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Holiday entitlement rights', url: 'https://www.gov.uk/holiday-entitlement-rights' },
+      ],
+      workedExample: {
+        title: 'Worked Example: Part-Time Employee Working 3 Days/Week',
+        scenario: '3 days/week across a full leave year.',
+        rows: [
+          { label: 'Formula', value: '3 days × 5.6 weeks' },
+          { label: 'Full-time statutory cap (5+ days)', value: '28 days' },
+          { label: 'Statutory annual leave (3 days/wk)', value: `${alEx.proRataEntitlement} days` },
+        ],
+        conclusion: `A 3-day/week part-time worker receives ${alEx.proRataEntitlement} statutory days per year.`,
+      },
+    },
+
+    'statutory-sick-pay': {
+      id: 'statutory-sick-pay',
+      intro:
+        'Check UK Statutory Sick Pay (SSP) under 2026/27 rules effective 6 April 2026: payable from day 1 with no Lower Earnings Limit, at £123.25/week or 80% of earnings.',
+      assumptions: [
+        'Reflects Employment Rights Act reforms effective 6 April 2026 (0 waiting days, no LEL threshold).',
+        'Weekly SSP equals the lower of £123.25 or 80% of Average Weekly Earnings (AWE).',
+      ],
+      methodology:
+        'Computes min(£123.25, 80% × AWE) for the weekly rate, divides by qualifying days per week for daily SSP, and multiplies by total sick days.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How is Statutory Sick Pay calculated from April 2026?',
+          answer:
+            'From 6 April 2026, eligible employees receive SSP from the first day of sickness with no minimum earnings threshold. The weekly rate is 80% of average weekly earnings or £123.25 per week, whichever is lower.',
+        },
+        {
+          question: 'How long can you receive Statutory Sick Pay in the UK?',
+          answer:
+            'Eligible employees can receive Statutory Sick Pay for up to 28 weeks per period of sickness (or linked periods within 8 weeks). Employers may also provide higher contractual sick pay under your employment contract.',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Statutory Sick Pay (SSP)', url: 'https://www.gov.uk/statutory-sick-pay' },
+      ],
+      workedExample: {
+        title: 'Worked Example: 5 Sick Days on £450/Week Earnings',
+        scenario: 'AWE £450/week, 5 qualifying days/week, 5 sick days.',
+        rows: [
+          { label: 'Waiting days (post-April 2026)', value: '0 days' },
+          { label: 'Weekly SSP rate', value: formatPenceAsGbp(sspEx.weeklySspPence) },
+          { label: 'Total SSP payable', value: formatPenceAsGbp(sspEx.totalSspPayablePence) },
+        ],
+        conclusion: `Payable SSP for the 5-day absence is ${formatPenceAsGbp(sspEx.totalSspPayablePence)}.`,
+      },
+    },
+
+    'maternity-pay': {
+      id: 'maternity-pay',
+      intro:
+        'Estimate UK Statutory Maternity Pay (SMP) for 2026/27 across the first 6 weeks at 90% of earnings and up to 33 weeks at £194.32/week (or 90% if lower).',
+      assumptions: [
+        'Requires 26 weeks continuous employment by the qualifying week and AWE of at least £129/week in 2026/27.',
+        'Calculates statutory minimums; contractual company maternity schemes may pay more.',
+      ],
+      methodology:
+        'Weeks 1–6 pay 90% of Average Weekly Earnings (uncapped). Weeks 7–39 pay £194.32/week or 90% of AWE, whichever is lower.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How is maternity pay calculated in the UK?',
+          answer:
+            'Statutory Maternity Pay pays 90% of your average weekly earnings before tax for the first 6 weeks, followed by £194.32 per week (or 90% of earnings if lower) for up to 33 more weeks, provided you earn at least £129/week and meet the 26-week service rule.',
+        },
+        {
+          question: 'Do you pay Income Tax and National Insurance on Statutory Maternity Pay?',
+          answer:
+            'Yes. Statutory Maternity Pay is treated as taxable earnings through PAYE payroll, meaning Income Tax, Class 1 National Insurance, and any pension or student loan deductions still apply where your weekly pay exceeds the relevant thresholds.',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Statutory Maternity Pay and Leave', url: 'https://www.gov.uk/maternity-pay-leave/pay' },
+      ],
+      workedExample: {
+        title: 'Worked Example: 39 Weeks SMP on £550/Week Earnings',
+        scenario: '£550 AWE, 26+ weeks service, full 39 paid weeks.',
+        rows: [
+          { label: 'Weeks 1–6 (90% = £495/wk)', value: formatPenceAsGbp(smpEx.firstSixWeeksTotalPence) },
+          { label: 'Weeks 7–39 (£194.32/wk)', value: formatPenceAsGbp(smpEx.remainingWeeksTotalPence) },
+          { label: 'Total gross SMP', value: formatPenceAsGbp(smpEx.totalGrossSmpPence) },
+        ],
+        conclusion: `Total gross 39-week SMP equals ${formatPenceAsGbp(smpEx.totalGrossSmpPence)}.`,
+      },
+    },
+
+    redundancy: {
+      id: 'redundancy',
+      intro:
+        'Calculate UK statutory redundancy pay for 2026/27 using age-based service multipliers (0.5x / 1.0x / 1.5x), the 20-year cap, and the £751/week statutory pay cap.',
+      assumptions: [
+        'Requires at least 2 complete years of continuous service.',
+        '2026/27 statutory weekly pay cap is £751/week (maximum statutory payout £22,530).',
+        'Statutory redundancy is separate from notice pay and enhanced contractual redundancy packages.',
+      ],
+      methodology:
+        'Evaluates each complete year of service backwards from redundancy age (capped at 20 years): 0.5 week per year under 22, 1 week per year aged 22–40, and 1.5 weeks per year aged 41+, multiplied by weekly pay capped at £751.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How much redundancy will I get in the UK?',
+          answer:
+            'After 2 complete years of service, you receive 0.5 week’s pay per year under age 22, 1 week’s pay per year aged 22–40, and 1.5 weeks’ pay per year aged 41+, capped at 20 years and £751 per week in 2026/27 (maximum £22,530).',
+        },
+        {
+          question: 'Is statutory redundancy pay tax-free in the UK?',
+          answer:
+            'Yes. Statutory redundancy pay—and genuine redundancy compensation up to a combined £30,000 limit—is free of Income Tax and National Insurance. Notice pay (PILON) and accrued unused holiday pay remain taxable as normal earnings.',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Statutory redundancy pay', url: 'https://www.gov.uk/redundancy-your-rights/redundancy-pay' },
+      ],
+      workedExample: {
+        title: 'Worked Example: Age 44 with 8 Complete Years on £680/Week',
+        scenario: 'Age 44 at dismissal (3 yrs aged 41+, 5 yrs aged 22–40), £680/wk pay.',
+        rows: [
+          { label: 'Years at 1.5x (age 41+)', value: `${redEx.years41Plus} yrs` },
+          { label: 'Years at 1.0x (age 22–40)', value: `${redEx.years22To40} yrs` },
+          { label: 'Total multiplier', value: `${redEx.totalMultiplierWeeks} weeks` },
+          { label: 'Statutory redundancy pay', value: formatPenceAsGbp(redEx.statutoryRedundancyPayPence) },
+        ],
+        conclusion: `Tax-free statutory redundancy entitlement is ${formatPenceAsGbp(redEx.statutoryRedundancyPayPence)}.`,
+      },
+    },
+
+    'nhs-salary': {
+      id: 'nhs-salary',
+      intro:
+        'Estimate 2026/27 NHS Agenda for Change take-home pay in England using verified 1 April 2026 pay points and official NHSBSA pension contribution tiers.',
+      assumptions: [
+        'Uses verified 2026/27 England AfC entry, Band 5–7 intermediate, and top pay points.',
+        'Applies verified 1 April 2026 NHS Pension England tiers (5.2%–12.5%) via Net Pay.',
+        'Unverified Bands 8c/8d/9 intermediate steps and HCAS / London weighting caps are excluded—use custom salary if applicable.',
+      ],
+      methodology:
+        'Matches pensionable salary to the NHSBSA 2026/27 actual-pay tier, deducts NHS pension via Net Pay before rUK Income Tax, and calculates Class 1 Employee NI and student loans.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How is NHS take home pay calculated in 2026/27?',
+          answer:
+            'NHS staff in England receive the 2026/27 Agenda for Change pay scale effective 1 April 2026. NHS Pension contributions (5.2% to 12.5% based on actual pensionable pay) are deducted before Income Tax under Net Pay, while Class 1 NI applies to full gross pay.',
+        },
+        {
+          question: 'Does this NHS calculator include London weighting (HCAS) or Scotland AfC?',
+          answer:
+            'Not automatically. Only verified England Agenda for Change pay points and NHSBSA England pension tiers are pre-loaded. If you receive High Cost Area Supplement or work under Scotland, Wales, or Northern Ireland NHS scales, select custom salary to enter your exact total.',
+        },
+      ],
+      officialSources: [
+        { label: 'NHS Employers: Agenda for Change pay circulars', url: 'https://www.nhsemployers.org/articles/pay-and-conditions-circulars' },
+        { label: 'NHSBSA: NHS Pension member contribution tiers', url: 'https://www.nhsbsa.nhs.uk/member-hub/cost-being-scheme' },
+      ],
+      workedExample: {
+        title: 'Worked Example: NHS Band 5 Entry (£32,073) with 8.3% NHS Pension',
+        scenario: 'England Band 5 Entry (£32,073), 8.3% NHS Pension tier, tax code 1257L.',
+        rows: [
+          { label: 'Gross annual salary', value: formatPenceAsGbp(nhsEx.annual.grossPence) },
+          { label: 'NHS Pension (8.3% Net Pay)', value: `-${formatPenceAsGbp(nhsEx.employeePensionNetOutOfPocketPence)}` },
+          { label: 'Income Tax', value: `-${formatPenceAsGbp(nhsEx.incomeTaxAnnualPence)}` },
+          { label: 'Employee NI', value: `-${formatPenceAsGbp(nhsEx.employeeNiAnnualPence)}` },
+          { label: 'Monthly net take-home pay', value: formatPenceAsGbp(nhsEx.monthly.netTakeHomePence) },
+        ],
+        conclusion: `Monthly take-home pay is estimated at ${formatPenceAsGbp(nhsEx.monthly.netTakeHomePence)}.`,
+      },
+    },
+  };
+}

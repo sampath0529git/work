@@ -1,0 +1,91 @@
+import type { Metadata } from 'next';
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import './globals.css';
+import { SITE_CONFIG } from '@/data/routes';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { ConsentAnalytics } from '@/components/analytics/ConsentAnalytics';
+import { getPublicSiteEnv } from '@/lib/config/analytics';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
+const siteEnv = getPublicSiteEnv();
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_CONFIG.domain),
+  title: {
+    default: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    template: '%s',
+  },
+  description:
+    'Free UK employment, salary, tax, pension, and self-employed calculators for the 2026/27 tax year.',
+  ...(siteEnv.gscVerification
+    ? {
+        verification: {
+          google: siteEnv.gscVerification,
+        },
+      }
+    : {}),
+  openGraph: {
+    title: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    description:
+      'Free UK employment, salary, tax, pension, and self-employed calculators for the 2026/27 tax year.',
+    type: 'website',
+    locale: 'en_GB',
+    siteName: SITE_CONFIG.brandName,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    description:
+      'Free UK employment, salary, tax, pension, and self-employed calculators for the 2026/27 tax year.',
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="en-GB"
+      className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body
+        suppressHydrationWarning
+        className="flex min-h-screen flex-col bg-[#F4F7FA] font-sans text-[#172033] antialiased selection:bg-[#007958]/15 selection:text-[#006B4E]"
+      >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#007958] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        >
+          Skip to main content
+        </a>
+        <SiteHeader />
+        <div id="main-content" className="flex-1">
+          {children}
+        </div>
+        <SiteFooter />
+        <ConsentAnalytics
+          ga4MeasurementId={siteEnv.ga4MeasurementId}
+          adsenseClientId={siteEnv.adsenseClientId}
+        />
+      </body>
+    </html>
+  );
+}

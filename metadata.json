@@ -1,0 +1,6 @@
+{
+  "name": "My Work Calculators",
+  "description": "Free UK employment, salary, tax, pension, and self-employed calculators for the 2026/27 tax year.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
