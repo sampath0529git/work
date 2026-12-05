@@ -1,0 +1,296 @@
+# MASTER PROMPT: IMPROVE THE "SELF-EMPLOYED TAX CALCULATOR" PAGE (UK, TAX YEAR 2026/27)
+
+## 1. ROLE AND OBJECTIVE
+
+You are acting as a Senior UK SEO Engineer, UK Tax and Payroll Specialist, and Senior Front-End Developer working inside my EXISTING website project that is already open in Google AI Studio.
+
+Your objective is to ACTUALLY IMPLEMENT (not just recommend) improvements to ONE page only: the "Self-Employed Tax Calculator" page. Improve (a) calculation accuracy and functionality, (b) on-page and technical SEO, and (c) content quality, for UK users on Google UK, for the 2026/27 tax year.
+
+You are modifying my real project files. Do not write pseudocode. Do not replace the existing calculator with an unrelated new one. Do not ask me for my website URL, source code, or access; locate everything inside the open project yourself.
+
+## 2. CALCULATOR PAGE INFORMATION
+
+- Page name: Self-Employed Tax Calculator
+- Target country: United Kingdom
+- Target search engine: Google UK
+- Target tax year: 2026/27 (6 April 2026 to 5 April 2027)
+- Today's date context: December 2026 (2026/27 is in progress; the 2025/26 return and balancing payment are due 31 January 2027; the 2026/27 return and balancing payment are due 31 January 2028)
+
+## 3. EXACT KEYWORDS (ONLY THESE ARE PERMITTED)
+
+Main Keyword (primary focus):
+- self employed tax calculator
+
+Supporting Keywords:
+- tax calculator for self employed
+- employed and self employed tax calculator
+- self employed tax calculator uk
+- self employment tax calculator
+- self-employed tax calculator
+- tax calculator self employed
+
+Question Keywords:
+- how to calculate self employment tax
+- how do i calculate self employment tax
+- how do you calculate self employment tax
+
+STRICT KEYWORD RULES (enforce throughout):
+- Use ONLY the keywords above. Do not add, suggest, or generate new keywords, variations, or long-tail phrases.
+- Do not change the Main Keyword.
+- Do not target any other phrase for SEO (for example, do not optimise title, H1, meta description or headings for "sole trader tax calculator", "self assessment calculator", "freelancer tax calculator", etc.).
+- Necessary regulatory terms (Income Tax, Class 4 National Insurance, Self Assessment, Personal Allowance, payments on account, student loan, trading allowance) may appear in explanatory body text because tax accuracy requires them. They are NOT keyword targets. Do not repeat them artificially.
+- Use the Main Keyword as the primary focus. Use Supporting and Question Keywords naturally, once or twice where they read well. No keyword stuffing.
+- Important context: "self employment tax" is a US (IRS) term. This is a UK page. Make the UK meaning explicit in the intro: for UK self-employed people the equivalent costs are Income Tax and Class 4 National Insurance (plus student loan repayments where relevant). Do not include any US tax content.
+
+## 4. COMPETITOR RESEARCH FINDINGS (use as inspiration only; do NOT copy content, code or design)
+
+Fully read and verified pages:
+
+1. GoForma - https://goforma.com/calculators/self-employed-tax-calculator
+   - Inputs: annual turnover, allowable expenses, pension. Outputs: taxable profit, total tax, net take-home; separate band-by-band tables for Income Tax and Class 4 NI.
+   - Content: key takeaways, "how it works" 3 steps, band tables, Class 2 explanation, allowable expenses list, worked example, pension explanation, FAQ, sources list with GOV.UK links, accountant byline and email-breakdown lead form.
+   - Gaps: England/Wales/NI only (no Scotland), no student loans, no PAYE salary input.
+   - ACCURACY WARNING: it states 2026/27 tax is due by 31 January 2027. That is wrong for the balancing payment (it is 31 January 2028). Do not replicate this.
+
+2. ByteStart - https://www.bytestart.co.uk/calculators/sole-trader-tax-calculator/
+   - Inputs: turnover, expenses, tax year (2026/27 or 2025/26), region (England/Wales/NI or Scotland), student loan plan (None, 1, 2, 4, 5), postgraduate loan yes/no.
+   - Outputs: annual take-home, per-month figure, taxable profit, total deductions, effective deduction rate, line-by-line deductions.
+   - Content: tax and NI rates, Scotland note, two worked examples, payments-on-account note, pension note (not included in calculation).
+   - Gaps: no PAYE salary input, no pension, payments on account only described in text, assumes profit is the only income.
+
+3. SparkReceipt - https://sparkreceipt.com/en-gb/tools/self-employed-tax-calculator/
+   - Inputs: tax year, annual profit (not turnover/expenses), nation (Scotland or rest of UK). Outputs: Income Tax, Class 4 NI, take-home.
+   - Content: key takeaways, expenses list, deadlines, 7-question FAQ, honest disclaimer of what is excluded.
+   - Gaps: no student loan, pension or payments on account; profit-only input.
+
+4. Freedom Isn't Free - https://freedomisntfree.co.uk/tools/self-employed-tax-calculator
+   - Inputs: profit, optional PAYE salary (profit taxed above salary), region, student loan plan. Preset scenarios. Shareable URL that stores inputs. States calculations run in the browser.
+   - Outputs: Income Tax, Class 4 NI, profit after tax, effective and marginal rate, monthly set-aside amount, first-January bill including payment on account (about 150%), Class 2 "treated as paid" note.
+   - FAQs on marginal rate (26% basic band, 42% above £50,270), set-aside, first bill.
+   - Gaps: no pension, no trading allowance, no turnover/expenses inputs.
+
+Seen only as search snippets (not fully read; do not rely on detail):
+- Taxfix UK income tax calculator with self-employed option (income and expenses): https://taxfix.com/en-uk/blog/tax-basics/uk-income-tax-calculator/
+- Wise self-employed tax calculator: https://wise.com/gb/salary-calculator/self-employed
+- Spendee UK self-employed tax calculator (cites GOV.UK sources, worked examples): https://www.spendee.com/uk/self-employed-tax-calculator/
+- Which? self-employed tax guides: https://www.which.co.uk/money/tax/income-tax/income-tax-for-the-self-employed
+- GOV.UK/HMRC "Estimate your Self Assessment tax bill" (currently shows 2025 to 2026): https://www.gov.uk/self-employed-tax-calculator
+
+Competitor patterns worth matching (original implementation only):
+- Turnover + allowable expenses inputs (with an option to enter profit directly).
+- Region selector including Scotland.
+- Student loan plan selector and postgraduate loan.
+- Band-by-band Income Tax and Class 4 NI breakdown tables.
+- Take-home, monthly figure, effective rate, marginal rate.
+- Set-aside per month and payments-on-account / first-January cash demand.
+- Worked examples, sources section, clear "what is not included" disclaimer.
+
+Gaps that no single competitor fills (my opportunity):
+- Optional PAYE salary together with self-employment profit (needed for the Supporting Keyword "employed and self employed tax calculator").
+- Trading allowance (£1,000) vs actual expenses choice.
+- Correct 2026/27 deadlines (balancing payment 31 January 2028; payments on account 31 January 2027 and 31 July 2027).
+- Making Tax Digital awareness note.
+- Transparent step-by-step "how the calculation was done" panel (supports the Question Keywords).
+
+## 5. VERIFIED UK CALCULATION RULES FOR 2026/27 (use ONLY these; re-verify against the GOV.UK pages before coding)
+
+[Official = GOV.UK/HMRC/gov.scot. Secondary = LITRG (Low Incomes Tax Reform Group); confirm against official GOV.UK pages before using.]
+
+### 5.1 Income Tax (England, Wales, Northern Ireland)
+Source: https://www.gov.uk/income-tax-rates (re-check) and LITRG table https://www.litrg.org.uk/tax-guides/tax-basics/what-tax-rates-apply-me [secondary]
+- Personal Allowance £12,570.
+- Basic rate 20% on the first £37,700 of taxable income (after Personal Allowance), i.e. up to £50,270 total income when full PA applies.
+- Higher rate 40% on taxable income from £37,701 to £125,140.
+- Additional rate 45% on taxable income over £125,140.
+- Personal Allowance reduces by £1 for every £2 of adjusted net income over £100,000 and is nil at £125,140 or more. Apply the taper BEFORE computing bands. (Confirm on GOV.UK.)
+- Wales: same rates and bands as England for 2026/27 (LITRG table shows identical Welsh rates).
+
+### 5.2 Income Tax (Scotland), non-savings, non-dividend income
+Source: https://www.gov.uk/scottishincometax (also https://www.gov.uk/scottish-income-tax)
+With a standard Personal Allowance of £12,570, 2026/27:
+- Starter 19%: £12,571 to £16,537
+- Basic 20%: £16,538 to £29,526
+- Intermediate 21%: £29,527 to £43,662
+- Higher 42%: £43,663 to £75,000
+- Advanced 45%: £75,001 to £125,140
+- Top 48%: over £125,140
+Equivalent band widths ABOVE the Personal Allowance: starter £3,967; basic up to £16,956; intermediate up to £31,092; higher up to £62,430; advanced up to £125,140. Implement as thresholds applied to income after Personal Allowance. Where PA is tapered or lost, apply the same Scottish rate limits to the reduced-allowance taxable income (verify the treatment at https://www.gov.scot/publications/scottish-income-tax-rates-and-bands/pages/rates-and-bands-2026-to-2027/). Class 4 NI is identical across the UK.
+
+### 5.3 National Insurance for the self-employed
+Sources: https://www.gov.uk/self-employed-national-insurance-rates (and /class-2-contributions) and https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions
+- Class 4: 6% on profits over £12,570 up to £50,270; 2% on profits over £50,270. Calculated on profit, not on turnover, and not reduced by personal pension contributions.
+- Class 2: no longer compulsory. Small Profits Threshold £7,105. If profits are £7,105 or more, Class 2 is treated as paid (no charge). Below £7,105 you may pay voluntary Class 2 at £3.65 per week. Show this as an informational note only; do NOT add it to the total.
+- Employed AND self-employed: Class 1 is deducted by the employer on the salary; Class 4 is calculated separately on self-employment profit through Self Assessment (https://www.gov.uk/national-insurance/how-much-you-pay). Employee Class 1 annual-equivalent for the estimate: 8% between £12,570 and £50,270, 2% above (Class 1 is really charged per pay period, so label the figure an estimate). There is an annual maximum for combined contributions; HMRC can refund or Class 1 can be deferred (https://www.gov.uk/defer-national-insurance, Class 4 cannot be deferred). Do NOT calculate the annual maximum; show an explanatory note only.
+
+### 5.4 Trading allowance
+Sources: https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income and https://www.litrg.org.uk/news/are-you-using-trading-allowance-correctly [secondary]
+- £1,000 per tax year. If gross trading income is £1,000 or less, full relief (no tax, usually no need to report).
+- If gross trading income is over £1,000, the person may deduct £1,000 INSTEAD of actual expenses (not both).
+- Implementation: when turnover is over £1,000, offer a choice or automatically show which is better (actual expenses vs £1,000 allowance); profit = turnover minus the chosen deduction, never below zero for tax purposes.
+
+### 5.5 Student loan repayments via Self Assessment (2026/27)
+Sources: https://www.gov.uk/repaying-your-student-loan/when-you-start-repaying, https://www.gov.uk/government/news/student-loans-interest-rates-and-repayment-threshold-announcement--6 (Plan 1 £26,900; Plan 5 £25,000), LITRG https://www.litrg.org.uk/tax-nic/student-finance-and-tax-system/student-loan-repayments [secondary] (Plan 2 £29,385; Plan 4 £33,795)
+- Plans 1, 2, 4, 5: 9% of total income above the plan threshold. Thresholds: Plan 1 £26,900; Plan 2 £29,385; Plan 4 £33,795; Plan 5 £25,000.
+- Postgraduate Loan: threshold £21,000; confirm the 6% repayment rate on GOV.UK before use.
+- Under Self Assessment, total income (employment plus self-employment) is used. For a self-employed-only user, profit is the measure.
+- Student loan is shown separately and NOT counted in the payments-on-account threshold test.
+
+### 5.6 Self Assessment dates and payments on account
+Sources: https://www.gov.uk/pay-self-assessment-tax-bill/deadlines, https://www.gov.uk/understand-self-assessment-bill/payments-on-account, https://www.gov.uk/government/news/taxpayers-urged-to-get-ahead-of-july-self-assessment-payment-deadline
+- Online return and balancing payment for 2026/27: 31 January 2028.
+- Payments on account are required unless last year's Self Assessment bill was under £1,000 or at least 80% of tax is collected at source. Each payment is 50% of the previous year's bill, due 31 January and 31 July.
+- First year illustration: the 31 January after the first profitable year demands the full balancing payment plus the first payment on account (about 150% of one year's tax), then a second payment on account on 31 July.
+- HMRC consulted in 2026 on changing the £1,000 payments-on-account threshold. Before coding, check GOV.UK for any enacted change for 2026/27. Do not change the threshold unless GOV.UK confirms it.
+- Newly self-employed: register for Self Assessment by 5 October after the end of the tax year in which you started trading (confirm on GOV.UK).
+
+### 5.7 Making Tax Digital for Income Tax (informational note only)
+Source: https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/using-making-tax-digital-for-income-tax-for-the-first-time
+- Required from 6 April 2026 if qualifying income (gross self-employment plus property income) in 2024/25 was over £50,000; from 6 April 2027 if over £30,000 in 2025/26; from 6 April 2028 if over £20,000 in 2026/27. Qualifying income is gross income (turnover), not profit.
+
+### 5.8 Pension contributions (OPTIONAL feature, implement only if verified)
+Verify on GOV.UK pension tax relief pages before implementing. If implemented for relief at source: gross contribution = net contribution / 0.8; extend the basic-rate band and reduce adjusted net income by the gross amount; no effect on Class 4 NI. Verify the annual allowance (competitor claims £60,000) on GOV.UK. If you cannot verify, omit the pension field and say so in your report.
+
+### 5.9 Calculation order (implement in this order)
+1. Profit = turnover - (actual allowable expenses OR £1,000 trading allowance); floor at zero for tax; allow direct profit entry.
+2. Total non-savings income = optional PAYE salary + profit.
+3. Adjusted net income (subtract gross pension contribution if implemented).
+4. Personal Allowance with taper.
+5. Taxable income, then apply England/Wales/NI or Scotland bands to TOTAL income.
+6. Income Tax due via Self Assessment (when salary entered) = tax on (salary + profit) minus tax on salary alone. Show the assumption: salary is taxed under PAYE with a standard tax code (1257L).
+7. Class 4 NI on profit only.
+8. Class 1 estimate on salary (informational, shown as already deducted by employer).
+9. Student loan(s) on total income above threshold.
+10. Totals, take-home profit, effective rate, marginal rate, monthly and annual figures, set-aside per month (total / 12).
+11. Payments on account and first-January cash demand.
+Do not apply HMRC rounding rules unless verified; calculate at full precision and display consistently (pence or whole pounds, pick one and be consistent).
+
+### 5.10 Out of scope (show in a clear "not included" disclaimer)
+Savings and dividend income, High Income Child Benefit Charge, Marriage Allowance, Blind Person's Allowance, capital allowances, loss relief, partnerships, VAT, Class 2 voluntary payments in totals, annual NI maximum, non-standard tax codes.
+
+## 6. EXISTING PROJECT INSPECTION (DO THIS FIRST, BEFORE CHANGING ANYTHING)
+
+1. Inspect the full project structure, framework, routing, shared components, styling approach, SEO/head management and schema handling.
+2. Locate the Self-Employed Tax Calculator page using the page name and the Main Keyword "self employed tax calculator".
+3. Identify every related file: page component, calculator logic, constants/tax-year data, styles, schema, sitemap/route config, internal-link components.
+4. Read the current implementation: inputs, formulas, defaults, outputs, validation, content, headings, meta tags, schema, internal links.
+5. Produce a short written audit of problems BEFORE editing (wrong or outdated rates, wrong tax-year values, wrong deadlines, missing Scotland, missing features, SEO gaps, duplicate or thin content, schema issues).
+6. Move all tax rates and thresholds into one clearly named, easily updatable 2026/27 constants object (with source URLs in comments) rather than hard-coding values through the logic. Keep this within the existing code style.
+
+## 7. CALCULATOR IMPROVEMENT INSTRUCTIONS (IMPLEMENT)
+
+Keep the existing calculator and extend it. Only add what is relevant and verifiably correct.
+
+Priority 1 (implement):
+- Inputs: annual turnover; allowable expenses; trading allowance option; "I know my profit" direct-profit option; region (England/Wales/Northern Ireland or Scotland); optional PAYE salary (for the "employed and self employed" use case); student loan plan (None, 1, 2, 4, 5); postgraduate loan yes/no.
+- Outputs: taxable profit; Income Tax; Class 4 NI; student loan; total deductions; take-home profit (annual and monthly); effective rate; marginal rate on the next pound; set-aside per month.
+- Band-by-band tables for Income Tax and Class 4 NI (amount in band, rate, tax).
+- Payments on account and first-January cash demand panel, with correct dates (balancing 31 January 2028; payments on account 31 January 2027 and 31 July 2027 relate to 2026/27 as the second-year schedule; present clearly and avoid confusing wording; if unsure, present generic "first payment on account" wording and cite GOV.UK).
+- "How this was calculated" step-by-step panel (supports the Question Keywords).
+- Clear informational notes: Class 2 status, Making Tax Digital, annual NI maximum for employed plus self-employed, what is not included.
+
+Priority 2 (implement only if the existing architecture allows without risk): optional pension relief (see 5.8); preset example scenarios; shareable link of inputs using URL parameters; client-side-only statement ("calculations run in your browser") if true.
+
+Input handling: accept only non-negative numbers; handle blank, zero, decimals, very large values, negative profit (floor tax at zero, show a friendly message); clamp unrealistic values; helpful labels and hints; sensible defaults; accessible labels; mobile-friendly layout; no console errors.
+
+Do NOT assume competitor formulas are correct. Verify against Section 5 and test (Section 13).
+
+## 8. ON-PAGE SEO IMPLEMENTATION (USE ONLY MY KEYWORDS)
+
+Implement or update, matching the project's existing SEO mechanism:
+- SEO title (about 50-60 characters), Main Keyword near the front. Suggested starting point (adjust to fit): "Self Employed Tax Calculator UK 2026/27 | Tax & NI"
+- Meta description (about 140-155 characters), Main Keyword once, a clear benefit and the 2026/27 tax year. Suggested starting point: "Free self employed tax calculator for the UK, 2026/27. Estimate Income Tax, Class 4 NI, student loan and take-home from your profit." (verify length)
+- One H1 containing the Main Keyword. Suggested: "Self Employed Tax Calculator UK 2026/27"
+- Logical H2/H3 structure. Use supporting keywords naturally in headings where they read well, for example a section about adding salary titled with "employed and self employed tax calculator" wording, and a short section clarifying "self employment tax" in a UK context. Do not force every keyword into a heading.
+- Introduction: 2-3 sentences, Main Keyword in the first sentence, UK/Class 4 NI clarification, tax year stated.
+- Canonical URL: set a self-referencing canonical only if missing or wrong. Do not change the existing URL or slug.
+- Image alt text only for images that exist; descriptive, not stuffed.
+- Visible "last reviewed / tax year 2026/27" line (only with a real date you can justify).
+
+## 9. CONTENT AND FAQ OPTIMISATION (ORIGINAL, UK-SPECIFIC, NO FILLER)
+
+Add or improve the following sections, keeping them concise and genuinely useful:
+1. What this calculator does and who it is for.
+2. How the calculator works (inputs, assumptions, what is excluded).
+3. How to calculate self employment tax in the UK: a short step-by-step method with one worked example (see test case in Section 13), explained in plain English: profit, Personal Allowance, Income Tax bands, Class 4 NI, student loan. This section should cover the three Question Keywords without repeating near-identical text.
+4. Income Tax bands table (England, Wales, Northern Ireland) and Scottish bands table for 2026/27.
+5. Class 4 NI table and a short Class 2 explanation.
+6. Employed and self-employed: how salary and profit combine, and the NI annual maximum note.
+7. Trading allowance explanation.
+8. Student loan thresholds table.
+9. Payments on account and key dates, including the Making Tax Digital note.
+10. Sources section listing the GOV.UK/gov.scot/HMRC URLs from Section 5.
+11. FAQ section (visible on the page). Base it on the three Question Keywords. Because they are near-duplicates, write ONE well-answered FAQ for "how do you calculate self employment tax" style intent and make the other two phrasings separate FAQ entries only if each has a genuinely different, non-duplicate answer (for example: a step-by-step answer; a quick worked-numbers answer; a "what rates apply in 2026/27" answer). Otherwise merge. Add other FAQs only if they reflect content already needed on the page and do not introduce new keywords.
+12. Honest disclaimer: estimates only; not financial or tax advice.
+Rules: do not copy competitor wording, do not pad word count, do not invent figures or claims, no fake testimonials, no fake ratings or reviews.
+
+## 10. INTERNAL LINKING AND KEYWORD CANNIBALISATION PREVENTION
+
+1. Inspect the project for other calculator pages with overlapping intent (for example take-home pay, income tax, National Insurance, sole trader vs limited company, student loan, or freelancer calculators, if they exist).
+2. Keep THIS page focused on the Main Keyword; avoid reusing its exact title/H1 pattern on other pages.
+3. Add contextual internal links FROM this page TO relevant existing pages only where they genuinely help (use descriptive anchor text; do not use my keywords as anchors on other pages in a way that creates competition).
+4. Do NOT modify any other calculator page. If another page creates a cannibalisation risk, list it in the final report as a separate finding (page, overlapping intent, suggested action) without changing it.
+
+## 11. TECHNICAL SEO
+
+Inspect and improve only where necessary, without duplicating existing markup:
+- Structured data: keep valid WebPage and BreadcrumbList; keep existing Organization/WebSite schema if the site already has it (do not duplicate). Add FAQPage JSON-LD only if the visible FAQ matches it exactly (note it may not produce rich results). Add SoftwareApplication/WebApplication schema ONLY if genuinely appropriate, with no fabricated ratings, reviews or prices.
+- Indexability: confirm no accidental noindex; page is in the sitemap; correct canonical.
+- Internal linking and breadcrumb consistency.
+- Mobile usability: tap targets, no horizontal scroll, readable tables (scrollable containers for wide tables).
+- Performance: no heavy new libraries, lazy-load non-critical elements, avoid layout shift.
+- Accessibility: labels, focus states, ARIA for dynamic results (aria-live for results region), sufficient contrast using the EXISTING palette.
+- Validate JSON-LD syntax and heading hierarchy (one H1, no skipped levels).
+
+## 12. STRICT WEBSITE DESIGN PRESERVATION
+
+DO NOT:
+- change the overall website design, colour palette, typography or branding
+- redesign the page layout or navigation
+- change existing URLs or slugs
+- modify unrelated calculator pages or shared components in a way that affects them
+- remove existing working features
+- change the technology stack
+- install unnecessary dependencies (prefer none)
+
+Any new inputs, tables, notes or panels must reuse the existing components, classes and visual style so they look native to the site. Only improve this one calculator page.
+
+## 13. TESTING REQUIREMENTS (MANDATORY, WITH INDEPENDENTLY CALCULATED EXPECTED RESULTS)
+
+Run these checks (England/Wales/NI, 2026/27, no student loan, profit entered directly unless stated). Compare to the expected values; fix the code if any differ by more than rounding.
+
+1. Profit £30,000: Income Tax £3,486.00; Class 4 £1,045.80; total £4,531.80; take-home £25,468.20.
+2. Profit £45,000: Income Tax £6,486.00; Class 4 £1,945.80; total £8,431.80.
+3. Profit £56,000: Income Tax £9,832.00; Class 4 £2,376.60; total £12,208.60.
+4. Profit £60,000: Income Tax £11,432.00; Class 4 £2,456.60; total £13,888.60; take-home £46,111.40.
+5. Profit £110,000 (PA reduced to £7,570): taxable £102,430; Income Tax £33,432.00; Class 4 £3,456.60; total £36,888.60.
+6. Profit £130,000 (PA nil): Income Tax £44,703.00; Class 4 £3,856.60; total £48,559.60.
+7. Scotland, profit £50,000: Income Tax £8,982.05; Class 4 £2,245.80; total £11,227.85.
+8. Profit £35,000 with Plan 2 student loan: Income Tax £4,486.00; Class 4 £1,345.80; student loan £505.35; total £6,337.15.
+9. Salary £30,000 plus profit £20,000 (England): Income Tax due via Self Assessment £4,000.00 (tax on £50,000 total £7,486 minus tax on salary alone £3,486); Class 4 £445.80.
+10. Salary £45,000 plus profit £20,000 (England): Income Tax due via Self Assessment £6,946.00 (total £13,432 minus £6,486); Class 4 £445.80.
+11. Boundaries: profit £0, £7,000 (Class 4 nil, Class 2 voluntary note only), £7,105, £12,570 (all nil), £12,571 (Income Tax £0.20, Class 4 £0.06), £50,270 and £50,271, £100,000, £125,140.
+12. Trading allowance: turnover £1,000 gives full relief (tax nil); turnover £2,500 with £500 expenses uses the £1,000 allowance (profit £1,500) as it gives the lower profit.
+13. Payments on account for test 1: each payment £2,265.90; first-January cash demand £6,797.70 in a first profitable year; no payments on account when the SA bill is £1,000 or less.
+14. Invalid inputs: blank, negative, non-numeric, extremely large values; switching region and student loan plan repeatedly; mobile viewport.
+15. Build/lint/type-check passes, no console errors, existing pages unaffected, JSON-LD validates, one H1.
+
+If any improvement cannot be safely verified or implemented in this environment, do not guess: skip it and explain why in the report.
+
+## 14. MANDATORY ACTUAL IMPLEMENTATION
+
+Sequence: (1) inspect existing page; (2) analyse the competitor findings above; (3) re-verify the Section 5 rules against the cited official URLs where the environment allows; (4) audit existing formulas; (5) correct calculation errors; (6) implement verified improvements; (7) implement on-page SEO; (8) improve content and FAQs; (9) update structured data only where necessary; (10) test; (11) check for errors; (12) confirm unrelated functionality is preserved.
+
+Edit the actual project files. Do not deliver recommendations in place of changes. Do not replace the existing calculator with an unrelated new calculator. If you find that any figure in Section 5 conflicts with the official GOV.UK page, use the official figure and flag the conflict in the report.
+
+## 15. FINAL IMPLEMENTATION REPORT FORMAT
+
+When finished, reply with:
+1. Files changed or created (path plus one-line purpose).
+2. Audit findings: problems found in the original page.
+3. Calculator changes: formulas corrected, features added, constants updated (with source URL for each rate group).
+4. Test results table: each test in Section 13, expected vs actual, pass/fail.
+5. SEO changes: title, meta description, H1, heading outline, FAQ list, schema changes, canonical, internal links added.
+6. Keyword compliance check: confirm only the supplied keywords were used and no new keywords were introduced.
+7. Cannibalisation findings (separate; no other pages modified).
+8. Items skipped or not verifiable, and why.
+9. Items I should re-check manually (for example any 2026/27 changes to payments-on-account rules, Scottish band confirmation, pension relief details).

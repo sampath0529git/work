@@ -34,7 +34,7 @@ export default function AboutPage() {
         </p>
       </header>
 
-      <div className="space-y-8 rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 text-sm leading-relaxed text-[#172033]">
+      <div className="space-y-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8 text-sm leading-relaxed text-[#172033]">
         <section>
           <h2 className="text-xl font-bold text-[#172033]">Our Calculation Principles</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-[#475569]">

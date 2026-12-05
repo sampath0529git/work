@@ -28,8 +28,8 @@ export default function DisclaimerPage() {
         </h1>
       </header>
 
-      <div className="space-y-6 rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 text-sm leading-relaxed text-[#172033]">
-        <section className="rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-5">
+      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8 text-sm leading-relaxed text-[#172033]">
+        <section className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
           <h2 className="text-base font-bold text-[#172033]">Standard Estimate Disclaimer</h2>
           <p className="mt-2 text-[#172033]">
             These calculators provide estimates for general information purposes only. Results may

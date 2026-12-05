@@ -195,6 +195,9 @@ export default function HomePage() {
         'All-in-one 2026/27 UK PAYE net salary calculator supporting England, Wales, NI & Scottish tax bands, pensions, and student loans.',
       badgeNote: '2026/27 Verified',
       scopeNote: 'rUK & Scotland (1257L)',
+      icon: TrendingUp,
+      iconBg: 'bg-[#ECFDF5]',
+      iconColor: 'text-[#007958]',
       footerMetric: `${formatPenceAsGbp(rukExample.monthly.netTakeHomePence, { showZeroDecimals: false })} / mo`,
       stats: [
         {
@@ -218,6 +221,9 @@ export default function HomePage() {
         'Estimate Income Tax and Class 4/Class 2 National Insurance on UK sole trader and freelance profits, with optional PAYE salary.',
       badgeNote: 'HMRC 2026/27',
       scopeNote: 'Income Tax + Class 4 NI',
+      icon: Scale,
+      iconBg: 'bg-[#EFF6FF]',
+      iconColor: 'text-[#005EB8]',
       footerMetric: `${formatPenceAsGbp(selfEmployedExample.totalTaxAndSelfEmployedNiPence, { showZeroDecimals: false })} tax on £50k`,
       stats: [
         {
@@ -243,6 +249,9 @@ export default function HomePage() {
         'Add or extract UK VAT from net or gross amounts across 20% standard, 5% reduced, or custom invoice rates with threshold warnings.',
       badgeNote: 'UK VAT Rules',
       scopeNote: 'Add or Remove VAT',
+      icon: Percent,
+      iconBg: 'bg-[#FEF3C7]',
+      iconColor: 'text-[#92400E]',
       footerMetric: `£1,000 + 20% = ${formatPenceAsGbp(vatExample.grossAmountPence, { showZeroDecimals: false })}`,
       stats: [
         { label: 'Standard Rate', value: `${taxConfig.vat.standardRate * 100}%` },
@@ -260,6 +269,9 @@ export default function HomePage() {
         'Calculate statutory UK holiday entitlement in days or hours for full-time, part-time, irregular-hours, and part-year leavers.',
       badgeNote: 'GOV.UK Statutory',
       scopeNote: '5.6 Weeks Entitlement',
+      icon: CalendarDays,
+      iconBg: 'bg-[#F0FDF4]',
+      iconColor: 'text-[#006B4E]',
       footerMetric: `${holidayExample.statutoryFullYearEntitlement} days full-time cap`,
       stats: [
         { label: 'Statutory Weeks', value: `${taxConfig.holiday.statutoryWeeks} wks` },
@@ -280,9 +292,15 @@ export default function HomePage() {
       <JsonLd data={[buildOrganizationSchema(), buildWebSiteSchema()]} />
 
       {/* 1. Emerald Hero Section */}
-      <section className="bg-[#007958] text-white">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-16 sm:pt-12 lg:px-8">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#005941] px-3.5 py-1.5 text-xs font-medium text-white/95">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#006B4E] via-[#007958] to-[#005941] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#34D399]/18 blur-3xl" />
+          <div className="absolute -right-16 top-8 h-72 w-72 rounded-full bg-[#38BDF8]/14 blur-3xl" />
+          <div className="absolute bottom-[-6rem] left-1/2 h-64 w-[34rem] -translate-x-1/2 rounded-full bg-[#FACC15]/10 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-16 sm:pt-12 lg:px-8">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3.5 py-1.5 text-xs font-medium text-white/95 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]">
             <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
             <span>United Kingdom · 2026/27 Tax Year</span>
           </div>
@@ -344,19 +362,25 @@ export default function HomePage() {
               <Link
                 key={tile.href}
                 href={tile.href}
-                className="flex min-h-[68px] items-center gap-3.5 rounded-xl border border-[#E2E8F0] bg-white p-4 transition-colors hover:border-[#007958]/50 focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                className="group flex min-h-[68px] items-center justify-between gap-3 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#007958] hover:bg-white/95 hover:shadow-[0_12px_28px_-14px_rgba(0,121,88,0.22),inset_0_1px_0_0_rgba(255,255,255,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
-                <span
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tile.iconBg} ${tile.iconColor}`}
-                >
-                  <Icon aria-hidden="true" className="h-5 w-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-[#172033]">
-                    {tile.title}
+                <span className="flex min-w-0 items-center gap-3.5">
+                  <span
+                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${tile.iconBg} ${tile.iconColor}`}
+                  >
+                    <Icon aria-hidden="true" className="h-5 w-5" />
                   </span>
-                  <span className="block truncate text-xs text-[#475569]">{tile.subtitle}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-[#172033] transition-colors group-hover:text-[#005EB8]">
+                      {tile.title}
+                    </span>
+                    <span className="block truncate text-xs text-[#475569]">{tile.subtitle}</span>
+                  </span>
                 </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-[#94A3B8] transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-[#005EB8] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                />
               </Link>
             );
           })}
@@ -365,82 +389,97 @@ export default function HomePage() {
 
       {/* 3. Featured Calculators */}
       <section aria-labelledby="featured-calculators-heading" className="mx-auto max-w-6xl px-4 pb-11 sm:px-6 lg:px-8">
-        <h2
-          id="featured-calculators-heading"
-          className="text-xl font-bold tracking-tight text-[#172033] sm:text-2xl"
-        >
-          Featured Calculators
-        </h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2
+            id="featured-calculators-heading"
+            className="text-xl font-bold tracking-tight text-[#172033] sm:text-2xl"
+          >
+            Featured Calculators
+          </h2>
+          <p className="text-xs font-medium text-[#475569]">
+            Live 2026/27 HMRC &amp; GOV.UK calculation previews
+          </p>
+        </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-2">
-          {featuredCards.map((card) => (
-            <article
-              key={card.href}
-              className="flex flex-col justify-between overflow-hidden rounded-xl border-[1.5px] border-[#FACC15] bg-white"
-            >
-              <div>
-                <span className="inline-block rounded-br-lg bg-[#FEF3C7] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
-                  Featured
-                </span>
-
-                <div className="px-5 pb-4 pt-3 sm:px-6">
-                  {/* 3 Metric Preview Tiles */}
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {card.stats.map((stat) => (
-                      <div
-                        key={stat.label}
-                        className="rounded-lg bg-[#F4F7FA] px-2.5 py-2.5 text-center"
-                      >
-                        <p className="truncate text-[11px] font-medium text-[#475569]">
-                          {stat.label}
-                        </p>
-                        <p className="mt-0.5 truncate font-mono text-sm font-bold tabular-nums text-[#172033] sm:text-base">
-                          {stat.value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <h3 className="mt-4 text-lg font-bold text-[#172033]">
-                    <Link href={card.href} className="hover:text-[#005EB8]">
-                      {card.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#475569]">
-                    {card.description}
-                  </p>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#005EB8]">
-                      <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
-                      <span>{card.badgeNote}</span>
-                    </span>
-                    <span className="text-[#475569]">{card.scopeNote}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-3.5 sm:px-6">
-                <span className="font-mono text-sm font-bold tabular-nums text-[#006B4E]">
-                  {card.footerMetric}
-                </span>
+          {featuredCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <article key={card.href} className="h-full">
                 <Link
                   href={card.href}
-                  className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-[#005EB8] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                  className="group flex h-full flex-col justify-between rounded-xl border-[1.5px] border-[#EAB308]/80 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.94)] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#007958] hover:bg-white/95 hover:shadow-[0_16px_36px_-14px_rgba(0,121,88,0.22),inset_0_1px_0_0_rgba(255,255,255,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
                 >
-                  <span>Open calculator</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${card.iconBg} ${card.iconColor}`}
+                        >
+                          <Icon aria-hidden="true" className="h-5 w-5" />
+                        </span>
+                        <p className="truncate text-xs font-medium text-[#475569]">
+                          <span className="font-semibold text-[#92400E]">Featured</span>
+                          <span aria-hidden="true" className="mx-1.5 text-[#94A3B8]">
+                            ·
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#005EB8]">
+                            <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                            <span>{card.badgeNote}</span>
+                          </span>
+                          <span aria-hidden="true" className="mx-1.5 text-[#94A3B8]">
+                            ·
+                          </span>
+                          <span>{card.scopeNote}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <h3 className="mt-4 text-lg font-bold text-[#172033] transition-colors group-hover:text-[#005EB8]">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#475569]">
+                      {card.description}
+                    </p>
+
+                    {/* 3 Metric Preview Strip */}
+                    <div className="mt-4 grid grid-cols-3 divide-x divide-[#E2E8F0]/80 rounded-lg border border-white/80 bg-[#F4F7FA]/75 py-2.5 backdrop-blur-sm">
+                      {card.stats.map((stat) => (
+                        <div key={stat.label} className="px-2.5 text-center">
+                          <p className="truncate text-[11px] font-medium text-[#475569]">
+                            {stat.label}
+                          </p>
+                          <p className="mt-0.5 truncate font-mono text-sm font-bold tabular-nums text-[#172033] sm:text-base">
+                            {stat.value}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+                    <span className="font-mono text-sm font-bold tabular-nums text-[#006B4E]">
+                      {card.footerMetric}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#005EB8] transition-colors group-hover:text-[#004A94] whitespace-nowrap shrink-0">
+                      <span>Open calculator</span>
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                      />
+                    </span>
+                  </div>
                 </Link>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </section>
 
       {/* 4. Two Split Promo Banner Cards */}
       <section aria-label="Highlighted calculator and guides" className="mx-auto max-w-6xl px-4 pb-11 sm:px-6 lg:px-8">
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0] bg-white p-6 sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:flex-row sm:items-center sm:gap-5">
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#007958]">
               <Calculator aria-hidden="true" className="h-6 w-6" />
             </span>
@@ -454,7 +493,7 @@ export default function HomePage() {
               </p>
               <Link
                 href="/take-home-pay-calculator/"
-                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#FACC15] px-5 py-2.5 text-sm font-bold text-[#172033] hover:bg-[#EAB308] transition-colors whitespace-nowrap"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#FACC15] px-5 py-2.5 text-sm font-bold text-[#172033] shadow-sm hover:bg-[#EAB308] transition-colors whitespace-nowrap"
               >
                 <span>Open Pay Calculator</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -462,7 +501,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0] bg-white p-6 sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:flex-row sm:items-center sm:gap-5">
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#005EB8]">
               <BookOpen aria-hidden="true" className="h-6 w-6" />
             </span>
@@ -474,7 +513,7 @@ export default function HomePage() {
               </p>
               <Link
                 href="/blog/"
-                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005EB8] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#004A94] transition-colors whitespace-nowrap"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005EB8] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#004A94] transition-colors whitespace-nowrap"
               >
                 <span>Explore blog</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -503,7 +542,7 @@ export default function HomePage() {
             return (
               <div
                 key={category.slug}
-                className="rounded-xl border border-[#E2E8F0] bg-[#EDF2F7]/75 p-5"
+                className="rounded-xl border border-white/80 bg-white/65 p-5 ring-1 ring-[#E2E8F0]/80 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.9)]"
               >
                 <h3 className="text-sm font-bold text-[#172033]">
                   <Link href={category.url} className="hover:text-[#005EB8]">
@@ -533,7 +572,7 @@ export default function HomePage() {
         </div>
 
         {selfEmployedCategory && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#EDF2F7]/75 px-5 py-3.5 text-xs text-[#475569]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/65 px-5 py-3.5 text-xs text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-md shadow-[0_6px_20px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.9)]">
             <div>
               <Link
                 href={selfEmployedCategory.url}
@@ -593,7 +632,7 @@ export default function HomePage() {
               {HOMEPAGE_TRUST_PILLARS.map((pillar) => (
                 <div
                   key={pillar.number}
-                  className="rounded-xl border border-[#E2E8F0] bg-white p-5"
+                  className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
                 >
                   <p className="font-mono text-xs font-bold text-[#006B4E]">{pillar.number}.</p>
                   <h3 className="mt-1.5 text-sm font-bold text-[#172033]">{pillar.title}</h3>

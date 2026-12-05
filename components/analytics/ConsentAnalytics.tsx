@@ -92,7 +92,7 @@ export function ConsentAnalytics({
       {consent === 'unset' && (
         <aside
           aria-label="Cookie and analytics consent"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E2E8F0] bg-white px-4 py-3 shadow-sm"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/80 bg-white/88 px-4 py-3 shadow-[0_-10px_30px_-14px_rgba(23,32,51,0.14)] ring-1 ring-[#E2E8F0]/80 backdrop-blur-xl"
         >
           <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-relaxed text-[#475569]">

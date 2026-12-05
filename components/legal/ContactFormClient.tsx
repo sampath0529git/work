@@ -42,7 +42,7 @@ export function ContactFormClient({ contactEmail }: { contactEmail: string | nul
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-6"
+      className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
     >
       <div>
         <label htmlFor="contact-name" className="block text-sm font-medium text-[#172033]">

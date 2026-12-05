@@ -90,7 +90,7 @@ export function SalarySacrificeCalculatorForm() {
   return (
     <TwoColumnCalculatorGrid
       form={
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
           <FormHeaderBar onReset={handleReset} />
           <SegmentedToggle
             label="Salary sacrifice scenario"
@@ -222,7 +222,7 @@ export function WorkplacePensionCalculatorForm() {
   return (
     <TwoColumnCalculatorGrid
       form={
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
           <FormHeaderBar onReset={handleReset} />
           <NumberInputField id="wp-salary" label="Annual gross salary" prefix="£" value={salary} onChange={setSalary} />
           <SegmentedToggle
@@ -322,7 +322,7 @@ export function PensionTaxReliefCalculatorForm() {
   return (
     <TwoColumnCalculatorGrid
       form={
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
           <FormHeaderBar onReset={handleReset} />
           <NumberInputField id="ptr-salary" label="Annual gross salary" prefix="£" value={salary} onChange={setSalary} />
           <NumberInputField
@@ -441,7 +441,7 @@ export function PensionDrawdownCalculatorForm() {
   return (
     <TwoColumnCalculatorGrid
       form={
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-lg border border-[#E2E8F0] bg-white p-6">
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
           <FormHeaderBar onReset={handleReset} />
           <NumberInputField id="pd-pot" label="Starting pension pot" prefix="£" value={pot} onChange={setPot} />
           <CheckboxField

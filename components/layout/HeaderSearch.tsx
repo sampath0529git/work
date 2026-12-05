@@ -14,16 +14,25 @@ const NAV_LINKS: Array<{ label: string; href: string }> = [
   { label: 'Self-Employed', href: '/self-employment-calculators/' },
 ];
 
-export function HeaderSearchAndNav() {
+interface HeaderSearchAndNavProps {
+  onMobileMenuOpenChange?: (open: boolean) => void;
+}
+
+export function HeaderSearchAndNav({ onMobileMenuOpenChange }: HeaderSearchAndNavProps) {
   const router = useRouter();
   const searchInputId = useId();
   const [query, setQuery] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  function updateMobileMenuOpen(next: boolean) {
+    setIsMobileMenuOpen(next);
+    onMobileMenuOpenChange?.(next);
+  }
+
   function handleMobileSearch(event: React.FormEvent) {
     event.preventDefault();
     const trimmed = query.trim();
-    setIsMobileMenuOpen(false);
+    updateMobileMenuOpen(false);
     if (trimmed) {
       router.push(`/calculators/?q=${encodeURIComponent(trimmed)}`);
     } else {
@@ -51,24 +60,24 @@ export function HeaderSearchAndNav() {
         <Link
           href="/calculators/"
           aria-label="Search all calculators"
-          className="hidden sm:inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-md border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-[#FACC15]"
+          className="hidden sm:inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-md border border-white/25 bg-white/15 backdrop-blur-md text-white hover:bg-white/25 transition-colors focus-visible:outline-2 focus-visible:outline-[#FACC15]"
         >
           <Search aria-hidden="true" className="h-4 w-4" />
         </Link>
 
         <Link
           href="/blog/"
-          className="inline-flex min-h-[40px] items-center justify-center rounded-md bg-[#FACC15] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#172033] hover:bg-[#EAB308] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex min-h-[40px] items-center justify-center rounded-md bg-[#FACC15] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#172033] shadow-[0_4px_14px_-4px_rgba(250,204,21,0.5)] hover:bg-[#EAB308] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           Blog
         </Link>
 
         <button
           type="button"
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          onClick={() => updateMobileMenuOpen(!isMobileMenuOpen)}
           aria-expanded={isMobileMenuOpen}
           aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-[#FACC15] lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/25 bg-white/15 backdrop-blur-md text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-[#FACC15] lg:hidden"
         >
           {isMobileMenuOpen ? (
             <X aria-hidden="true" className="h-5 w-5" />
@@ -80,7 +89,7 @@ export function HeaderSearchAndNav() {
 
       {/* Mobile Navigation & Search Drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-x-0 top-[68px] z-40 max-h-[calc(100vh-68px)] overflow-y-auto border-b border-[#E2E8F0] bg-white px-4 py-5 text-[#172033] shadow-md lg:hidden">
+        <div className="fixed inset-x-0 top-[68px] z-40 max-h-[calc(100vh-68px)] overflow-y-auto border-b border-white/70 bg-white/92 px-4 py-5 text-[#172033] shadow-xl backdrop-blur-xl lg:hidden">
           <div className="mx-auto max-w-6xl space-y-5">
             <form onSubmit={handleMobileSearch} role="search">
               <label htmlFor={`${searchInputId}-mobile`} className="sr-only">
@@ -109,7 +118,7 @@ export function HeaderSearchAndNav() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => updateMobileMenuOpen(false)}
                   className="flex min-h-[44px] items-center justify-between rounded-md px-3 text-sm font-medium text-[#172033] hover:bg-[#F4F7FA] hover:text-[#007958]"
                 >
                   <span>{item.label}</span>
@@ -118,7 +127,7 @@ export function HeaderSearchAndNav() {
               ))}
               <Link
                 href="/calculators/"
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={() => updateMobileMenuOpen(false)}
                 className="mt-2 flex min-h-[44px] items-center justify-center rounded-lg bg-[#007958] px-4 text-sm font-semibold text-white hover:bg-[#006348]"
               >
                 Browse All Calculators

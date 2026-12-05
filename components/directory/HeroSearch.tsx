@@ -45,7 +45,7 @@ export function HeroSearch() {
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="flex items-center rounded-full bg-white p-1.5 shadow-lg ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-[#FACC15]"
+        className="flex items-center rounded-full border border-white/75 bg-white/90 p-1.5 backdrop-blur-xl shadow-[0_20px_48px_-16px_rgba(0,30,22,0.45),inset_0_1px_0_0_rgba(255,255,255,0.95)] focus-within:ring-2 focus-within:ring-[#FACC15]"
       >
         <label htmlFor={inputId} className="sr-only">
           What UK calculator are you looking for?
@@ -65,14 +65,14 @@ export function HeroSearch() {
         <button
           type="submit"
           aria-label="Search calculators"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-[#172033] hover:bg-[#EAB308] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-[#172033] shadow-sm hover:bg-[#EAB308] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
         >
           <Search aria-hidden="true" className="h-5 w-5" />
         </button>
       </form>
 
       {isDropdownOpen && query.trim().length > 0 && (
-        <div className="absolute inset-x-0 z-30 mt-2 rounded-2xl border border-[#E2E8F0] bg-white p-2 text-left text-[#172033] shadow-xl">
+        <div className="absolute inset-x-0 z-30 mt-2 rounded-2xl border border-white/80 bg-white/92 p-2 text-left text-[#172033] ring-1 ring-[#E2E8F0]/80 backdrop-blur-xl shadow-[0_24px_48px_-16px_rgba(23,32,51,0.22)]">
           {matches.length > 0 ? (
             <ul className="divide-y divide-[#E2E8F0]">
               {matches.map((calc) => (

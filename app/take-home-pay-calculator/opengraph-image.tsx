@@ -1,0 +1,102 @@
+import { ImageResponse } from 'next/og';
+
+export const runtime = 'edge';
+export const alt = 'Take Home Pay Calculator UK 2026/27 | My Work Calculators';
+export const size = {
+  width: 1200,
+  height: 630,
+};
+export const contentType = 'image/png';
+
+export default function OpengraphImage() {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          backgroundColor: '#007958',
+          backgroundImage: 'linear-gradient(135deg, #007958 0%, #005941 100%)',
+          padding: '64px',
+          color: '#FFFFFF',
+          fontFamily: 'sans-serif',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div
+            style={{
+              fontSize: 28,
+              fontWeight: 700,
+              color: '#FACC15',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            My Work Calculators
+          </div>
+          <div
+            style={{
+              fontSize: 22,
+              fontWeight: 600,
+              backgroundColor: 'rgba(255,255,255,0.14)',
+              padding: '10px 20px',
+              borderRadius: '10px',
+            }}
+          >
+            2026/27 UK Tax Year
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '940px' }}>
+          <div
+            style={{
+              fontSize: 64,
+              fontWeight: 800,
+              lineHeight: 1.08,
+              letterSpacing: '-0.03em',
+            }}
+          >
+            Take Home Pay Calculator UK
+          </div>
+          <div
+            style={{
+              fontSize: 28,
+              lineHeight: 1.35,
+              color: '#E2E8F0',
+            }}
+          >
+            Work out your net pay after Income Tax, National Insurance, workplace pension and student loan — England, Wales, NI &amp; Scotland.
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            gap: '24px',
+            borderTop: '1px solid rgba(255,255,255,0.2)',
+            paddingTop: '28px',
+            fontSize: 22,
+            color: '#F8FAFC',
+          }}
+        >
+          <span>Personal Allowance: £12,570</span>
+          <span>·</span>
+          <span>Class 1 NI: 8% / 2%</span>
+          <span>·</span>
+          <span>Free · Instant Breakdown</span>
+        </div>
+      </div>
+    ),
+    {
+      ...size,
+    },
+  );
+}

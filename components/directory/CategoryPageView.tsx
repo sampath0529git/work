@@ -39,7 +39,7 @@ export function CategoryPageView({ slug }: CategoryPageViewProps) {
       />
 
       {/* Category Header & Editorial Intro (150+ words) */}
-      <header className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8 lg:p-10">
+      <header className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8 lg:p-10">
         <p className="text-sm font-semibold text-[#006B4E]">
           2026/27 UK Tax Year · {calculators.length} Tools
         </p>
@@ -56,7 +56,7 @@ export function CategoryPageView({ slug }: CategoryPageViewProps) {
             ))}
           </div>
 
-          <aside className="rounded-xl border border-[#E2E8F0] bg-[#F4F7FA] p-5">
+          <aside className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
             <h2 className="text-sm font-bold text-[#172033]">What These Tools Cover</h2>
             <ul className="mt-3 space-y-2.5">
               {content.keyConsiderations.map((item) => (
@@ -100,14 +100,20 @@ export function CategoryPageView({ slug }: CategoryPageViewProps) {
             <Link
               key={other.slug}
               href={other.url}
-              className="flex min-h-[44px] flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-5 hover:border-[#007958]/50 transition-colors"
+              className="group flex min-h-[44px] flex-col justify-between rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#007958] hover:bg-white/95 hover:shadow-[0_14px_30px_-14px_rgba(0,121,88,0.20),inset_0_1px_0_0_rgba(255,255,255,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <div>
-                <p className="text-sm font-bold text-[#172033]">{other.name}</p>
+                <p className="text-sm font-bold text-[#172033] transition-colors group-hover:text-[#005EB8]">
+                  {other.name}
+                </p>
                 <p className="mt-1 text-xs text-[#475569] line-clamp-2">{other.description}</p>
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#005EB8]">
-                Browse category <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Browse category</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                />
               </span>
             </Link>
           ))}

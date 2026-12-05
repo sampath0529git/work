@@ -231,10 +231,10 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'calculate part time salary uk',
     ],
     questionKeywords: ['how to calculate part time salary'],
-    seoTitle: 'Part-Time Salary Calculator UK (2026/27) | Pro-Rata Pay Calculator',
+    seoTitle: 'Part Time Salary Calculator UK 2026/27 | Pro Rata Salary',
     metaDescription:
-      'Calculate your pro-rata UK part-time salary and estimated take-home pay from full-time equivalent salary and weekly hours.',
-    h1: 'Part-Time Salary Calculator UK',
+      'Free part time salary calculator for the UK. Work out your pro rata salary from a full-time salary and your hours or days, plus holiday entitlement.',
+    h1: 'Part Time Salary Calculator UK',
   },
 
   // 5. Overtime Pay Calculator
@@ -282,35 +282,32 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
     h1: 'UK Student Loan Repayment Calculator',
   },
 
-  // 7. Self-Employed Tax Calculator (also covers freelance tax intent)
+  // 7. Self-Employed Tax Calculator
   'self-employed-tax': {
     id: 'self-employed-tax',
     url: '/self-employed-tax-calculator/',
     pageType: 'calculator',
     primaryKeyword: 'self employed tax calculator',
-    secondaryKeywords: ['freelance tax calculator', 'self employed tax calculator uk'],
-    supportingKeywords: [
-      'tax calculator for self employed',
+    secondaryKeywords: [
+      'self employed tax calculator uk',
       'employed and self employed tax calculator',
+      'tax calculator for self employed',
+    ],
+    supportingKeywords: [
       'self employment tax calculator',
       'self-employed tax calculator',
       'tax calculator self employed',
-      'freelance tax calculator uk',
-      'tax calculator freelance uk',
-      'calculate freelance tax',
     ],
     questionKeywords: [
       'how to calculate self employment tax',
       'how do i calculate self employment tax',
       'how do you calculate self employment tax',
-      'how to calculate tax as a freelancer',
-      'how to calculate tax for freelancers',
     ],
-    seoTitle: 'Self-Employed & Freelance Tax Calculator UK (2026/27)',
+    seoTitle: 'Self Employed Tax Calculator UK 2026/27 | Tax & NI',
     metaDescription:
-      'Calculate UK Income Tax and Class 4/Class 2 National Insurance for self-employed workers and freelancers for 2026/27.',
-    h1: 'Self-Employed Tax Calculator UK',
-    notes: 'Covers freelance tax calculator intent via dedicated H2 section & FAQ without creating a duplicate-intent page.',
+      'Free self employed tax calculator for the UK, 2026/27. Estimate Income Tax, Class 4 NI, student loan, payments on account and take-home profit.',
+    h1: 'Self Employed Tax Calculator UK 2026/27',
+    notes: 'Covers UK Income Tax, Class 4 NI, student loans, and employed + self-employed calculations without targeting sole trader or freelancer calculator keywords.',
   },
 
   // 8. Sole Trader Tax Calculator

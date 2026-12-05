@@ -69,7 +69,7 @@ export function CalculatorDirectoryClient({
   return (
     <div className="space-y-12">
       {/* Search & Filter Toolbar */}
-      <section aria-label="Search and filter calculators" className="rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+      <section aria-label="Search and filter calculators" className="rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1">
             <label htmlFor={inputId} className="sr-only">
@@ -155,19 +155,21 @@ export function CalculatorDirectoryClient({
             <h2 id="popular-heading" className="text-xl font-bold text-[#172033]">
               Popular UK Calculators
             </h2>
-            <div className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white">
+            <div className="divide-y divide-[#E2E8F0]/80 overflow-hidden rounded-xl border border-[#E2E8F0]/90 bg-white/80 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
               {popularCalculators.map((calc) => (
                 <Link
                   key={calc.id}
                   href={calc.url}
-                  className="flex min-h-[44px] items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#F4F7FA] transition-colors"
+                  className="group flex min-h-[52px] items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#F4F7FA]/75 transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#005EB8]"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-[#172033]">{calc.name}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#172033] transition-colors group-hover:text-[#005EB8]">
+                      {calc.name}
+                    </p>
                     <p className="text-xs text-[#475569] line-clamp-1">{calc.summary}</p>
                   </div>
-                  <span className="text-xs font-semibold text-[#005EB8] whitespace-nowrap shrink-0">
-                    Open
+                  <span className="text-xs font-semibold text-[#005EB8] whitespace-nowrap shrink-0 group-hover:underline underline-offset-4">
+                    Open →
                   </span>
                 </Link>
               ))}
@@ -178,19 +180,21 @@ export function CalculatorDirectoryClient({
             <h2 id="recent-heading" className="text-xl font-bold text-[#172033]">
               Recently Added for 2026/27
             </h2>
-            <div className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white">
+            <div className="divide-y divide-[#E2E8F0]/80 overflow-hidden rounded-xl border border-[#E2E8F0]/90 bg-white/80 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
               {recentlyAddedCalculators.map((calc) => (
                 <Link
                   key={calc.id}
                   href={calc.url}
-                  className="flex min-h-[44px] items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#F4F7FA] transition-colors"
+                  className="group flex min-h-[52px] items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#F4F7FA] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#005EB8]"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-[#172033]">{calc.name}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#172033] transition-colors group-hover:text-[#005EB8]">
+                      {calc.name}
+                    </p>
                     <p className="text-xs text-[#475569] line-clamp-1">{calc.summary}</p>
                   </div>
                   <span className="text-xs font-semibold text-[#006B4E] whitespace-nowrap shrink-0">
-                    2026/27
+                    2026/27 →
                   </span>
                 </Link>
               ))}
@@ -219,7 +223,7 @@ export function CalculatorDirectoryClient({
             ))}
           </div>
         ) : (
-          <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-8 text-center">
+          <div className="mt-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-8 text-center backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
             <p className="text-base font-semibold text-[#172033]">
               No calculators matched your search
             </p>

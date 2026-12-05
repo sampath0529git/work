@@ -50,7 +50,7 @@ export default function BlogHubPage() {
             <Link
               key={category.slug}
               href={category.url}
-              className="flex min-h-[44px] flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 hover:border-[#007958]/50 transition-colors"
+              className="flex min-h-[44px] flex-col justify-between rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] transition-all hover:-translate-y-0.5 hover:border-[#007958] hover:bg-white/95"
             >
               <div>
                 <h3 className="text-sm font-bold text-[#172033]">{category.name}</h3>
@@ -81,7 +81,7 @@ export default function BlogHubPage() {
       {/* Linked Calculators */}
       <section
         aria-labelledby="guide-tools-heading"
-        className="rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8"
+        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -105,7 +105,7 @@ export default function BlogHubPage() {
             <Link
               key={calc.id}
               href={calc.url}
-              className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] px-4 py-2.5 text-sm font-medium text-[#172033] hover:border-[#007958]/50 hover:text-[#005EB8]"
+              className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/80 bg-[#F4F7FA]/75 px-4 py-2.5 text-sm font-medium text-[#172033] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm transition-colors hover:border-[#007958]/50 hover:bg-white hover:text-[#005EB8]"
             >
               <span className="truncate">{calc.name}</span>
               <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#475569]" />

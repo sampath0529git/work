@@ -95,7 +95,7 @@ export default async function BlogSlugPage({
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-8">
+          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-8 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
             <p className="text-sm text-[#475569]">
               New 2026/27 guides for this topic are being prepared. Explore all published guides or
               open our interactive calculators.
@@ -110,7 +110,7 @@ export default async function BlogSlugPage({
               <Link
                 key={other.slug}
                 href={other.url}
-                className="inline-flex min-h-[44px] items-center rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#172033] hover:border-[#007958]/50 hover:text-[#005EB8]"
+                className="inline-flex min-h-[44px] items-center rounded-xl border border-[#E2E8F0]/90 bg-white/80 px-4 py-2 text-sm font-medium text-[#172033] backdrop-blur-md transition-colors hover:border-[#007958]/50 hover:bg-white hover:text-[#005EB8]"
               >
                 {other.name}
               </Link>
@@ -171,7 +171,7 @@ export default async function BlogSlugPage({
           {/* Mobile/Compact TOC */}
           <nav
             aria-label="Article table of contents"
-            className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-5 lg:hidden"
+            className="mt-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:hidden"
           >
             <p className="text-sm font-bold text-[#172033]">In This Guide</p>
             <ul className="mt-2 space-y-1.5 text-sm">
@@ -201,7 +201,7 @@ export default async function BlogSlugPage({
                   ))}
                 </div>
                 {section.keyPoints && section.keyPoints.length > 0 && (
-                  <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-white p-5">
+                  <div className="mt-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
                     <h3 className="text-sm font-bold text-[#172033]">2026/27 Key Figures</h3>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#172033]">
                       {section.keyPoints.map((point) => (
@@ -217,7 +217,7 @@ export default async function BlogSlugPage({
           {/* Official Sources */}
           <section
             aria-labelledby="article-sources-heading"
-            className="mt-10 rounded-xl border border-[#E2E8F0] bg-white p-6"
+            className="mt-10 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
           >
             <h2 id="article-sources-heading" className="text-lg font-bold text-[#172033]">
               Official UK Government &amp; HMRC Sources
@@ -240,7 +240,7 @@ export default async function BlogSlugPage({
           </section>
 
           {/* Standard Disclaimer */}
-          <aside className="mt-8 rounded-xl border border-[#E2E8F0] bg-white p-5 text-xs leading-relaxed text-[#475569]">
+          <aside className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
             <strong className="text-[#172033]">General Information Only:</strong> These calculators
             and guides provide estimates for general information purposes only. Results may differ
             from actual payroll calculations, HMRC assessments or individual circumstances. They are
@@ -252,7 +252,7 @@ export default async function BlogSlugPage({
         <aside className="space-y-6 lg:col-span-4">
           <nav
             aria-label="Article contents"
-            className="hidden rounded-xl border border-[#E2E8F0] bg-white p-6 lg:block"
+            className="hidden rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:block"
           >
             <h2 className="text-sm font-bold text-[#172033]">In This Guide</h2>
             <ul className="mt-3 space-y-2 text-sm">
@@ -269,7 +269,7 @@ export default async function BlogSlugPage({
             </ul>
           </nav>
 
-          <div className="rounded-xl border border-[#007958] bg-[#007958] p-6 text-white">
+          <div className="rounded-xl border border-white/25 bg-[#007958]/92 p-6 text-white backdrop-blur-md shadow-[0_12px_28px_-12px_rgba(0,89,65,0.45),inset_0_1px_0_0_rgba(255,255,255,0.22)]">
             <p className="text-xs font-semibold text-[#FACC15]">Interactive Tools</p>
             <h2 className="mt-1 text-lg font-bold">Related UK Calculators</h2>
             <p className="mt-1.5 text-sm text-white/90">
@@ -280,17 +280,20 @@ export default async function BlogSlugPage({
                 <li key={calc.id}>
                   <Link
                     href={calc.url}
-                    className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg bg-white/15 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/25 transition-colors"
+                    className="group flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-white/15 bg-white/15 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-sm hover:bg-white/25 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     <span className="truncate">{calc.name}</span>
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                    />
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6">
+          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
             <h2 className="text-base font-bold text-[#172033]">More 2026/27 Guides</h2>
             <ul className="mt-3 space-y-3">
               {relatedArticles.map((other) => (

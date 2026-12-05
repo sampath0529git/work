@@ -44,7 +44,7 @@ const GOVERNANCE_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#E2E8F0] bg-[#EEF2F6] text-[#172033]">
+    <footer className="border-t border-white/80 bg-[#EEF2F6]/80 text-[#172033] backdrop-blur-md">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           {/* Column 1: Salary & Pay */}
@@ -129,7 +129,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 rounded-lg border border-[#D8E1EB] bg-[#E5ECF3]/70 px-5 py-4 text-xs leading-relaxed text-[#475569]">
+        <div className="mt-10 rounded-xl border border-white/80 bg-white/60 px-5 py-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#D8E1EB]/80 backdrop-blur-sm">
           {SITE_CONFIG.brandName} is an independent UK informational website and is not affiliated
           with or endorsed by HMRC or the UK Government. These calculators provide estimates for
           general information purposes only and are not a substitute for professional tax, financial,

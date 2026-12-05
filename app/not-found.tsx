@@ -7,7 +7,7 @@ export default function NotFound() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 sm:p-10">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-8 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-10">
         <p className="font-mono text-sm font-semibold text-[#006B4E]">404 · Page Not Found</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033]">
           We Couldn&rsquo;t Find That Page
@@ -32,7 +32,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/blog/"
-            className="inline-flex min-h-[44px] items-center rounded-full border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#172033] hover:bg-[#F4F7FA]"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-[#E2E8F0]/90 bg-white/80 px-5 py-2.5 text-sm font-semibold text-[#172033] backdrop-blur-sm hover:bg-white"
           >
             Read UK Guides
           </Link>
@@ -45,7 +45,7 @@ export default function NotFound() {
               <li key={calc.id}>
                 <Link
                   href={calc.url}
-                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] px-4 py-2 text-sm font-medium text-[#172033] hover:border-[#007958]/50 hover:text-[#005EB8]"
+                  className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/80 bg-[#F4F7FA]/75 px-4 py-2 text-sm font-medium text-[#172033] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm hover:border-[#007958]/50 hover:bg-white hover:text-[#005EB8]"
                 >
                   <span className="truncate">{calc.name}</span>
                   <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#475569]" />

@@ -68,8 +68,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body
         suppressHydrationWarning
-        className="flex min-h-screen flex-col bg-[#F4F7FA] font-sans text-[#172033] antialiased selection:bg-[#007958]/15 selection:text-[#006B4E]"
+        className="relative flex min-h-screen flex-col bg-[#F4F7FA] font-sans text-[#172033] antialiased selection:bg-[#007958]/15 selection:text-[#006B4E]"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div className="absolute -left-32 -top-24 h-[34rem] w-[34rem] rounded-full bg-[#007958]/[0.07] blur-3xl" />
+          <div className="absolute right-[-10%] top-[18%] h-[30rem] w-[30rem] rounded-full bg-[#005EB8]/[0.07] blur-3xl" />
+          <div className="absolute bottom-[-8%] left-[25%] h-[28rem] w-[28rem] rounded-full bg-[#FACC15]/[0.06] blur-3xl" />
+        </div>
+
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[#007958] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"

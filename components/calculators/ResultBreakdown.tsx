@@ -39,7 +39,7 @@ export function ResultPanel({
 }: ResultPanelProps) {
   if (emptyMessage) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-6">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
         <p className="text-sm font-medium text-[#475569]">{emptyMessage}</p>
       </div>
     );
@@ -48,7 +48,7 @@ export function ResultPanel({
   return (
     <div
       aria-live="polite"
-      className="space-y-6 rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-7"
+      className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-6 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7"
     >
       <div>
         <h2 className="text-xl font-bold text-[#172033]">{title}</h2>
@@ -60,10 +60,10 @@ export function ResultPanel({
         {headlines.map((metric) => (
           <div
             key={metric.label}
-            className={`rounded-xl border p-4 ${
+            className={`rounded-xl border p-4 backdrop-blur-md ${
               metric.highlight
-                ? 'border-[#007958] bg-[#007958] text-white'
-                : 'border-[#E2E8F0] bg-[#F4F7FA] text-[#172033]'
+                ? 'border-white/25 bg-[#007958]/92 text-white shadow-[0_12px_28px_-12px_rgba(0,89,65,0.45),inset_0_1px_0_0_rgba(255,255,255,0.22)]'
+                : 'border-white/80 bg-[#F4F7FA]/75 text-[#172033] ring-1 ring-[#E2E8F0]/80'
             }`}
           >
             <p

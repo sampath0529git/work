@@ -40,7 +40,7 @@ export default function ContactPage() {
           <ContactFormClient contactEmail={contactEmail} />
         </div>
 
-        <aside className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-5 text-sm leading-relaxed text-[#475569]">
+        <aside className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-5 text-sm leading-relaxed text-[#475569]">
           <h2 className="text-lg font-bold text-[#172033]">Publisher Contact Channel</h2>
           {contactEmail ? (
             <p>
