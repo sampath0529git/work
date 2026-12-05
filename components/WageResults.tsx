@@ -7,11 +7,17 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
+  Printer,
   RotateCcw,
   Share2,
 } from 'lucide-react';
-import type { HourlyToEarningsResult, SalaryToHourlyResult } from '@/lib/wage/calc';
+import type {
+  HourlyToEarningsResult,
+  SalaryToHourlyResult,
+  WageTaxNetBreakdown,
+} from '@/lib/wage/calc';
 import { AGE_BAND_OPTIONS } from '@/lib/wage/config';
 import {
   formatCurrency,
@@ -26,6 +32,7 @@ interface WageResultsProps {
   mode: WageCalculatorMode;
   hourlyResult: HourlyToEarningsResult;
   salaryResult: SalaryToHourlyResult;
+  netBreakdown: WageTaxNetBreakdown;
   onReset: () => void;
 }
 
@@ -33,10 +40,12 @@ export function WageResults({
   mode,
   hourlyResult,
   salaryResult,
+  netBreakdown,
   onReset,
 }: WageResultsProps) {
   const [copied, setCopied] = useState(false);
   const [sharedStatus, setSharedStatus] = useState<'idle' | 'shared' | 'copied'>('idle');
+  const [showMethodDetails, setShowMethodDetails] = useState(true);
 
   const activeCheck =
     mode === 'hourly-to-earnings'
@@ -54,6 +63,10 @@ export function WageResults({
 
   const hasOvertime =
     mode === 'hourly-to-earnings' && hourlyResult.overtimeHoursPerWeek > 0;
+  const hasBonus =
+    mode === 'hourly-to-earnings'
+      ? hourlyResult.bonusAnnual > 0
+      : salaryResult.bonusAnnual > 0;
   const hasHolidayAccrual =
     mode === 'hourly-to-earnings' && hourlyResult.holidayPayMode === 'accrual-12-07';
 
@@ -61,20 +74,19 @@ export function WageResults({
     const lines =
       mode === 'hourly-to-earnings'
         ? [
-            `Hourly Wage Estimate (${formatHourlyRate(hourlyResult.baseHourlyRate)}/hr, ${formatHours(hourlyResult.paidHoursPerWeek)} paid hrs/wk)`,
-            `Daily: ${formatCurrency(hourlyResult.totalDaily)}`,
-            `Weekly: ${formatCurrency(hourlyResult.totalWeekly)}`,
-            `4-Weekly: ${formatCurrency(hourlyResult.totalFourWeekly)}`,
-            `Monthly: ${formatCurrency(hourlyResult.totalMonthly)}`,
-            `Annual: ${formatCurrency(hourlyResult.totalAnnual)}`,
-          ]
+            `2026/27 UK Hourly Wage Estimate (${formatHourlyRate(hourlyResult.baseHourlyRate)}/hr, ${formatHours(hourlyResult.paidHoursPerWeek)} paid hrs/wk, ${netBreakdown.employmentStatus === 'self-employed' ? 'Self-employed' : 'Employed PAYE'})`,
+            `Gross Annual: ${formatCurrency(hourlyResult.totalAnnual)} · Gross Monthly: ${formatCurrency(hourlyResult.totalMonthly)}`,
+            `Net Take-Home Annual: ${formatCurrency(netBreakdown.netAnnual)} · Net Monthly: ${formatCurrency(netBreakdown.netMonthly)} · Net Hourly: ${formatHourlyRate(netBreakdown.netHourly)}/hr`,
+            `Income Tax: ${formatCurrency(netBreakdown.incomeTax)}/yr · ${netBreakdown.niLabel}: ${formatCurrency(netBreakdown.nationalInsurance)}/yr`,
+            netBreakdown.studentLoan > 0
+              ? `Student Loan: ${formatCurrency(netBreakdown.studentLoan)}/yr`
+              : null,
+          ].filter(Boolean)
         : [
-            `Salary to Hourly Estimate (${formatCurrency(salaryResult.annualSalary)}/yr, ${formatHours(salaryResult.hoursPerWeek)} hrs/wk, ${salaryResult.weeksDivisor.toFixed(2).replace(/\.00$/, '')} weeks)`,
-            `Hourly rate: ${formatHourlyRate(salaryResult.hourlyRate)}/hr`,
-            `Daily: ${formatCurrency(salaryResult.dailyPay)}`,
-            `Weekly: ${formatCurrency(salaryResult.weeklyPay)}`,
-            `4-Weekly: ${formatCurrency(salaryResult.fourWeeklyPay)}`,
-            `Monthly: ${formatCurrency(salaryResult.monthlyPay)}`,
+            `2026/27 UK Salary to Hourly Estimate (${formatCurrency(salaryResult.annualSalary)}/yr, ${formatHours(salaryResult.hoursPerWeek)} hrs/wk, ${salaryResult.weeksDivisor.toFixed(2).replace(/\.00$/, '')} weeks)`,
+            `Gross Hourly: ${formatHourlyRate(salaryResult.hourlyRate)}/hr · Net Take-Home Hourly: ${formatHourlyRate(netBreakdown.netHourly)}/hr`,
+            `Net Take-Home Monthly: ${formatCurrency(netBreakdown.netMonthly)} · Net Annual: ${formatCurrency(netBreakdown.netAnnual)}`,
+            `Income Tax: ${formatCurrency(netBreakdown.incomeTax)}/yr · ${netBreakdown.niLabel}: ${formatCurrency(netBreakdown.nationalInsurance)}/yr`,
           ];
 
     try {
@@ -90,8 +102,8 @@ export function WageResults({
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
     const title =
       mode === 'hourly-to-earnings'
-        ? `${formatHourlyRate(hourlyResult.baseHourlyRate)}/hr = ${formatCurrency(hourlyResult.totalAnnual)}/yr`
-        : `${formatCurrencyWhole(salaryResult.annualSalary)}/yr = ${formatHourlyRate(salaryResult.hourlyRate)}/hr`;
+        ? `${formatHourlyRate(hourlyResult.baseHourlyRate)}/hr = ${formatCurrency(hourlyResult.totalAnnual)}/yr (${formatCurrency(netBreakdown.netMonthly)}/mo net)`
+        : `${formatCurrencyWhole(salaryResult.annualSalary)}/yr = ${formatHourlyRate(salaryResult.hourlyRate)}/hr (${formatHourlyRate(netBreakdown.netHourly)}/hr net)`;
 
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
@@ -119,6 +131,12 @@ export function WageResults({
     }
   }
 
+  function handlePrint() {
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
+  }
+
   return (
     <div
       aria-live="polite"
@@ -130,45 +148,52 @@ export function WageResults({
           {mode === 'hourly-to-earnings' ? (
             <>
               <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
-                2026/27 Gross Earnings Estimate ({formatHours(hourlyResult.paidHoursPerWeek)} paid hrs/wk)
+                2026/27 Wage Estimate ({formatHours(hourlyResult.paidHoursPerWeek)} paid hrs/wk ·{' '}
+                {netBreakdown.employmentStatus === 'self-employed'
+                  ? 'Self-employed'
+                  : netBreakdown.effectiveTaxCode}
+                )
               </p>
               <p className="mt-1 text-2xl font-bold tracking-tight text-[#172033] tabular-nums sm:text-3xl">
                 {formatCurrency(hourlyResult.totalAnnual)}{' '}
                 <span className="text-base font-medium text-[#475569] sm:text-lg">
-                  per year
+                  gross per year
                 </span>
               </p>
-              <p className="mt-1 text-xs text-[#475569] tabular-nums">
-                {formatCurrency(hourlyResult.totalMonthly)} per month ·{' '}
-                {formatCurrency(hourlyResult.totalWeekly)} per week ·{' '}
-                {formatCurrency(hourlyResult.totalDaily)} per day
+              <p className="mt-1 text-xs font-semibold text-[#006B4E] tabular-nums">
+                Net take-home: {formatCurrency(netBreakdown.netAnnual)}/yr ·{' '}
+                {formatCurrency(netBreakdown.netMonthly)}/mo ·{' '}
+                {formatHourlyRate(netBreakdown.netHourly)}/hr
               </p>
             </>
           ) : (
             <>
               <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
-                Hourly Rate Equivalent ({formatHours(salaryResult.hoursPerWeek)} hrs/wk)
+                2026/27 Hourly Equivalent ({formatHours(salaryResult.hoursPerWeek)} hrs/wk ·{' '}
+                {netBreakdown.employmentStatus === 'self-employed'
+                  ? 'Self-employed'
+                  : netBreakdown.effectiveTaxCode}
+                )
               </p>
               <p className="mt-1 text-2xl font-bold tracking-tight text-[#172033] tabular-nums sm:text-3xl">
                 {formatHourlyRate(salaryResult.hourlyRate)}{' '}
                 <span className="text-base font-medium text-[#475569] sm:text-lg">
-                  per hour
+                  gross per hour
                 </span>
               </p>
-              <p className="mt-1 text-xs text-[#475569] tabular-nums">
-                {formatCurrency(salaryResult.weeklyPay)} per week ·{' '}
-                {formatCurrency(salaryResult.monthlyPay)} per month ·{' '}
-                {formatCurrency(salaryResult.annualSalary)} per year
+              <p className="mt-1 text-xs font-semibold text-[#006B4E] tabular-nums">
+                Net hourly rate: {formatHourlyRate(netBreakdown.netHourly)}/hr ·{' '}
+                {formatCurrency(netBreakdown.netMonthly)}/mo take-home
               </p>
             </>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
@@ -181,7 +206,7 @@ export function WageResults({
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -195,6 +220,15 @@ export function WageResults({
 
           <button
             type="button"
+            onClick={handlePrint}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Print / PDF</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onReset}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
@@ -203,6 +237,18 @@ export function WageResults({
           </button>
         </div>
       </div>
+
+      {/* Warnings if invalid tax code entered */}
+      {netBreakdown.warnings.map((msg) => (
+        <div
+          key={msg}
+          role="status"
+          className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-[#92400E]"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>{msg}</p>
+        </div>
+      ))}
 
       {/* Minimum Wage Compliance Check */}
       {activeCheck.isCompliant ? (
@@ -244,26 +290,19 @@ export function WageResults({
         </div>
       )}
 
-      {/* Detailed Breakdown Table */}
+      {/* Detailed Gross vs Net Breakdown Table */}
       <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
         {mode === 'hourly-to-earnings' ? (
-          <table className="w-full min-w-[400px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[460px] border-collapse text-left text-sm">
             <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
               <tr>
                 <th className="border-b border-[#E2E8F0] px-4 py-2.5">Pay period</th>
                 <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">
-                  Base pay
+                  {hasOvertime || hasBonus ? 'Combined gross' : 'Gross pay'}
                 </th>
-                {hasOvertime && (
-                  <>
-                    <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">
-                      Overtime ({hourlyResult.overtimeMultiplier}×)
-                    </th>
-                    <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">
-                      Combined gross
-                    </th>
-                  </>
-                )}
+                <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">
+                  Net take-home
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] tabular-nums">
@@ -272,112 +311,82 @@ export function WageResults({
                   {hasHolidayAccrual ? 'Effective hourly (incl. 12.07%)' : 'Hourly rate'}
                 </td>
                 <td className="px-4 py-2.5 text-right font-medium text-[#172033]">
-                  {formatHourlyRate(hourlyResult.effectiveHourlyRate)}
+                  {formatHourlyRate(hourlyResult.effectiveHourlyRate)}/hr
                 </td>
-                {hasOvertime && (
-                  <>
-                    <td className="px-4 py-2.5 text-right text-[#475569]">
-                      {formatHourlyRate(hourlyResult.overtimeHourlyRate)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-semibold text-[#172033]">
-                      —
-                    </td>
-                  </>
-                )}
+                <td className="px-4 py-2.5 text-right font-semibold text-[#006B4E]">
+                  {formatHourlyRate(netBreakdown.netHourly)}/hr
+                </td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 text-[#475569]">
                   Daily ({formatHours(hourlyResult.paidHoursPerWeek / hourlyResult.daysPerWeek)} paid hrs)
                 </td>
                 <td className="px-4 py-2.5 text-right text-[#172033]">
-                  {formatCurrency(hourlyResult.baseDaily)}
+                  {formatCurrency(hourlyResult.totalDaily)}
                 </td>
-                {hasOvertime && (
-                  <>
-                    <td className="px-4 py-2.5 text-right text-[#475569]">
-                      {formatCurrency(hourlyResult.overtimeDaily)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-semibold text-[#172033]">
-                      {formatCurrency(hourlyResult.totalDaily)}
-                    </td>
-                  </>
-                )}
+                <td className="px-4 py-2.5 text-right font-medium text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netDaily)}
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 text-[#475569]">
+                  Daily (253 UK working days/yr)
+                </td>
+                <td className="px-4 py-2.5 text-right text-[#475569]">
+                  {formatCurrency(hourlyResult.totalDaily253)}
+                </td>
+                <td className="px-4 py-2.5 text-right text-[#475569]">
+                  {formatCurrency(netBreakdown.netDaily253)}
+                </td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 text-[#475569]">Weekly</td>
                 <td className="px-4 py-2.5 text-right text-[#172033]">
-                  {formatCurrency(hourlyResult.baseWeekly)}
+                  {formatCurrency(hourlyResult.totalWeekly)}
                 </td>
-                {hasOvertime && (
-                  <>
-                    <td className="px-4 py-2.5 text-right text-[#475569]">
-                      {formatCurrency(hourlyResult.overtimeWeekly)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-semibold text-[#172033]">
-                      {formatCurrency(hourlyResult.totalWeekly)}
-                    </td>
-                  </>
-                )}
+                <td className="px-4 py-2.5 text-right font-medium text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netWeekly)}
+                </td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 text-[#475569]">4-weekly</td>
                 <td className="px-4 py-2.5 text-right text-[#172033]">
-                  {formatCurrency(hourlyResult.baseFourWeekly)}
+                  {formatCurrency(hourlyResult.totalFourWeekly)}
                 </td>
-                {hasOvertime && (
-                  <>
-                    <td className="px-4 py-2.5 text-right text-[#475569]">
-                      {formatCurrency(hourlyResult.overtimeFourWeekly)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-semibold text-[#172033]">
-                      {formatCurrency(hourlyResult.totalFourWeekly)}
-                    </td>
-                  </>
-                )}
+                <td className="px-4 py-2.5 text-right font-medium text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netFourWeekly)}
+                </td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 text-[#475569]">Monthly (annual ÷ 12)</td>
                 <td className="px-4 py-2.5 text-right text-[#172033]">
-                  {formatCurrency(hourlyResult.baseMonthly)}
+                  {formatCurrency(hourlyResult.totalMonthly)}
                 </td>
-                {hasOvertime && (
-                  <>
-                    <td className="px-4 py-2.5 text-right text-[#475569]">
-                      {formatCurrency(hourlyResult.overtimeMonthly)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-semibold text-[#172033]">
-                      {formatCurrency(hourlyResult.totalMonthly)}
-                    </td>
-                  </>
-                )}
+                <td className="px-4 py-2.5 text-right font-semibold text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netMonthly)}
+                </td>
               </tr>
               <tr className="bg-[#ECFDF5]/60 font-bold text-[#172033]">
                 <td className="px-4 py-2.5">
                   Annual ({formatHours(hourlyResult.effectiveWeeksPerYear)} paid wks)
                 </td>
-                <td className="px-4 py-2.5 text-right text-[#006B4E]">
-                  {formatCurrency(hourlyResult.baseAnnual)}
+                <td className="px-4 py-2.5 text-right text-[#172033]">
+                  {formatCurrency(hourlyResult.totalAnnual)}
                 </td>
-                {hasOvertime && (
-                  <>
-                    <td className="px-4 py-2.5 text-right text-[#475569]">
-                      {formatCurrency(hourlyResult.overtimeAnnual)}
-                    </td>
-                    <td className="px-4 py-2.5 text-right text-[#006B4E]">
-                      {formatCurrency(hourlyResult.totalAnnual)}
-                    </td>
-                  </>
-                )}
+                <td className="px-4 py-2.5 text-right text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netAnnual)}
+                </td>
               </tr>
             </tbody>
           </table>
         ) : (
-          <table className="w-full min-w-[360px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[440px] border-collapse text-left text-sm">
             <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
               <tr>
                 <th className="border-b border-[#E2E8F0] px-4 py-2.5">Pay period</th>
+                <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">Gross pay</th>
                 <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">
-                  Equivalent gross pay
+                  Net take-home
                 </th>
               </tr>
             </thead>
@@ -386,8 +395,11 @@ export function WageResults({
                 <td className="px-4 py-2.5">
                   Hourly rate ({formatHours(salaryResult.annualPaidHours)} hrs/yr)
                 </td>
-                <td className="px-4 py-2.5 text-right text-[#006B4E]">
+                <td className="px-4 py-2.5 text-right text-[#172033]">
                   {formatHourlyRate(salaryResult.hourlyRate)}/hr
+                </td>
+                <td className="px-4 py-2.5 text-right text-[#006B4E]">
+                  {formatHourlyRate(netBreakdown.netHourly)}/hr
                 </td>
               </tr>
               <tr>
@@ -397,11 +409,28 @@ export function WageResults({
                 <td className="px-4 py-2.5 text-right text-[#172033]">
                   {formatCurrency(salaryResult.dailyPay)}
                 </td>
+                <td className="px-4 py-2.5 text-right font-medium text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netDaily)}
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 text-[#475569]">
+                  Daily (253 UK working days/yr)
+                </td>
+                <td className="px-4 py-2.5 text-right text-[#475569]">
+                  {formatCurrency(salaryResult.dailyPay253)}
+                </td>
+                <td className="px-4 py-2.5 text-right text-[#475569]">
+                  {formatCurrency(netBreakdown.netDaily253)}
+                </td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 text-[#475569]">Weekly</td>
                 <td className="px-4 py-2.5 text-right text-[#172033]">
                   {formatCurrency(salaryResult.weeklyPay)}
+                </td>
+                <td className="px-4 py-2.5 text-right font-medium text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netWeekly)}
                 </td>
               </tr>
               <tr>
@@ -409,11 +438,17 @@ export function WageResults({
                 <td className="px-4 py-2.5 text-right text-[#172033]">
                   {formatCurrency(salaryResult.fourWeeklyPay)}
                 </td>
+                <td className="px-4 py-2.5 text-right font-medium text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netFourWeekly)}
+                </td>
               </tr>
               <tr>
-                <td className="px-4 py-2.5 text-[#475569]">Monthly</td>
+                <td className="px-4 py-2.5 text-[#475569]">Monthly (annual ÷ 12)</td>
                 <td className="px-4 py-2.5 text-right text-[#172033]">
                   {formatCurrency(salaryResult.monthlyPay)}
+                </td>
+                <td className="px-4 py-2.5 text-right font-semibold text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netMonthly)}
                 </td>
               </tr>
               <tr>
@@ -421,37 +456,162 @@ export function WageResults({
                 <td className="px-4 py-2.5 text-right font-semibold text-[#172033]">
                   {formatCurrency(salaryResult.annualSalary)}
                 </td>
+                <td className="px-4 py-2.5 text-right font-semibold text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netAnnual)}
+                </td>
               </tr>
             </tbody>
           </table>
         )}
       </div>
 
-      {/* Extra Breakdown Notes */}
-      {(hourlyResult.unpaidBreakHoursPerWeek > 0 || hasHolidayAccrual) &&
-        mode === 'hourly-to-earnings' && (
-          <p className="text-xs leading-relaxed text-[#475569] tabular-nums">
-            {hourlyResult.unpaidBreakHoursPerWeek > 0 && (
-              <span>
-                Scheduled {formatHours(hourlyResult.scheduledHoursPerWeek)} hrs/wk minus{' '}
-                {formatHours(hourlyResult.unpaidBreakHoursPerWeek)} hrs/wk unpaid breaks ={' '}
-                <strong>{formatHours(hourlyResult.paidHoursPerWeek)} paid hrs/wk</strong>.{' '}
-              </span>
-            )}
-            {hasHolidayAccrual && (
-              <span>
-                Includes +12.07% irregular-hours rolled-up holiday pay (+
-                {formatHourlyRate(hourlyResult.holidayPayPerHour)}/hr on top of{' '}
-                {formatHourlyRate(hourlyResult.baseHourlyRate)}/hr base pay).
-              </span>
-            )}
+      {/* Annual Tax, NI, Student Loan & Pension Summary Cards */}
+      <div className="grid gap-3 sm:grid-cols-4">
+        <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-3 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
+          <p className="text-[11px] font-medium text-[#475569]">Income Tax / yr</p>
+          <p className="mt-1 text-base font-bold text-[#172033] tabular-nums">
+            {formatCurrency(netBreakdown.incomeTax)}
           </p>
-        )}
+        </div>
+        <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-3 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
+          <p className="text-[11px] font-medium text-[#475569]">{netBreakdown.niLabel}</p>
+          <p className="mt-1 text-base font-bold text-[#172033] tabular-nums">
+            {formatCurrency(netBreakdown.nationalInsurance)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-3 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
+          <p className="text-[11px] font-medium text-[#475569]">Student loan / yr</p>
+          <p className="mt-1 text-base font-bold text-[#172033] tabular-nums">
+            {formatCurrency(netBreakdown.studentLoan)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-3 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
+          <p className="text-[11px] font-medium text-[#475569]">Pension / yr</p>
+          <p className="mt-1 text-base font-bold text-[#172033] tabular-nums">
+            {formatCurrency(netBreakdown.pensionCashDeduction)}
+          </p>
+        </div>
+      </div>
 
-      {/* Next Step: Estimate Take Home Pay */}
-      <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
+      {/* Extra Breakdown Notes */}
+      {(hourlyResult.unpaidBreakHoursPerWeek > 0 || hasHolidayAccrual || hasOvertime || hasBonus) && (
+        <p className="text-xs leading-relaxed text-[#475569] tabular-nums">
+          {mode === 'hourly-to-earnings' && hourlyResult.unpaidBreakHoursPerWeek > 0 && (
+            <span>
+              Scheduled {formatHours(hourlyResult.scheduledHoursPerWeek)} hrs/wk minus{' '}
+              {formatHours(hourlyResult.unpaidBreakHoursPerWeek)} hrs/wk unpaid breaks ={' '}
+              <strong>{formatHours(hourlyResult.paidHoursPerWeek)} paid hrs/wk</strong>.{' '}
+            </span>
+          )}
+          {hasHolidayAccrual && (
+            <span>
+              Includes +12.07% irregular-hours rolled-up holiday pay (+
+              {formatHourlyRate(hourlyResult.holidayPayPerHour)}/hr on top of{' '}
+              {formatHourlyRate(hourlyResult.baseHourlyRate)}/hr base pay).{' '}
+            </span>
+          )}
+          {hasOvertime && (
+            <span>
+              Overtime: {formatHours(hourlyResult.overtimeHoursPerWeek)} hrs/wk at{' '}
+              {hourlyResult.overtimeMultiplier}× adds {formatCurrency(hourlyResult.overtimeAnnual)}
+              /yr.{' '}
+            </span>
+          )}
+          {hasBonus && (
+            <span>
+              Includes{' '}
+              {formatCurrency(
+                mode === 'hourly-to-earnings'
+                  ? hourlyResult.bonusAnnual
+                  : salaryResult.bonusAnnual,
+              )}
+              /yr bonus/commission.
+            </span>
+          )}
+        </p>
+      )}
+
+      {/* How this was calculated */}
+      <div className="border-t border-[#E2E8F0] pt-4">
+        <button
+          type="button"
+          aria-expanded={showMethodDetails}
+          onClick={() => setShowMethodDetails((v) => !v)}
+          className="flex min-h-[38px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
+        >
+          <span>How this hourly wage was calculated</span>
+          <ChevronDown
+            className={`h-4 w-4 text-[#475569] transition-transform duration-150 ${
+              showMethodDetails ? 'rotate-180' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        {showMethodDetails && (
+          <div className="mt-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/85 p-3.5 text-xs leading-relaxed text-[#475569] tabular-nums">
+            {mode === 'hourly-to-earnings' ? (
+              <p>
+                Base weekly pay is{' '}
+                <strong className="text-[#172033]">
+                  {formatHourlyRate(hourlyResult.effectiveHourlyRate)}/hr ×{' '}
+                  {formatHours(hourlyResult.paidHoursPerWeek)} paid hrs ={' '}
+                  {formatCurrency(hourlyResult.baseWeekly)}
+                </strong>
+                , multiplied across{' '}
+                <strong className="text-[#172033]">
+                  {formatHours(hourlyResult.effectiveWeeksPerYear)} weeks
+                </strong>{' '}
+                (plus {formatCurrency(hourlyResult.overtimeAnnual)} overtime and{' '}
+                {formatCurrency(hourlyResult.bonusAnnual)} bonus) to give{' '}
+                <strong className="text-[#172033]">
+                  {formatCurrency(hourlyResult.totalAnnual)}/yr
+                </strong>{' '}
+                gross. After 2026/27 {netBreakdown.region === 'scotland' ? 'Scottish ' : ''}Income Tax (
+                {formatCurrency(netBreakdown.incomeTax)}), {netBreakdown.niLabel} (
+                {formatCurrency(netBreakdown.nationalInsurance)}), pension and student loans, net
+                take-home is{' '}
+                <strong className="text-[#006B4E]">
+                  {formatCurrency(netBreakdown.netAnnual)}/yr ({formatHourlyRate(netBreakdown.netHourly)}
+                  /hr)
+                </strong>
+                .
+              </p>
+            ) : (
+              <p>
+                Annual gross pay of{' '}
+                <strong className="text-[#172033]">
+                  {formatCurrency(salaryResult.annualSalary)}
+                </strong>{' '}
+                divided by{' '}
+                <strong className="text-[#172033]">
+                  {salaryResult.weeksDivisor.toFixed(2).replace(/\.00$/, '')} weeks ×{' '}
+                  {formatHours(salaryResult.hoursPerWeek)} hrs/wk ={' '}
+                  {formatHours(salaryResult.annualPaidHours)} paid hours
+                </strong>{' '}
+                equals{' '}
+                <strong className="text-[#172033]">
+                  {formatHourlyRate(salaryResult.hourlyRate)}/hr gross
+                </strong>
+                . After 2026/27 {netBreakdown.region === 'scotland' ? 'Scottish ' : ''}Income Tax (
+                {formatCurrency(netBreakdown.incomeTax)}) and {netBreakdown.niLabel} (
+                {formatCurrency(netBreakdown.nationalInsurance)}), net take-home is{' '}
+                <strong className="text-[#006B4E]">
+                  {formatHourlyRate(netBreakdown.netHourly)}/hr ({formatCurrency(netBreakdown.netMonthly)}
+                  /mo)
+                </strong>
+                .
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Next Step: Full PAYE Breakdown */}
+      <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm print:hidden">
         <p className="text-xs font-medium text-[#475569]">
-          All figures above are gross earnings before Income Tax, National Insurance, workplace pension and student loan deductions.
+          Want a full band-by-band tax &amp; NI payslip chart or salary offer comparison on{' '}
+          <strong className="text-[#172033]">{formatCurrencyWhole(roundedAnnualForTax)}/yr</strong>?
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Link
@@ -459,12 +619,17 @@ export function WageResults({
             className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#007958] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <span>
-              Check take-home pay after tax on {formatCurrencyWhole(roundedAnnualForTax)}
+              Open full Take Home Pay breakdown for {formatCurrencyWhole(roundedAnnualForTax)}
             </span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       </div>
+
+      <p className="text-[11px] text-[#475569]">
+        Estimate only based on 2026/27 UK tax, National Insurance and April 2026 minimum wage rules
+        — not tax or financial advice.
+      </p>
     </div>
   );
 }

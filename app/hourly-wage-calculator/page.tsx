@@ -15,15 +15,15 @@ import {
   buildWebApplicationJsonLd,
   type FaqEntry,
 } from '@/lib/seo';
-import { hourlyToEarnings, salaryToHourly } from '@/lib/wage/calc';
+import { calcWageNetBreakdown, hourlyToEarnings, salaryToHourly } from '@/lib/wage/calc';
 import { DEFAULT_HOURS, MINIMUM_WAGE } from '@/lib/wage/config';
 import { formatCurrency, formatHourlyRate } from '@/lib/wage/format';
 
 const PAGE_PATH = '/hourly-wage-calculator/' as const;
 const PAGE_TITLE =
-  'Hourly Wage Calculator UK 2026/27 | Hourly to Daily, Weekly, Monthly';
+  'Hourly Wage Calculator UK 2026/27 | Gross & Net Hourly Pay';
 const PAGE_DESCRIPTION =
-  'Free hourly wage calculator for the UK. Turn your hourly rate and hours worked into daily, weekly, monthly and annual pay, or convert salary to hourly.';
+  'Free UK hourly wage calculator for 2026/27. Convert hourly pay or salary into daily, weekly, monthly and annual gross & net take-home pay after tax and NI.';
 
 export const metadata: Metadata = buildTakeHomeMetadata({
   title: PAGE_TITLE,
@@ -51,7 +51,7 @@ const HOURLY_WAGE_FAQS: readonly FaqEntry[] = [
   {
     question: 'How to calculate your hourly wage from salary?',
     answer:
-      'Use the Salary to hourly tab above by entering your yearly, monthly or weekly gross pay, your weekly working hours and your chosen weeks basis (52, 52.14 or excluding 5.6 weeks holiday). The tool immediately converts your salary into an hourly, daily, weekly and monthly rate and checks UK National Minimum Wage compliance.',
+      'Use the Salary to hourly tab above by entering your yearly, monthly or weekly gross pay, your weekly working hours and your chosen weeks basis (52, 52.14 or excluding 5.6 weeks holiday). The tool immediately converts your salary into gross and estimated 2026/27 net take-home hourly, daily, weekly and monthly pay after Income Tax, NI, pensions and student loans, and checks UK National Minimum Wage compliance.',
   },
   {
     question: 'What is the UK National Living Wage from April 2026?',
@@ -72,8 +72,10 @@ const HOURLY_WAGE_FAQS: readonly FaqEntry[] = [
 
 function DefaultServerFallback({
   worked15,
+  worked15Net,
 }: {
   worked15: ReturnType<typeof hourlyToEarnings>;
+  worked15Net: ReturnType<typeof calcWageNetBreakdown>;
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
@@ -82,19 +84,24 @@ function DefaultServerFallback({
           Default illustration: {formatHourlyRate(worked15.baseHourlyRate)}/hour ({DEFAULT_HOURS} hrs/wk)
         </p>
         <p className="mt-2 text-sm text-[#475569]">
-          Enter your hourly wage or switch to salary-to-hourly mode, set weekly hours, unpaid breaks, overtime and age band once interactive controls load.
+          Enter your hourly wage or switch to salary-to-hourly mode, set weekly hours, employment status, tax code, pension and student loan once interactive controls load.
         </p>
       </div>
       <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-7">
         <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
-          2026/27 Default Gross Estimate (52 weeks)
+          2026/27 Default Gross &amp; Net Estimate (52 weeks · 1257L)
         </p>
         <p className="mt-1 text-2xl font-bold text-[#172033] tabular-nums sm:text-3xl">
           {formatCurrency(worked15.totalAnnual)}{' '}
-          <span className="text-base font-medium text-[#475569]">per year</span>
+          <span className="text-base font-medium text-[#475569]">gross per year</span>
+        </p>
+        <p className="mt-1 text-xs font-semibold text-[#006B4E] tabular-nums">
+          Net take-home: {formatCurrency(worked15Net.netAnnual)}/yr ·{' '}
+          {formatCurrency(worked15Net.netMonthly)}/mo ·{' '}
+          {formatHourlyRate(worked15Net.netHourly)}/hr
         </p>
         <p className="mt-2 text-sm text-[#475569] tabular-nums">
-          Monthly: {formatCurrency(worked15.totalMonthly)} · Weekly:{' '}
+          Gross Monthly: {formatCurrency(worked15.totalMonthly)} · Weekly:{' '}
           {formatCurrency(worked15.totalWeekly)} · Daily:{' '}
           {formatCurrency(worked15.totalDaily)}
         </p>
@@ -109,6 +116,12 @@ export default function HourlyWageCalculatorPage() {
     hoursPerWeek: 37.5,
     daysPerWeek: 5,
     weeksPerYear: 52,
+  });
+  const worked15Net = calcWageNetBreakdown({
+    grossAnnual: worked15.totalAnnual,
+    annualPaidHours: worked15.paidHoursPerWeek * worked15.effectiveWeeksPerYear,
+    daysPerWeek: worked15.daysPerWeek,
+    weeksPerYear: worked15.effectiveWeeksPerYear,
   });
 
   const worked30k = salaryToHourly({
@@ -222,7 +235,7 @@ export default function HourlyWageCalculatorPage() {
           Hourly Wage Calculator UK
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
-          Use our free hourly wage calculator UK to turn any wage per hour and shift pattern into daily, weekly, four-weekly, monthly and annual gross pay — or flip modes to convert an annual salary back into an hourly rate. Built as a complete hours and wage calculator for the 2026/27 tax year, this wage calculator hourly tool deducts unpaid breaks, adds optional overtime or 12.07% rolled-up holiday pay, and checks UK National Minimum Wage compliance.
+          Use our free hourly wage calculator UK to turn any wage per hour and shift pattern into daily, weekly, four-weekly, monthly and annual gross and estimated net take-home pay — or flip modes to convert a salary back into an hourly rate. Built as a complete hours and wage calculator for the 2026/27 tax year, this wage calculator hourly tool supports employed PAYE and self-employed deductions, deducts unpaid breaks, adds optional overtime or 12.07% holiday pay, and checks UK National Minimum Wage compliance.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569]">
           <span>Last updated: 6 April 2026</span>
@@ -238,13 +251,13 @@ export default function HourlyWageCalculatorPage() {
             JavaScript is disabled in your browser. Below is a static illustration for £15.00/hour at 37.5 hours a week, plus full UK conversion and minimum wage tables below.
           </div>
         </noscript>
-        <Suspense fallback={<DefaultServerFallback worked15={worked15} />}>
+        <Suspense fallback={<DefaultServerFallback worked15={worked15} worked15Net={worked15Net} />}>
           <WageCalculator />
         </Suspense>
       </section>
 
       <div className="mt-10 space-y-10">
-        {/* 5. How to calculate hourly wage from annual salary */}
+        {/* 5. Annual salary to hourly wage formula */}
         <section
           aria-labelledby="salary-to-hourly-method-heading"
           className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
@@ -253,11 +266,17 @@ export default function HourlyWageCalculatorPage() {
             id="salary-to-hourly-method-heading"
             className="text-2xl font-bold tracking-tight text-[#172033]"
           >
-            How to calculate hourly wage from annual salary
+            Annual salary to hourly wage formula
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            To convert a UK salary into a wage per hour, divide annual gross pay by the total paid hours worked across the year. On a{' '}
-            <strong className="text-[#172033]">£30,000</strong> full-time salary working{' '}
+            To convert a UK salary into a wage per hour, divide annual gross pay by the total paid hours worked across the year (or use our dedicated{' '}
+            <Link
+              href="/salary-to-hourly-rate-calculator/"
+              className="font-semibold text-[#005EB8] hover:underline"
+            >
+              salary to hourly rate calculator
+            </Link>
+            ). On a <strong className="text-[#172033]">£30,000</strong> full-time salary working{' '}
             <strong className="text-[#172033]">37.5 paid hours per week</strong> (7.5 hours a day excluding unpaid lunch breaks), the three standard UK bases produce:
           </p>
 
@@ -374,7 +393,14 @@ export default function HourlyWageCalculatorPage() {
                 <strong className="text-[#172033] tabular-nums">
                   {formatCurrency(worked15WithOtAndHoliday.overtimeWeekly)}
                 </strong>{' '}
-                per week to gross pay.
+                per week to gross pay — model multi-tier shift enhancements in our{' '}
+                <Link
+                  href="/overtime-pay-calculator/"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  overtime pay calculator
+                </Link>
+                .
               </p>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
@@ -384,7 +410,14 @@ export default function HourlyWageCalculatorPage() {
                 <strong className="text-[#172033] tabular-nums">
                   {formatHourlyRate(worked15WithOtAndHoliday.effectiveHourlyRate)}/hr
                 </strong>{' '}
-                before Income Tax and National Insurance.
+                before Income Tax and National Insurance. Check your leave allowance in days or hours using our{' '}
+                <Link
+                  href="/annual-leave-calculator/"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  annual leave calculator
+                </Link>
+                .
               </p>
             </div>
           </div>
@@ -402,14 +435,21 @@ export default function HourlyWageCalculatorPage() {
             Gross pay vs take home pay
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            Every figure produced by an hourly wage calculator is <strong className="text-[#172033]">gross pay</strong> before PAYE deductions. If you work reduced weekly hours on a salaried FTE contract, try our{' '}
+            Contracted hourly rates are quoted in <strong className="text-[#172033]">gross pay</strong> before tax deductions. If you work reduced weekly hours on a salaried FTE contract, try our{' '}
             <Link
               href="/part-time-salary-calculator/"
               className="font-semibold text-[#005EB8] hover:underline"
             >
               part-time salary calculator
             </Link>{' '}
-            for pro rata annual pay and holiday entitlement. Once your weekly or annual earnings exceed the £12,570 Personal Allowance and Class 1 National Insurance threshold in 2026/27, your payslip deducts Income Tax (20% basic rate in England, Wales and Northern Ireland, or 19%–48% across Scottish bands), 8% Employee National Insurance up to £50,270, workplace pension contributions and any student loan repayments.
+            for pro rata annual pay and holiday entitlement, or our{' '}
+            <Link
+              href="/self-employed-tax-calculator/"
+              className="font-semibold text-[#005EB8] hover:underline"
+            >
+              self-employed tax calculator
+            </Link>{' '}
+            when comparing freelance billings against PAYE wages. Once annual earnings exceed the £12,570 Personal Allowance and Class 1/Class 4 National Insurance threshold in 2026/27, your take-home hourly rate reflects Income Tax (20% basic rate in England, Wales and Northern Ireland, or 19%–48% across Scottish bands), 8% Class 1 Employee NI (or 6% Class 4 NI if self-employed) up to £50,270, pension contributions and student loan repayments (Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000, Postgrad £21,000).
           </p>
           <div className="mt-4">
             <Link
@@ -439,7 +479,7 @@ export default function HourlyWageCalculatorPage() {
 
         {/* 14. Footer Disclaimer */}
         <footer className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-xs text-[#475569]">
-          This calculator gives an estimate before tax and National Insurance. It is not financial or legal advice.
+          This calculator gives an estimate only based on 2026/27 UK tax, National Insurance and April 2026 minimum wage rules and is not tax or financial advice.
         </footer>
       </div>
     </main>

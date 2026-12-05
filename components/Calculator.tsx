@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, ChevronUp } from 'lucide-react';
 import {
   DEFAULT_TAX_YEAR,
   type PayPeriod,
@@ -10,7 +10,13 @@ import {
   type StudentLoanPlan,
   type TaxRegion,
 } from '@/lib/tax/config';
-import { calcTakeHome } from '@/lib/tax/calc';
+import {
+  annualisePay,
+  calcTakeHome,
+  getTaxCodeValidationError,
+  getTeacherPensionRate,
+} from '@/lib/tax/calc';
+import { formatGBP, formatPercent } from '@/lib/tax/format';
 import { ResultsBreakdown } from './ResultsBreakdown';
 
 interface CalculatorState {
@@ -21,6 +27,7 @@ interface CalculatorState {
   pensionType: PensionSchemeType;
   pensionMode: 'percent' | 'amount';
   pensionValue: string;
+  employerPension: string;
   studentLoanPlan: StudentLoanPlan;
   postgradLoan: boolean;
   bonus: string;
@@ -39,6 +46,7 @@ const DEFAULT_STATE: CalculatorState = {
   pensionType: 'none',
   pensionMode: 'percent',
   pensionValue: '5',
+  employerPension: '0',
   studentLoanPlan: 'none',
   postgradLoan: false,
   bonus: '0',
@@ -73,6 +81,14 @@ function parseNonNegNumber(raw: string, fallback = 0): number {
   return n;
 }
 
+function validateNonNegMoney(raw: string, label: string): string | null {
+  if (raw.trim() === '') return null;
+  const val = Number(raw);
+  if (!Number.isFinite(val) || val < 0) return `${label} must be £0 or higher.`;
+  if (val > 50_000_000) return `${label} must be below £50,000,000.`;
+  return null;
+}
+
 export function Calculator() {
   const router = useRouter();
   const pathname = usePathname();
@@ -100,6 +116,7 @@ export function Calculator() {
           ? pPensionMode
           : DEFAULT_STATE.pensionMode,
       pensionValue: searchParams.get('pension') ?? DEFAULT_STATE.pensionValue,
+      employerPension: searchParams.get('empPension') ?? DEFAULT_STATE.employerPension,
       studentLoanPlan:
         pLoan && VALID_LOANS.includes(pLoan) ? pLoan : DEFAULT_STATE.studentLoanPlan,
       postgradLoan: searchParams.get('postgrad') === '1',
@@ -121,6 +138,11 @@ export function Calculator() {
       state.noNi,
   );
 
+  const [compareEnabled, setCompareEnabled] = useState(false);
+  const [compareSalary, setCompareSalary] = useState('45000');
+  const [comparePensionType, setComparePensionType] = useState<PensionSchemeType>('salary-sacrifice');
+  const [comparePensionPercent, setComparePensionPercent] = useState('5');
+
   // Sync non-default inputs to URL query string so results are shareable without full navigation
   useEffect(() => {
     const params = new URLSearchParams();
@@ -132,6 +154,9 @@ export function Calculator() {
       params.set('pensionType', state.pensionType);
       params.set('pensionMode', state.pensionMode);
       params.set('pension', state.pensionValue);
+      if (state.employerPension !== DEFAULT_STATE.employerPension) {
+        params.set('empPension', state.employerPension);
+      }
     }
     if (state.studentLoanPlan !== DEFAULT_STATE.studentLoanPlan) {
       params.set('loan', state.studentLoanPlan);
@@ -173,6 +198,48 @@ export function Calculator() {
     return null;
   }, [state.daysPerWeek]);
 
+  const pensionError = useMemo(() => {
+    if (state.pensionType === 'none' || state.pensionValue.trim() === '') return null;
+    const val = Number(state.pensionValue);
+    if (!Number.isFinite(val) || val < 0) return 'Pension contribution must be 0 or higher.';
+    if (state.pensionMode === 'percent' && val > 100) {
+      return 'Percentage contribution cannot exceed 100%.';
+    }
+    if (state.pensionMode === 'amount' && val > 50_000_000) {
+      return 'Annual pension contribution must be below £50,000,000.';
+    }
+    return null;
+  }, [state.pensionType, state.pensionMode, state.pensionValue]);
+
+  const employerPensionError = useMemo(() => {
+    if (state.pensionType === 'none' || state.employerPension.trim() === '') return null;
+    const val = Number(state.employerPension);
+    if (!Number.isFinite(val) || val < 0 || val > 100) {
+      return 'Employer pension % must be between 0 and 100.';
+    }
+    return null;
+  }, [state.pensionType, state.employerPension]);
+
+  const taxCodeWarning = useMemo(
+    () => getTaxCodeValidationError(state.taxCode, state.region, DEFAULT_TAX_YEAR),
+    [state.taxCode, state.region],
+  );
+
+  const bonusError = useMemo(() => validateNonNegMoney(state.bonus, 'Annual bonus'), [state.bonus]);
+  const preTaxError = useMemo(
+    () => validateNonNegMoney(state.otherPreTax, 'Pre-tax deductions'),
+    [state.otherPreTax],
+  );
+  const bikError = useMemo(
+    () => validateNonNegMoney(state.taxableBenefits, 'Benefits in Kind'),
+    [state.taxableBenefits],
+  );
+
+  const compareSalaryError = useMemo(
+    () => validateNonNegMoney(compareSalary, 'Comparison salary'),
+    [compareSalary],
+  );
+
   const result = useMemo(
     () =>
       calcTakeHome({
@@ -187,6 +254,7 @@ export function Calculator() {
           type: state.pensionType,
           mode: state.pensionMode,
           value: parseNonNegNumber(state.pensionValue, 0),
+          employerPercent: parseNonNegNumber(state.employerPension, 0),
         },
         studentLoanPlan: state.studentLoanPlan,
         postgradLoan: state.postgradLoan,
@@ -198,414 +266,786 @@ export function Calculator() {
     [state, hoursError, daysError],
   );
 
+  const comparisonResult = useMemo(() => {
+    if (!compareEnabled) return null;
+    return calcTakeHome({
+      taxYear: DEFAULT_TAX_YEAR,
+      grossPay: parseNonNegNumber(compareSalary, 0),
+      payPeriod: 'annual',
+      hoursPerWeek: hoursError ? 37.5 : Number(state.hoursPerWeek),
+      daysPerWeek: daysError ? 5 : Number(state.daysPerWeek),
+      region: state.region,
+      taxCode: state.taxCode,
+      pension: {
+        type: comparePensionType,
+        mode: 'percent',
+        value: parseNonNegNumber(comparePensionPercent, 0),
+      },
+      studentLoanPlan: state.studentLoanPlan,
+      postgradLoan: state.postgradLoan,
+      noNationalInsurance: state.noNi,
+    });
+  }, [compareEnabled, compareSalary, comparePensionType, comparePensionPercent, state, hoursError, daysError]);
+
   const handleReset = useCallback(() => {
     setState(DEFAULT_STATE);
     setShowAdvanced(false);
+    setCompareEnabled(false);
   }, []);
 
+  const applySalaryPreset = (amount: number) => {
+    setState((prev) => ({
+      ...prev,
+      salary: String(amount),
+      period: 'annual',
+    }));
+  };
+
+  const applyAutoEnrolmentPreset = () => {
+    setState((prev) => ({
+      ...prev,
+      pensionType: 'relief-at-source',
+      pensionMode: 'percent',
+      pensionValue: '5',
+      employerPension: '3',
+    }));
+  };
+
+  const applyTeacherTpsPreset = () => {
+    const annualBase = annualisePay(
+      parseNonNegNumber(state.salary, 30000),
+      state.period,
+      hoursError ? 37.5 : Number(state.hoursPerWeek),
+      daysError ? 5 : Number(state.daysPerWeek),
+    );
+    const tpsPct = getTeacherPensionRate(annualBase);
+    setState((prev) => ({
+      ...prev,
+      pensionType: 'net-pay',
+      pensionMode: 'percent',
+      pensionValue: tpsPct.toFixed(1),
+      employerPension: '0',
+    }));
+  };
+
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-      {/* Input Form Panel */}
-      <section
-        aria-label="Salary and tax inputs"
-        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5"
-      >
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="gross-pay-input"
-                className="block text-sm font-semibold text-[#172033]"
-              >
-                Gross pay (£)
-              </label>
-              <div className="mt-1.5 flex rounded-lg border border-[#CBD5E1] bg-white focus-within:border-[#005EB8] focus-within:ring-2 focus-within:ring-[#005EB8]/20">
-                <span
-                  aria-hidden="true"
-                  className="flex items-center border-r border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm font-semibold text-[#475569]"
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Input Form Panel */}
+        <section
+          aria-label="Salary and tax inputs"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
+        >
+          <div className="space-y-4">
+            {/* Quick scenario presets */}
+            <div>
+              <span className="block text-xs font-semibold text-[#475569]">
+                Quick presets
+              </span>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {[30000, 50000, 100000].map((amt) => {
+                  const isActive = state.period === 'annual' && state.salary === String(amt);
+                  return (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => applySalaryPreset(amt)}
+                      className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                        isActive
+                          ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
+                          : 'border-[#CBD5E1] bg-white/80 text-[#172033] hover:bg-[#F8FAFC]'
+                      }`}
+                    >
+                      £{amt / 1000}k
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={applyAutoEnrolmentPreset}
+                  className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    state.pensionType === 'relief-at-source' &&
+                    state.pensionValue === '5' &&
+                    state.employerPension === '3'
+                      ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
+                      : 'border-[#CBD5E1] bg-white/80 text-[#172033] hover:bg-[#F8FAFC]'
+                  }`}
                 >
-                  £
-                </span>
-                <input
-                  id="gross-pay-input"
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="any"
-                  value={state.salary}
-                  onChange={(e) => setState((prev) => ({ ...prev, salary: e.target.value }))}
-                  aria-invalid={Boolean(salaryError)}
-                  aria-describedby={salaryError ? 'gross-pay-error' : undefined}
-                  className="min-h-[44px] w-full rounded-r-lg px-3 py-2 text-base font-semibold text-[#172033] tabular-nums focus:outline-none"
-                />
+                  Auto-Enrolment 5%+3%
+                </button>
+                <button
+                  type="button"
+                  onClick={applyTeacherTpsPreset}
+                  className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    state.pensionType === 'net-pay' && state.pensionMode === 'percent'
+                      ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
+                      : 'border-[#CBD5E1] bg-white/80 text-[#172033] hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  Teacher TPS
+                </button>
               </div>
-              {salaryError && (
-                <p id="gross-pay-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
-                  {salaryError}
-                </p>
-              )}
             </div>
 
-            <div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="gross-pay-input"
+                  className="block text-sm font-semibold text-[#172033]"
+                >
+                  Gross pay (£)
+                </label>
+                <div className="mt-1.5 flex rounded-lg border border-[#CBD5E1] bg-white focus-within:border-[#005EB8] focus-within:ring-2 focus-within:ring-[#005EB8]/20">
+                  <span
+                    aria-hidden="true"
+                    className="flex items-center border-r border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm font-semibold text-[#475569]"
+                  >
+                    £
+                  </span>
+                  <input
+                    id="gross-pay-input"
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="any"
+                    value={state.salary}
+                    onChange={(e) => setState((prev) => ({ ...prev, salary: e.target.value }))}
+                    aria-invalid={Boolean(salaryError)}
+                    aria-describedby={salaryError ? 'gross-pay-error' : undefined}
+                    className="min-h-[44px] w-full rounded-r-lg px-3 py-2 text-base font-semibold text-[#172033] tabular-nums focus:outline-none"
+                  />
+                </div>
+                {salaryError && (
+                  <p id="gross-pay-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                    {salaryError}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="pay-period-select"
+                  className="block text-sm font-semibold text-[#172033]"
+                >
+                  Pay frequency
+                </label>
+                <select
+                  id="pay-period-select"
+                  value={state.period}
+                  onChange={(e) =>
+                    setState((prev) => ({ ...prev, period: e.target.value as PayPeriod }))
+                  }
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20"
+                >
+                  <option value="annual">Yearly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="fourWeekly">Every 4 weeks</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="daily">Daily</option>
+                  <option value="hourly">Hourly</option>
+                </select>
+              </div>
+
+              <div>
+                <span className="block text-sm font-semibold text-[#172033]">
+                  Tax region
+                </span>
+                <div
+                  role="group"
+                  aria-label="UK tax region"
+                  className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={state.region === 'rUK'}
+                    onClick={() => setState((prev) => ({ ...prev, region: 'rUK' }))}
+                    className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                      state.region === 'rUK'
+                        ? 'bg-[#007958] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#172033]'
+                    }`}
+                  >
+                    Eng / Wales / NI
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={state.region === 'scotland'}
+                    onClick={() => setState((prev) => ({ ...prev, region: 'scotland' }))}
+                    className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                      state.region === 'scotland'
+                        ? 'bg-[#007958] text-white shadow-xs'
+                        : 'text-[#475569] hover:text-[#172033]'
+                    }`}
+                  >
+                    Scotland
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {(state.period === 'hourly' || state.period === 'daily') && (
+              <div className="grid gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="hours-per-week-input"
+                    className="block text-xs font-semibold text-[#172033]"
+                  >
+                    Hours per week
+                  </label>
+                  <input
+                    id="hours-per-week-input"
+                    type="number"
+                    step="0.5"
+                    min={1}
+                    max={168}
+                    value={state.hoursPerWeek}
+                    onChange={(e) =>
+                      setState((prev) => ({ ...prev, hoursPerWeek: e.target.value }))
+                    }
+                    aria-invalid={Boolean(hoursError)}
+                    aria-describedby={hoursError ? 'hours-error' : undefined}
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                  />
+                  {hoursError && (
+                    <p id="hours-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                      {hoursError}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label
+                    htmlFor="days-per-week-input"
+                    className="block text-xs font-semibold text-[#172033]"
+                  >
+                    Days per week
+                  </label>
+                  <input
+                    id="days-per-week-input"
+                    type="number"
+                    step="0.5"
+                    min={1}
+                    max={7}
+                    value={state.daysPerWeek}
+                    onChange={(e) =>
+                      setState((prev) => ({ ...prev, daysPerWeek: e.target.value }))
+                    }
+                    aria-invalid={Boolean(daysError)}
+                    aria-describedby={daysError ? 'days-error' : undefined}
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                  />
+                  {daysError && (
+                    <p id="days-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                      {daysError}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Pension section */}
+            <div id="pension-options" className="border-t border-[#E2E8F0] pt-4">
               <label
-                htmlFor="pay-period-select"
+                htmlFor="pension-type-select"
                 className="block text-sm font-semibold text-[#172033]"
               >
-                Pay frequency
+                Workplace pension scheme
               </label>
               <select
-                id="pay-period-select"
-                value={state.period}
+                id="pension-type-select"
+                value={state.pensionType}
                 onChange={(e) =>
-                  setState((prev) => ({ ...prev, period: e.target.value as PayPeriod }))
+                  setState((prev) => ({
+                    ...prev,
+                    pensionType: e.target.value as PensionSchemeType,
+                  }))
                 }
                 className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20"
               >
-                <option value="annual">Yearly</option>
-                <option value="monthly">Monthly</option>
-                <option value="fourWeekly">Every 4 weeks</option>
-                <option value="weekly">Weekly</option>
-                <option value="daily">Daily</option>
-                <option value="hourly">Hourly</option>
+                <option value="none">No pension contributions</option>
+                <option value="salary-sacrifice">Salary sacrifice (saves Income Tax + NI)</option>
+                <option value="net-pay">Net pay (e.g. Teachers&apos; Pension / NHS)</option>
+                <option value="relief-at-source">Relief at source (private / NEST)</option>
+              </select>
+
+              {state.pensionType !== 'none' && (
+                <div className="mt-3 space-y-3">
+                  <div className="grid grid-cols-12 gap-2">
+                    <div className="col-span-7">
+                      <label
+                        htmlFor="pension-value-input"
+                        className="block text-xs font-semibold text-[#475569]"
+                      >
+                        {state.pensionMode === 'percent'
+                          ? 'Your contribution (%)'
+                          : 'Your annual amount (£)'}
+                      </label>
+                      <input
+                        id="pension-value-input"
+                        type="number"
+                        min={0}
+                        max={state.pensionMode === 'percent' ? 100 : undefined}
+                        step="any"
+                        value={state.pensionValue}
+                        onChange={(e) =>
+                          setState((prev) => ({ ...prev, pensionValue: e.target.value }))
+                        }
+                        aria-invalid={Boolean(pensionError)}
+                        aria-describedby={pensionError ? 'pension-value-error' : undefined}
+                        className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      />
+                    </div>
+                    <div className="col-span-5">
+                      <span className="block text-xs font-semibold text-[#475569]">Type</span>
+                      <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1">
+                        <button
+                          type="button"
+                          aria-pressed={state.pensionMode === 'percent'}
+                          onClick={() =>
+                            setState((prev) => ({ ...prev, pensionMode: 'percent' }))
+                          }
+                          className={`min-h-[32px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
+                            state.pensionMode === 'percent'
+                              ? 'bg-[#007958] text-white'
+                              : 'text-[#475569]'
+                          }`}
+                        >
+                          %
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={state.pensionMode === 'amount'}
+                          onClick={() =>
+                            setState((prev) => ({ ...prev, pensionMode: 'amount' }))
+                          }
+                          className={`min-h-[32px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
+                            state.pensionMode === 'amount'
+                              ? 'bg-[#007958] text-white'
+                              : 'text-[#475569]'
+                          }`}
+                        >
+                          £/yr
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  {pensionError && (
+                    <p id="pension-value-error" role="alert" className="text-xs text-[#DC2626]">
+                      {pensionError}
+                    </p>
+                  )}
+
+                  <div>
+                    <label
+                      htmlFor="employer-pension-input"
+                      className="block text-xs font-semibold text-[#475569]"
+                    >
+                      Employer contribution (% of salary, optional)
+                    </label>
+                    <input
+                      id="employer-pension-input"
+                      type="number"
+                      min={0}
+                      max={100}
+                      step="any"
+                      value={state.employerPension}
+                      onChange={(e) =>
+                        setState((prev) => ({ ...prev, employerPension: e.target.value }))
+                      }
+                      aria-invalid={Boolean(employerPensionError)}
+                      aria-describedby={employerPensionError ? 'employer-pension-error' : undefined}
+                      className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                    />
+                    {employerPensionError && (
+                      <p
+                        id="employer-pension-error"
+                        role="alert"
+                        className="mt-1 text-xs text-[#DC2626]"
+                      >
+                        {employerPensionError}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Student Loans */}
+            <div className="border-t border-[#E2E8F0] pt-4">
+              <label
+                htmlFor="student-loan-select"
+                className="block text-sm font-semibold text-[#172033]"
+              >
+                Student loan plan
+              </label>
+              <select
+                id="student-loan-select"
+                value={state.studentLoanPlan}
+                onChange={(e) =>
+                  setState((prev) => ({
+                    ...prev,
+                    studentLoanPlan: e.target.value as StudentLoanPlan,
+                  }))
+                }
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20"
+              >
+                <option value="none">No student loan</option>
+                <option value="plan1">Plan 1 (over £26,900 at 9%)</option>
+                <option value="plan2">Plan 2 (over £29,385 at 9%)</option>
+                <option value="plan4">Plan 4 Scotland (over £33,795 at 9%)</option>
+                <option value="plan5">Plan 5 (over £25,000 at 9%)</option>
+              </select>
+
+              <label className="mt-3 flex min-h-[36px] cursor-pointer items-center gap-2.5 text-sm text-[#172033]">
+                <input
+                  id="postgrad-loan-checkbox"
+                  type="checkbox"
+                  checked={state.postgradLoan}
+                  onChange={(e) =>
+                    setState((prev) => ({ ...prev, postgradLoan: e.target.checked }))
+                  }
+                  className="h-4 w-4 rounded border-[#CBD5E1] accent-[#007958]"
+                />
+                <span>Include Postgraduate Loan (over £21,000 at 6%)</span>
+              </label>
+            </div>
+
+            {/* Advanced Options Toggle */}
+            <div className="border-t border-[#E2E8F0] pt-3">
+              <button
+                type="button"
+                aria-expanded={showAdvanced}
+                onClick={() => setShowAdvanced((v) => !v)}
+                className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+              >
+                <span>Bonus, tax code, Benefits in Kind &amp; NI options</span>
+                {showAdvanced ? (
+                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+
+              {showAdvanced && (
+                <div className="mt-3 space-y-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="tax-code-input"
+                        className="block text-xs font-semibold text-[#172033]"
+                      >
+                        Tax code
+                      </label>
+                      <input
+                        id="tax-code-input"
+                        type="text"
+                        value={state.taxCode}
+                        onChange={(e) =>
+                          setState((prev) => ({ ...prev, taxCode: e.target.value }))
+                        }
+                        placeholder="1257L"
+                        aria-invalid={Boolean(taxCodeWarning)}
+                        aria-describedby={taxCodeWarning ? 'tax-code-error' : undefined}
+                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="annual-bonus-input"
+                        className="block text-xs font-semibold text-[#172033]"
+                      >
+                        Annual bonus (£)
+                      </label>
+                      <input
+                        id="annual-bonus-input"
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={state.bonus}
+                        onChange={(e) =>
+                          setState((prev) => ({ ...prev, bonus: e.target.value }))
+                        }
+                        aria-invalid={Boolean(bonusError)}
+                        aria-describedby={bonusError ? 'bonus-error' : undefined}
+                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="other-pretax-input"
+                        className="block text-xs font-semibold text-[#172033]"
+                      >
+                        Other pre-tax deductions (£/yr)
+                      </label>
+                      <input
+                        id="other-pretax-input"
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={state.otherPreTax}
+                        onChange={(e) =>
+                          setState((prev) => ({ ...prev, otherPreTax: e.target.value }))
+                        }
+                        aria-invalid={Boolean(preTaxError)}
+                        aria-describedby={preTaxError ? 'pretax-error' : undefined}
+                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="taxable-bik-input"
+                        className="block text-xs font-semibold text-[#172033]"
+                      >
+                        Taxable Benefits in Kind (£/yr)
+                      </label>
+                      <input
+                        id="taxable-bik-input"
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={state.taxableBenefits}
+                        onChange={(e) =>
+                          setState((prev) => ({ ...prev, taxableBenefits: e.target.value }))
+                        }
+                        aria-invalid={Boolean(bikError)}
+                        aria-describedby={bikError ? 'bik-error' : undefined}
+                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {taxCodeWarning && (
+                    <p id="tax-code-error" role="status" className="text-xs text-[#92400E]">
+                      {taxCodeWarning}
+                    </p>
+                  )}
+                  {bonusError && (
+                    <p id="bonus-error" role="alert" className="text-xs text-[#DC2626]">
+                      {bonusError}
+                    </p>
+                  )}
+                  {preTaxError && (
+                    <p id="pretax-error" role="alert" className="text-xs text-[#DC2626]">
+                      {preTaxError}
+                    </p>
+                  )}
+                  {bikError && (
+                    <p id="bik-error" role="alert" className="text-xs text-[#DC2626]">
+                      {bikError}
+                    </p>
+                  )}
+
+                  <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
+                    <input
+                      id="ni-exempt-checkbox"
+                      type="checkbox"
+                      checked={state.noNi}
+                      onChange={(e) =>
+                        setState((prev) => ({ ...prev, noNi: e.target.checked }))
+                      }
+                      className="h-4 w-4 rounded border-[#CBD5E1] accent-[#007958]"
+                    />
+                    <span>Over State Pension age (exempt from Employee National Insurance)</span>
+                  </label>
+                </div>
+              )}
+            </div>
+
+            {/* Salary comparison toggle */}
+            <div className="border-t border-[#E2E8F0] pt-3">
+              <button
+                type="button"
+                aria-expanded={compareEnabled}
+                onClick={() => setCompareEnabled((v) => !v)}
+                className="flex min-h-[40px] w-full items-center justify-between rounded-lg border border-[#CBD5E1]/90 bg-[#F8FAFC]/80 px-3.5 py-2 text-left text-xs font-semibold text-[#172033] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+              >
+                <span className="flex items-center gap-2">
+                  <ArrowLeftRight className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
+                  <span>Compare with a second salary or offer</span>
+                </span>
+                <span className="text-[#005EB8]">{compareEnabled ? 'Hide' : 'Compare'}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Output Panel */}
+        <div className="lg:col-span-7">
+          <ResultsBreakdown result={result} onReset={handleReset} />
+        </div>
+      </div>
+
+      {/* Optional Side-by-Side Salary Comparison */}
+      {compareEnabled && comparisonResult && (
+        <section
+          aria-labelledby="compare-salaries-heading"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+            <div>
+              <h2
+                id="compare-salaries-heading"
+                className="text-lg font-bold tracking-tight text-[#172033]"
+              >
+                Salary comparison (Offer A vs Offer B)
+              </h2>
+              <p className="mt-1 text-xs text-[#475569]">
+                Compare your current calculation against a pay rise, new job offer or higher pension
+                contribution using your selected region ({result.region === 'scotland' ? 'Scotland' : 'Eng / Wales / NI'}), tax code ({result.effectiveTaxCode}) and student loan settings.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-3 print:hidden">
+            <div>
+              <label
+                htmlFor="compare-salary-input"
+                className="block text-xs font-semibold text-[#172033]"
+              >
+                Offer B annual gross salary (£)
+              </label>
+              <input
+                id="compare-salary-input"
+                type="number"
+                min={0}
+                step="any"
+                value={compareSalary}
+                onChange={(e) => setCompareSalary(e.target.value)}
+                aria-invalid={Boolean(compareSalaryError)}
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+              />
+              {compareSalaryError && (
+                <p role="alert" className="mt-1 text-xs text-[#DC2626]">
+                  {compareSalaryError}
+                </p>
+              )}
+            </div>
+            <div>
+              <label
+                htmlFor="compare-pension-type"
+                className="block text-xs font-semibold text-[#172033]"
+              >
+                Offer B pension scheme
+              </label>
+              <select
+                id="compare-pension-type"
+                value={comparePensionType}
+                onChange={(e) => setComparePensionType(e.target.value as PensionSchemeType)}
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+              >
+                <option value="none">No pension</option>
+                <option value="salary-sacrifice">Salary sacrifice</option>
+                <option value="net-pay">Net pay</option>
+                <option value="relief-at-source">Relief at source</option>
               </select>
             </div>
-
             <div>
-              <span className="block text-sm font-semibold text-[#172033]">
-                Tax region
-              </span>
-              <div
-                role="group"
-                aria-label="UK tax region"
-                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+              <label
+                htmlFor="compare-pension-pct"
+                className="block text-xs font-semibold text-[#172033]"
               >
-                <button
-                  type="button"
-                  aria-pressed={state.region === 'rUK'}
-                  onClick={() => setState((prev) => ({ ...prev, region: 'rUK' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
-                    state.region === 'rUK'
-                      ? 'bg-[#007958] text-white shadow-xs'
-                      : 'text-[#475569] hover:text-[#172033]'
-                  }`}
-                >
-                  Eng / Wales / NI
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={state.region === 'scotland'}
-                  onClick={() => setState((prev) => ({ ...prev, region: 'scotland' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
-                    state.region === 'scotland'
-                      ? 'bg-[#007958] text-white shadow-xs'
-                      : 'text-[#475569] hover:text-[#172033]'
-                  }`}
-                >
-                  Scotland
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {(state.period === 'hourly' || state.period === 'daily') && (
-            <div className="grid gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="hours-per-week-input"
-                  className="block text-xs font-semibold text-[#172033]"
-                >
-                  Hours per week
-                </label>
-                <input
-                  id="hours-per-week-input"
-                  type="number"
-                  step="0.5"
-                  min={1}
-                  max={168}
-                  value={state.hoursPerWeek}
-                  onChange={(e) =>
-                    setState((prev) => ({ ...prev, hoursPerWeek: e.target.value }))
-                  }
-                  aria-invalid={Boolean(hoursError)}
-                  className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
-                />
-                {hoursError && (
-                  <p role="alert" className="mt-1 text-xs text-[#DC2626]">
-                    {hoursError}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label
-                  htmlFor="days-per-week-input"
-                  className="block text-xs font-semibold text-[#172033]"
-                >
-                  Days per week
-                </label>
-                <input
-                  id="days-per-week-input"
-                  type="number"
-                  step="0.5"
-                  min={1}
-                  max={7}
-                  value={state.daysPerWeek}
-                  onChange={(e) =>
-                    setState((prev) => ({ ...prev, daysPerWeek: e.target.value }))
-                  }
-                  aria-invalid={Boolean(daysError)}
-                  className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
-                />
-                {daysError && (
-                  <p role="alert" className="mt-1 text-xs text-[#DC2626]">
-                    {daysError}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Pension section */}
-          <div id="pension-options" className="border-t border-[#E2E8F0] pt-4">
-            <label
-              htmlFor="pension-type-select"
-              className="block text-sm font-semibold text-[#172033]"
-            >
-              Workplace pension scheme
-            </label>
-            <select
-              id="pension-type-select"
-              value={state.pensionType}
-              onChange={(e) =>
-                setState((prev) => ({
-                  ...prev,
-                  pensionType: e.target.value as PensionSchemeType,
-                }))
-              }
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20"
-            >
-              <option value="none">No pension contributions</option>
-              <option value="salary-sacrifice">Salary sacrifice (saves Income Tax + NI)</option>
-              <option value="net-pay">Net pay (e.g. Teachers&apos; Pension / NHS)</option>
-              <option value="relief-at-source">Relief at source (private / NEST)</option>
-            </select>
-
-            {state.pensionType !== 'none' && (
-              <div className="mt-3 grid grid-cols-12 gap-2">
-                <div className="col-span-7">
-                  <label
-                    htmlFor="pension-value-input"
-                    className="block text-xs font-semibold text-[#475569]"
-                  >
-                    {state.pensionMode === 'percent' ? 'Contribution (%)' : 'Annual amount (£)'}
-                  </label>
-                  <input
-                    id="pension-value-input"
-                    type="number"
-                    min={0}
-                    max={state.pensionMode === 'percent' ? 100 : undefined}
-                    step="any"
-                    value={state.pensionValue}
-                    onChange={(e) =>
-                      setState((prev) => ({ ...prev, pensionValue: e.target.value }))
-                    }
-                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
-                  />
-                </div>
-                <div className="col-span-5">
-                  <span className="block text-xs font-semibold text-[#475569]">Type</span>
-                  <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1">
-                    <button
-                      type="button"
-                      aria-pressed={state.pensionMode === 'percent'}
-                      onClick={() =>
-                        setState((prev) => ({ ...prev, pensionMode: 'percent' }))
-                      }
-                      className={`min-h-[32px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
-                        state.pensionMode === 'percent'
-                          ? 'bg-[#007958] text-white'
-                          : 'text-[#475569]'
-                      }`}
-                    >
-                      %
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={state.pensionMode === 'amount'}
-                      onClick={() =>
-                        setState((prev) => ({ ...prev, pensionMode: 'amount' }))
-                      }
-                      className={`min-h-[32px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
-                        state.pensionMode === 'amount'
-                          ? 'bg-[#007958] text-white'
-                          : 'text-[#475569]'
-                      }`}
-                    >
-                      £/yr
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Student Loans */}
-          <div className="border-t border-[#E2E8F0] pt-4">
-            <label
-              htmlFor="student-loan-select"
-              className="block text-sm font-semibold text-[#172033]"
-            >
-              Student loan plan
-            </label>
-            <select
-              id="student-loan-select"
-              value={state.studentLoanPlan}
-              onChange={(e) =>
-                setState((prev) => ({
-                  ...prev,
-                  studentLoanPlan: e.target.value as StudentLoanPlan,
-                }))
-              }
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20"
-            >
-              <option value="none">No student loan</option>
-              <option value="plan1">Plan 1 (over £26,900 at 9%)</option>
-              <option value="plan2">Plan 2 (over £29,385 at 9%)</option>
-              <option value="plan4">Plan 4 Scotland (over £33,795 at 9%)</option>
-              <option value="plan5">Plan 5 (over £25,000 at 9%)</option>
-            </select>
-
-            <label className="mt-3 flex min-h-[36px] cursor-pointer items-center gap-2.5 text-sm text-[#172033]">
+                Offer B pension (%)
+              </label>
               <input
-                id="postgrad-loan-checkbox"
-                type="checkbox"
-                checked={state.postgradLoan}
-                onChange={(e) =>
-                  setState((prev) => ({ ...prev, postgradLoan: e.target.checked }))
-                }
-                className="h-4 w-4 rounded border-[#CBD5E1] accent-[#007958]"
+                id="compare-pension-pct"
+                type="number"
+                min={0}
+                max={100}
+                step="any"
+                disabled={comparePensionType === 'none'}
+                value={comparePensionPercent}
+                onChange={(e) => setComparePensionPercent(e.target.value)}
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none disabled:bg-[#F4F7FA] disabled:text-[#475569]"
               />
-              <span>Include Postgraduate Loan (over £21,000 at 6%)</span>
-            </label>
+            </div>
           </div>
 
-          {/* Advanced Options Toggle */}
-          <div className="border-t border-[#E2E8F0] pt-3">
-            <button
-              type="button"
-              aria-expanded={showAdvanced}
-              onClick={() => setShowAdvanced((v) => !v)}
-              className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
-            >
-              <span>Bonus, tax code, Benefits in Kind &amp; NI options</span>
-              {showAdvanced ? (
-                <ChevronUp className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-
-            {showAdvanced && (
-              <div className="mt-3 space-y-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="tax-code-input"
-                      className="block text-xs font-semibold text-[#172033]"
+          <div className="mt-4 overflow-x-auto rounded-lg border border-[#E2E8F0]">
+            <table className="w-full min-w-[480px] border-collapse text-left text-sm">
+              <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                <tr>
+                  <th className="border-b border-[#E2E8F0] px-4 py-2.5">Metric</th>
+                  <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">Current (A)</th>
+                  <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">Compare (B)</th>
+                  <th className="border-b border-[#E2E8F0] px-4 py-2.5 text-right">Difference</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] tabular-nums">
+                {[
+                  {
+                    label: 'Gross annual pay',
+                    a: result.totalGrossPay,
+                    b: comparisonResult.totalGrossPay,
+                    highlight: false,
+                  },
+                  {
+                    label: 'Income Tax (yearly)',
+                    a: result.incomeTax,
+                    b: comparisonResult.incomeTax,
+                    highlight: false,
+                  },
+                  {
+                    label: 'National Insurance (yearly)',
+                    a: result.nationalInsurance,
+                    b: comparisonResult.nationalInsurance,
+                    highlight: false,
+                  },
+                  {
+                    label: 'Employee pension pot (yearly)',
+                    a: result.pension.grossContribution,
+                    b: comparisonResult.pension.grossContribution,
+                    highlight: false,
+                  },
+                  {
+                    label: 'Annual take-home pay',
+                    a: result.takeHomePay,
+                    b: comparisonResult.takeHomePay,
+                    highlight: true,
+                  },
+                  {
+                    label: 'Monthly take-home pay',
+                    a: result.periods.takeHome.monthly,
+                    b: comparisonResult.periods.takeHome.monthly,
+                    highlight: true,
+                  },
+                ].map((row) => {
+                  const diff = row.b - row.a;
+                  const diffFormatted = `${diff >= 0 ? '+' : '−'}${formatGBP(Math.abs(diff))}`;
+                  return (
+                    <tr
+                      key={row.label}
+                      className={row.highlight ? 'bg-[#ECFDF5]/55 font-bold text-[#172033]' : ''}
                     >
-                      Tax code
-                    </label>
-                    <input
-                      id="tax-code-input"
-                      type="text"
-                      value={state.taxCode}
-                      onChange={(e) =>
-                        setState((prev) => ({ ...prev, taxCode: e.target.value }))
-                      }
-                      placeholder="1257L"
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="annual-bonus-input"
-                      className="block text-xs font-semibold text-[#172033]"
-                    >
-                      Annual bonus (£)
-                    </label>
-                    <input
-                      id="annual-bonus-input"
-                      type="number"
-                      min={0}
-                      step="any"
-                      value={state.bonus}
-                      onChange={(e) =>
-                        setState((prev) => ({ ...prev, bonus: e.target.value }))
-                      }
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="other-pretax-input"
-                      className="block text-xs font-semibold text-[#172033]"
-                    >
-                      Other pre-tax deductions (£/yr)
-                    </label>
-                    <input
-                      id="other-pretax-input"
-                      type="number"
-                      min={0}
-                      step="any"
-                      value={state.otherPreTax}
-                      onChange={(e) =>
-                        setState((prev) => ({ ...prev, otherPreTax: e.target.value }))
-                      }
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="taxable-bik-input"
-                      className="block text-xs font-semibold text-[#172033]"
-                    >
-                      Taxable Benefits in Kind (£/yr)
-                    </label>
-                    <input
-                      id="taxable-bik-input"
-                      type="number"
-                      min={0}
-                      step="any"
-                      value={state.taxableBenefits}
-                      onChange={(e) =>
-                        setState((prev) => ({ ...prev, taxableBenefits: e.target.value }))
-                      }
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
-                  <input
-                    id="ni-exempt-checkbox"
-                    type="checkbox"
-                    checked={state.noNi}
-                    onChange={(e) =>
-                      setState((prev) => ({ ...prev, noNi: e.target.checked }))
-                    }
-                    className="h-4 w-4 rounded border-[#CBD5E1] accent-[#007958]"
-                  />
-                  <span>Over State Pension age (exempt from Employee National Insurance)</span>
-                </label>
-              </div>
-            )}
+                      <td className="px-4 py-2.5 text-[#172033]">{row.label}</td>
+                      <td className="px-4 py-2.5 text-right text-[#475569]">{formatGBP(row.a)}</td>
+                      <td className="px-4 py-2.5 text-right text-[#172033]">{formatGBP(row.b)}</td>
+                      <td
+                        className={`px-4 py-2.5 text-right font-semibold ${
+                          row.highlight
+                            ? diff >= 0
+                              ? 'text-[#006B4E]'
+                              : 'text-[#DC2626]'
+                            : 'text-[#475569]'
+                        }`}
+                      >
+                        {diffFormatted}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>
-      </section>
-
-      {/* Output Panel */}
-      <div className="lg:col-span-7">
-        <ResultsBreakdown result={result} onReset={handleReset} />
-      </div>
+          <p className="mt-2.5 text-xs text-[#475569] tabular-nums">
+            Effective Tax &amp; NI rate moves from{' '}
+            <strong className="text-[#172033]">{formatPercent(result.effectiveTaxAndNiRate)}</strong>{' '}
+            to{' '}
+            <strong className="text-[#172033]">
+              {formatPercent(comparisonResult.effectiveTaxAndNiRate)}
+            </strong>
+            .
+          </p>
+        </section>
+      )}
     </div>
   );
 }

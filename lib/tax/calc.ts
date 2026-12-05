@@ -14,6 +14,8 @@ export interface PensionInput {
   mode: 'percent' | 'amount';
   /** Percentage (e.g. 5 for 5%) or fixed annual GBP contribution */
   value: number;
+  /** Optional employer contribution percentage of gross salary (for pot visibility; never deducted from take-home) */
+  employerPercent?: number;
 }
 
 export interface TakeHomeInput {
@@ -72,12 +74,16 @@ export interface StudentLoanResult {
 
 export interface PensionResult {
   type: PensionSchemeType;
-  /** Gross annual contribution going into the pension pot (including RAS basic-rate top-up) */
+  /** Gross annual employee contribution going into the pension pot (including RAS basic-rate top-up) */
   grossContribution: number;
   /** Net cash deducted directly from the employee's pay */
   employeeCashDeduction: number;
   /** Basic-rate (20%) tax relief claimed at source by pension provider (RAS only) */
   reliefAtSourceTopUp: number;
+  /** Employer annual contribution added to the pot (does not reduce employee pay) */
+  employerContribution: number;
+  /** Combined employee gross + employer pension pot contribution */
+  totalPotContribution: number;
   /** Amount that reduces gross pay before Income Tax (Salary Sacrifice + Net Pay) */
   reducesTaxablePayBy: number;
   /** Amount that reduces NI-able & Student Loan earnings (Salary Sacrifice only) */
@@ -108,8 +114,11 @@ export interface TakeHomeResult {
   personalAllowance: number;
   incomeTax: number;
   incomeTaxBands: TaxBandResult[];
+  niableIncome: number;
   nationalInsurance: number;
   niDetails: NationalInsuranceResult;
+  studentLoanPlan: StudentLoanPlan;
+  postgradLoanEnabled: boolean;
   studentLoan: number;
   postgradLoan: number;
   totalStudentLoan: number;
@@ -311,17 +320,50 @@ export function parseTaxCode(
   };
 }
 
+export function getTaxCodeValidationError(
+  rawCode: string,
+  region: TaxRegion = 'rUK',
+  taxYear: TaxYearId = DEFAULT_TAX_YEAR,
+): string | null {
+  const trimmed = rawCode.trim();
+  if (!trimmed) {
+    return 'Enter a PAYE tax code (for example 1257L, S1257L, BR or 0T).';
+  }
+  const parsed = parseTaxCode(trimmed, region, TAX_YEARS[taxYear]);
+  return parsed.warning;
+}
+
+export function getTeacherPensionRate(
+  annualSalary: number,
+  taxYear: TaxYearId = DEFAULT_TAX_YEAR,
+): number {
+  const cleanSalary = clampNonNegative(annualSalary);
+  const tiers = TAX_YEARS[taxYear].teachersPensionEAndW;
+  const match = tiers.find(
+    (tier) =>
+      cleanSalary >= tier.minSalary &&
+      (tier.maxSalary === null || cleanSalary <= tier.maxSalary),
+  );
+  return roundPence((match ? match.rate : tiers[0].rate) * 100);
+}
+
 export function calcPension(
   grossSalaryAnnual: number,
   pensionInput?: PensionInput,
 ): PensionResult {
   const cleanGross = clampNonNegative(grossSalaryAnnual);
+  const employerPct = Math.min(clampNonNegative(pensionInput?.employerPercent ?? 0), 100);
+  const employerContribution =
+    pensionInput && pensionInput.type !== 'none' ? cleanGross * (employerPct / 100) : 0;
+
   if (!pensionInput || pensionInput.type === 'none' || pensionInput.value <= 0) {
     return {
-      type: 'none',
+      type: pensionInput?.type ?? 'none',
       grossContribution: 0,
       employeeCashDeduction: 0,
       reliefAtSourceTopUp: 0,
+      employerContribution,
+      totalPotContribution: employerContribution,
       reducesTaxablePayBy: 0,
       reducesNiablePayBy: 0,
       basicBandExtension: 0,
@@ -343,6 +385,8 @@ export function calcPension(
         grossContribution,
         employeeCashDeduction: grossContribution,
         reliefAtSourceTopUp: 0,
+        employerContribution,
+        totalPotContribution: grossContribution + employerContribution,
         reducesTaxablePayBy: grossContribution,
         reducesNiablePayBy: grossContribution,
         basicBandExtension: 0,
@@ -353,6 +397,8 @@ export function calcPension(
         grossContribution,
         employeeCashDeduction: grossContribution,
         reliefAtSourceTopUp: 0,
+        employerContribution,
+        totalPotContribution: grossContribution + employerContribution,
         reducesTaxablePayBy: grossContribution,
         reducesNiablePayBy: 0,
         basicBandExtension: 0,
@@ -367,6 +413,8 @@ export function calcPension(
         grossContribution,
         employeeCashDeduction,
         reliefAtSourceTopUp,
+        employerContribution,
+        totalPotContribution: grossContribution + employerContribution,
         reducesTaxablePayBy: 0,
         reducesNiablePayBy: 0,
         basicBandExtension: grossContribution,
@@ -378,6 +426,8 @@ export function calcPension(
         grossContribution: 0,
         employeeCashDeduction: 0,
         reliefAtSourceTopUp: 0,
+        employerContribution: 0,
+        totalPotContribution: 0,
         reducesTaxablePayBy: 0,
         reducesNiablePayBy: 0,
         basicBandExtension: 0,
@@ -705,8 +755,11 @@ export function calcTakeHome(input: TakeHomeInput): TakeHomeResult {
     personalAllowance: taxResult.personalAllowance,
     incomeTax: taxResult.totalTax,
     incomeTaxBands: taxResult.bands,
+    niableIncome,
     nationalInsurance: niResult.totalNi,
     niDetails: niResult,
+    studentLoanPlan: input.studentLoanPlan ?? 'none',
+    postgradLoanEnabled: Boolean(input.postgradLoan),
     studentLoan: loanResult.planRepayment,
     postgradLoan: loanResult.postgradRepayment,
     totalStudentLoan: loanResult.totalRepayment,

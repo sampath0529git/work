@@ -12,6 +12,47 @@ import {
   type AgeBand,
   type WeeksBasis,
 } from './config';
+import { calcTakeHome, type PensionInput } from '@/lib/tax/calc';
+import type { StudentLoanPlan, TaxRegion } from '@/lib/tax/config';
+import { calculateSelfEmployedTax } from '@/lib/calculations/selfEmployedEngine';
+
+export type EmploymentStatus = 'employed' | 'self-employed';
+
+export interface WageTaxNetInput {
+  grossAnnual: number;
+  annualPaidHours: number;
+  daysPerWeek: number;
+  weeksPerYear: number;
+  employmentStatus?: EmploymentStatus;
+  region?: TaxRegion;
+  taxCode?: string;
+  pension?: PensionInput;
+  studentLoanPlan?: StudentLoanPlan;
+  postgradLoan?: boolean;
+}
+
+export interface WageTaxNetBreakdown {
+  employmentStatus: EmploymentStatus;
+  region: TaxRegion;
+  effectiveTaxCode: string;
+  grossAnnual: number;
+  incomeTax: number;
+  nationalInsurance: number;
+  niLabel: string;
+  studentLoan: number;
+  pensionCashDeduction: number;
+  pensionGrossContribution: number;
+  netAnnual: number;
+  netMonthly: number;
+  netFourWeekly: number;
+  netWeekly: number;
+  netDaily: number;
+  netDaily253: number;
+  netHourly: number;
+  effectiveDeductionRate: number;
+  marginalRate: number;
+  warnings: string[];
+}
 
 export type HolidayPayMode = 'included' | 'accrual-12-07';
 export type SalaryInputPeriod = 'annual' | 'monthly' | 'weekly';
@@ -38,6 +79,7 @@ export interface HourlyToEarningsInput {
   overtimeHoursPerWeek?: number;
   overtimeMultiplier?: number;
   holidayPayMode?: HolidayPayMode;
+  bonusAnnual?: number;
   ageBand?: AgeBand;
 }
 
@@ -64,7 +106,9 @@ export interface HourlyToEarningsResult {
   overtimeFourWeekly: number;
   overtimeMonthly: number;
   overtimeAnnual: number;
+  bonusAnnual: number;
   totalDaily: number;
+  totalDaily253: number;
   totalWeekly: number;
   totalFourWeekly: number;
   totalMonthly: number;
@@ -78,12 +122,15 @@ export interface SalaryToHourlyInput {
   hoursPerWeek?: number;
   daysPerWeek?: number;
   weeksBasis?: WeeksBasis;
+  bonusAnnual?: number;
   ageBand?: AgeBand;
 }
 
 export interface SalaryToHourlyResult {
   inputSalary: number;
   salaryPeriod: SalaryInputPeriod;
+  baseAnnualSalary: number;
+  bonusAnnual: number;
   annualSalary: number;
   hoursPerWeek: number;
   daysPerWeek: number;
@@ -92,6 +139,7 @@ export interface SalaryToHourlyResult {
   annualPaidHours: number;
   hourlyRate: number;
   dailyPay: number;
+  dailyPay253: number;
   weeklyPay: number;
   fourWeeklyPay: number;
   monthlyPay: number;
@@ -571,11 +619,22 @@ export function hourlyToEarnings(input: HourlyToEarningsInput): HourlyToEarnings
   const overtimeFourWeekly = overtimeWeekly * 4;
   const overtimeDaily = daysPerWeek > 0 ? overtimeWeekly / daysPerWeek : 0;
 
-  const totalWeekly = baseWeekly + overtimeWeekly;
-  const totalAnnual = baseAnnual + overtimeAnnual;
+  const bonusAnnual = clampNonNeg(input.bonusAnnual ?? 0);
+
+  const totalWeekly =
+    bonusAnnual > 0 && effectiveWeeksPerYear > 0
+      ? (baseAnnual + overtimeAnnual + bonusAnnual) / effectiveWeeksPerYear
+      : baseWeekly + overtimeWeekly;
+  const totalAnnual = baseAnnual + overtimeAnnual + bonusAnnual;
   const totalMonthly = totalAnnual / 12;
   const totalFourWeekly = totalWeekly * 4;
-  const totalDaily = baseDaily + overtimeDaily;
+  const totalDaily =
+    bonusAnnual > 0
+      ? daysPerWeek > 0
+        ? totalWeekly / daysPerWeek
+        : 0
+      : baseDaily + overtimeDaily;
+  const totalDaily253 = totalAnnual / 253;
 
   return {
     baseHourlyRate,
@@ -600,7 +659,9 @@ export function hourlyToEarnings(input: HourlyToEarningsInput): HourlyToEarnings
     overtimeFourWeekly,
     overtimeMonthly,
     overtimeAnnual,
+    bonusAnnual,
     totalDaily,
+    totalDaily253,
     totalWeekly,
     totalFourWeekly,
     totalMonthly,
@@ -612,7 +673,9 @@ export function hourlyToEarnings(input: HourlyToEarningsInput): HourlyToEarnings
 export function salaryToHourly(input: SalaryToHourlyInput): SalaryToHourlyResult {
   const inputSalary = clampNonNeg(input.salary);
   const salaryPeriod: SalaryInputPeriod = input.salaryPeriod ?? 'annual';
-  const annualSalary = annualiseSalary(inputSalary, salaryPeriod);
+  const baseAnnualSalary = annualiseSalary(inputSalary, salaryPeriod);
+  const bonusAnnual = clampNonNeg(input.bonusAnnual ?? 0);
+  const annualSalary = baseAnnualSalary + bonusAnnual;
 
   const hoursPerWeek =
     input.hoursPerWeek !== undefined && Number.isFinite(input.hoursPerWeek)
@@ -630,12 +693,15 @@ export function salaryToHourly(input: SalaryToHourlyInput): SalaryToHourlyResult
   const hourlyRate = annualPaidHours > 0 ? annualSalary / annualPaidHours : 0;
   const weeklyPay = weeksDivisor > 0 ? annualSalary / weeksDivisor : 0;
   const dailyPay = daysPerWeek > 0 ? weeklyPay / daysPerWeek : 0;
+  const dailyPay253 = annualSalary / 253;
   const fourWeeklyPay = weeklyPay * 4;
   const monthlyPay = annualSalary / 12;
 
   return {
     inputSalary,
     salaryPeriod,
+    baseAnnualSalary,
+    bonusAnnual,
     annualSalary,
     hoursPerWeek,
     daysPerWeek,
@@ -644,9 +710,113 @@ export function salaryToHourly(input: SalaryToHourlyInput): SalaryToHourlyResult
     annualPaidHours,
     hourlyRate,
     dailyPay,
+    dailyPay253,
     weeklyPay,
     fourWeeklyPay,
     monthlyPay,
     minimumWage: checkMinimumWage(hourlyRate, input.ageBand ?? '21plus'),
+  };
+}
+
+export function calcWageNetBreakdown(input: WageTaxNetInput): WageTaxNetBreakdown {
+  const cleanGross = clampNonNeg(input.grossAnnual);
+  const safeHoursAnnual = clampNonNeg(input.annualPaidHours);
+  const safeWeeks = input.weeksPerYear > 0 && Number.isFinite(input.weeksPerYear) ? input.weeksPerYear : WEEKS_PER_YEAR;
+  const safeDays = input.daysPerWeek > 0 && Number.isFinite(input.daysPerWeek) ? Math.min(7, input.daysPerWeek) : DEFAULT_DAYS_PER_WEEK;
+  const employmentStatus: EmploymentStatus = input.employmentStatus ?? 'employed';
+  const region: TaxRegion = input.region ?? 'rUK';
+  const studentLoanPlan: StudentLoanPlan = input.studentLoanPlan ?? 'none';
+  const postgradLoan = Boolean(input.postgradLoan);
+
+  if (employmentStatus === 'self-employed') {
+    const pensionPct =
+      input.pension && input.pension.type !== 'none'
+        ? input.pension.mode === 'percent'
+          ? cleanGross * (Math.min(clampNonNeg(input.pension.value), 100) / 100)
+          : Math.min(clampNonNeg(input.pension.value), cleanGross)
+        : 0;
+    const se = calculateSelfEmployedTax({
+      taxYearId: '2026-27',
+      inputMode: 'profit',
+      directProfitPence: Math.round(cleanGross * 100),
+      annualTurnoverPence: Math.round(cleanGross * 100),
+      allowableExpensesPence: 0,
+      expenseMode: 'actual',
+      region,
+      undergradPlan: studentLoanPlan,
+      hasPostgradLoan: postgradLoan,
+      pensionReliefAtSourceGrossPence: Math.round(pensionPct * 100),
+    });
+
+    const incomeTax = se.totalIncomeTaxPence / 100;
+    const nationalInsurance = se.totalTaxAndSelfEmployedNiPence / 100 - incomeTax;
+    const studentLoan = se.studentLoanAnnualPence / 100;
+    const pensionCashDeduction = se.pensionNetPence / 100;
+    const pensionGrossContribution = se.pensionGrossPence / 100;
+    const netAnnual = Math.max(
+      0,
+      se.netSelfEmployedProfitAfterTaxPence / 100 - pensionCashDeduction,
+    );
+    const netWeekly = safeWeeks > 0 ? netAnnual / safeWeeks : 0;
+
+    return {
+      employmentStatus,
+      region,
+      effectiveTaxCode: 'SA (2026/27)',
+      grossAnnual: cleanGross,
+      incomeTax,
+      nationalInsurance,
+      niLabel: 'Class 4 NI (6% / 2%)',
+      studentLoan,
+      pensionCashDeduction,
+      pensionGrossContribution,
+      netAnnual,
+      netMonthly: netAnnual / 12,
+      netFourWeekly: netWeekly * 4,
+      netWeekly,
+      netDaily: safeDays > 0 ? netWeekly / safeDays : 0,
+      netDaily253: netAnnual / 253,
+      netHourly: safeHoursAnnual > 0 ? netAnnual / safeHoursAnnual : 0,
+      effectiveDeductionRate: cleanGross > 0 ? (cleanGross - netAnnual) / cleanGross : 0,
+      marginalRate: se.marginalRateOnNextPound,
+      warnings: [],
+    };
+  }
+
+  const res = calcTakeHome({
+    taxYear: '2026-27',
+    grossPay: cleanGross,
+    payPeriod: 'annual',
+    region,
+    taxCode: input.taxCode,
+    pension: input.pension,
+    studentLoanPlan,
+    postgradLoan,
+  });
+
+  const netAnnual = res.takeHomePay;
+  const netWeekly = safeWeeks > 0 ? netAnnual / safeWeeks : 0;
+
+  return {
+    employmentStatus,
+    region: res.region,
+    effectiveTaxCode: res.effectiveTaxCode,
+    grossAnnual: cleanGross,
+    incomeTax: res.incomeTax,
+    nationalInsurance: res.nationalInsurance,
+    niLabel: 'Class 1 NI (8% / 2%)',
+    studentLoan: res.totalStudentLoan,
+    pensionCashDeduction: res.pension.employeeCashDeduction,
+    pensionGrossContribution: res.pension.grossContribution,
+    netAnnual,
+    netMonthly: netAnnual / 12,
+    netFourWeekly: netWeekly * 4,
+    netWeekly,
+    netDaily: safeDays > 0 ? netWeekly / safeDays : 0,
+    netDaily253: netAnnual / 253,
+    netHourly: safeHoursAnnual > 0 ? netAnnual / safeHoursAnnual : 0,
+    effectiveDeductionRate: res.effectiveTotalDeductionRate,
+    marginalRate: res.marginalRate,
+    warnings: res.warnings,
   };
 }

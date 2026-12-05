@@ -21,7 +21,7 @@ import { formatGBP, formatGBPWhole, formatPercent } from '@/lib/tax/format';
 const PAGE_PATH = '/take-home-pay-calculator/' as const;
 const PAGE_TITLE = 'Take Home Pay Calculator UK 2026/27 | Pay After Tax';
 const PAGE_DESCRIPTION =
-  'Free UK take home pay calculator for 2026/27. Work out your pay after tax, NI, pension and student loan, monthly, weekly or yearly. Scotland included.';
+  'Free take home pay calculator UK (2026/27). Use our pay after tax calculator to estimate Income Tax, NI, pensions and student loans—monthly, weekly or yearly.';
 
 export const metadata: Metadata = buildTakeHomeMetadata({
   title: PAGE_TITLE,
@@ -205,7 +205,14 @@ export default function TakeHomePayCalculatorPage() {
               >
                 part time salary calculator
               </Link>
-              , or convert an hourly or daily contract wage, our UK take home pay calculator calculates every deduction with full precision before displaying yearly, monthly, four-weekly, weekly, daily and hourly pay. You can also treat this tool as a dedicated after tax pay calculator when weighing up a pay rise, bonus or pension increase near the £50,270 higher-rate threshold or the £100,000 Personal Allowance taper.
+              , or check how{' '}
+              <Link
+                href="/student-loan-repayment-calculator/"
+                className="font-semibold text-[#005EB8] hover:underline"
+              >
+                student loan repayments
+              </Link>{' '}
+              affect your monthly wage, our UK take home pay calculator calculates every deduction with full precision before displaying yearly, monthly, four-weekly, weekly, daily and hourly pay. You can also treat this tool as a dedicated after tax pay calculator when weighing up a pay rise, bonus or pension increase near the £50,270 higher-rate threshold or the £100,000 Personal Allowance taper.
             </p>
           </div>
         </section>
@@ -219,10 +226,10 @@ export default function TakeHomePayCalculatorPage() {
             id="worked-example-heading"
             className="text-2xl font-bold tracking-tight text-[#172033]"
           >
-            How to calculate take home pay
+            Worked £30,000 example: step-by-step calculation
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            To calculate take home pay manually for the 2026/27 tax year, follow these four steps. Here is the exact worked calculation for a{' '}
+            To calculate take home pay manually—or verify how to calculate take home pay after taxes for the 2026/27 tax year—follow these four steps. Here is the exact worked calculation for a{' '}
             <strong className="text-[#172033]">{formatGBPWhole(worked30k.totalGrossPay)}</strong>{' '}
             annual salary in England, Wales or Northern Ireland on standard tax code{' '}
             <strong className="text-[#172033]">{worked30k.effectiveTaxCode}</strong> with no pension or student loan:
@@ -286,7 +293,14 @@ export default function TakeHomePayCalculatorPage() {
             <a href="#pension-options" className="font-semibold text-[#005EB8] underline underline-offset-2">
               Net pay in the workplace pension options above
             </a>{' '}
-            and enter the 2026/27 Teachers&apos; Pension tier matching your pay scale:
+            (or compare tax relief methods in our{' '}
+            <Link
+              href="/pension-tax-relief-calculator/"
+              className="font-semibold text-[#005EB8] hover:underline"
+            >
+              pension tax relief calculator
+            </Link>
+            ) and enter the 2026/27 Teachers&apos; Pension tier matching your pay scale:
           </p>
 
           <div className="mt-4 overflow-x-auto rounded-lg border border-[#E2E8F0]">
@@ -351,11 +365,25 @@ export default function TakeHomePayCalculatorPage() {
             </li>
             <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <strong className="block text-[#172033]">Salary sacrifice &amp; pre-tax perks</strong>
-              Cycle-to-Work schemes, workplace nurseries, extra holiday purchases or electric vehicle leases reduce gross pay before Income Tax and NI are calculated.
+              Cycle-to-Work schemes, workplace nurseries, extra holiday purchases or electric vehicle leases reduce gross pay before Income Tax and NI are calculated. Estimate savings with our{' '}
+              <Link
+                href="/salary-sacrifice-calculator/"
+                className="font-semibold text-[#005EB8] hover:underline"
+              >
+                salary sacrifice calculator
+              </Link>
+              .
             </li>
             <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <strong className="block text-[#172033]">Per-period NI vs annual bonuses</strong>
-              Employee Class 1 NI is assessed strictly per pay period rather than cumulatively across the tax year, so a large bonus month triggers only 2% NI above £4,189/month.
+              Employee Class 1 NI is assessed strictly per pay period rather than cumulatively across the tax year, so a large bonus month triggers only 2% NI above £4,189/month (see our{' '}
+              <Link
+                href="/national-insurance-calculator/"
+                className="font-semibold text-[#005EB8] hover:underline"
+              >
+                National Insurance calculator
+              </Link>
+              ).
             </li>
             <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <strong className="block text-[#172033]">Benefits in Kind (P11D / payrolled BIK)</strong>
@@ -378,7 +406,7 @@ export default function TakeHomePayCalculatorPage() {
 
         {/* 14. Footer Disclaimer */}
         <footer className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-xs text-[#475569]">
-          This calculator gives an estimate only and is not financial advice.
+          This calculator gives an estimate only based on 2026/27 HMRC and Scottish Income Tax rules and is not tax or financial advice.
         </footer>
       </div>
     </main>

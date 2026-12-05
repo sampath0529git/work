@@ -3,9 +3,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { getTaxCodeValidationError } from '@/lib/tax/calc';
 import {
+  DEFAULT_TAX_YEAR,
+  type PensionSchemeType,
+  type StudentLoanPlan,
+  type TaxRegion,
+} from '@/lib/tax/config';
+import {
+  calcWageNetBreakdown,
   hourlyToEarnings,
   salaryToHourly,
+  type EmploymentStatus,
   type HolidayPayMode,
   type SalaryInputPeriod,
 } from '@/lib/wage/calc';
@@ -13,6 +22,8 @@ import {
   AGE_BAND_OPTIONS,
   DEFAULT_DAYS_PER_WEEK,
   DEFAULT_HOURS,
+  MINIMUM_WAGE,
+  WEEKS_365,
   WEEKS_BASIS_OPTIONS,
   WEEKS_PER_YEAR,
   type AgeBand,
@@ -35,6 +46,14 @@ interface WageCalculatorState {
   salaryPeriod: SalaryInputPeriod;
   weeksBasis: WeeksBasis;
   ageBand: AgeBand;
+  employmentStatus: EmploymentStatus;
+  region: TaxRegion;
+  taxCode: string;
+  pensionType: PensionSchemeType;
+  pensionPercent: string;
+  studentLoanPlan: StudentLoanPlan;
+  postgradLoan: boolean;
+  bonus: string;
 }
 
 const DEFAULT_STATE: WageCalculatorState = {
@@ -52,12 +71,62 @@ const DEFAULT_STATE: WageCalculatorState = {
   salaryPeriod: 'annual',
   weeksBasis: '52',
   ageBand: '21plus',
+  employmentStatus: 'employed',
+  region: 'rUK',
+  taxCode: '1257L',
+  pensionType: 'none',
+  pensionPercent: '5',
+  studentLoanPlan: 'none',
+  postgradLoan: false,
+  bonus: '0',
 };
 
 const VALID_AGE_BANDS: AgeBand[] = ['21plus', '18to20', 'under18', 'apprentice'];
 const VALID_WEEKS_BASIS: WeeksBasis[] = ['52', '52.14', 'exclude-holiday'];
 const VALID_SALARY_PERIODS: SalaryInputPeriod[] = ['annual', 'monthly', 'weekly'];
+const VALID_PENSION_TYPES: PensionSchemeType[] = [
+  'none',
+  'salary-sacrifice',
+  'net-pay',
+  'relief-at-source',
+];
+const VALID_LOANS: StudentLoanPlan[] = ['none', 'plan1', 'plan2', 'plan4', 'plan5'];
 const OVERTIME_MULTIPLIER_PRESETS = ['1.25', '1.5', '2'] as const;
+
+interface WagePreset {
+  id: string;
+  label: string;
+  mode: WageCalculatorMode;
+  hourlyRate?: string;
+  salary?: string;
+}
+
+const QUICK_PRESETS: readonly WagePreset[] = [
+  {
+    id: 'nlw',
+    label: `£${MINIMUM_WAGE.current.nlw21Plus.toFixed(2)} NLW`,
+    mode: 'hourly-to-earnings',
+    hourlyRate: String(MINIMUM_WAGE.current.nlw21Plus),
+  },
+  {
+    id: '15hr',
+    label: '£15/hr',
+    mode: 'hourly-to-earnings',
+    hourlyRate: '15',
+  },
+  {
+    id: '20hr',
+    label: '£20/hr',
+    mode: 'hourly-to-earnings',
+    hourlyRate: '20',
+  },
+  {
+    id: '30k',
+    label: '£30k Salary',
+    mode: 'salary-to-hourly',
+    salary: '30000',
+  },
+];
 
 function parseSafeNumber(raw: string, fallback: number): number {
   if (raw.trim() === '') return fallback;
@@ -77,6 +146,10 @@ export function WageCalculator() {
     const pBasis = searchParams.get('weeksBasis') as WeeksBasis | null;
     const pSalaryPeriod = searchParams.get('salaryPeriod') as SalaryInputPeriod | null;
     const pHoliday = searchParams.get('holiday');
+    const pStatus = searchParams.get('status');
+    const pRegion = searchParams.get('region');
+    const pPensionType = searchParams.get('pensionType') as PensionSchemeType | null;
+    const pLoan = searchParams.get('loan') as StudentLoanPlan | null;
 
     return {
       mode:
@@ -106,6 +179,22 @@ export function WageCalculator() {
       weeksBasis:
         pBasis && VALID_WEEKS_BASIS.includes(pBasis) ? pBasis : DEFAULT_STATE.weeksBasis,
       ageBand: pAge && VALID_AGE_BANDS.includes(pAge) ? pAge : DEFAULT_STATE.ageBand,
+      employmentStatus:
+        pStatus === 'self-employed' || pStatus === 'employed'
+          ? pStatus
+          : DEFAULT_STATE.employmentStatus,
+      region:
+        pRegion === 'scotland' || pRegion === 'rUK' ? pRegion : DEFAULT_STATE.region,
+      taxCode: searchParams.get('taxCode') ?? DEFAULT_STATE.taxCode,
+      pensionType:
+        pPensionType && VALID_PENSION_TYPES.includes(pPensionType)
+          ? pPensionType
+          : DEFAULT_STATE.pensionType,
+      pensionPercent: searchParams.get('pension') ?? DEFAULT_STATE.pensionPercent,
+      studentLoanPlan:
+        pLoan && VALID_LOANS.includes(pLoan) ? pLoan : DEFAULT_STATE.studentLoanPlan,
+      postgradLoan: searchParams.get('postgrad') === '1',
+      bonus: searchParams.get('bonus') ?? DEFAULT_STATE.bonus,
     };
   });
 
@@ -116,6 +205,15 @@ export function WageCalculator() {
       state.unpaidBreakMinutesPerDay !== '0' ||
       state.overtimeHoursPerWeek !== '0' ||
       state.holidayPayMode !== 'included',
+  );
+
+  const [showTaxOptions, setShowTaxOptions] = useState<boolean>(
+    () =>
+      state.taxCode !== DEFAULT_STATE.taxCode ||
+      state.pensionType !== DEFAULT_STATE.pensionType ||
+      state.studentLoanPlan !== DEFAULT_STATE.studentLoanPlan ||
+      state.postgradLoan ||
+      state.bonus !== '0',
   );
 
   // Sync non-default inputs to URL query string for bookmarkable & shareable state
@@ -153,6 +251,20 @@ export function WageCalculator() {
       params.set('weeksBasis', state.weeksBasis);
     }
     if (state.ageBand !== DEFAULT_STATE.ageBand) params.set('age', state.ageBand);
+    if (state.employmentStatus !== DEFAULT_STATE.employmentStatus) {
+      params.set('status', state.employmentStatus);
+    }
+    if (state.region !== DEFAULT_STATE.region) params.set('region', state.region);
+    if (state.taxCode !== DEFAULT_STATE.taxCode) params.set('taxCode', state.taxCode);
+    if (state.pensionType !== DEFAULT_STATE.pensionType) {
+      params.set('pensionType', state.pensionType);
+      params.set('pension', state.pensionPercent);
+    }
+    if (state.studentLoanPlan !== DEFAULT_STATE.studentLoanPlan) {
+      params.set('loan', state.studentLoanPlan);
+    }
+    if (state.postgradLoan) params.set('postgrad', '1');
+    if (state.bonus !== DEFAULT_STATE.bonus) params.set('bonus', state.bonus);
 
     const query = params.toString();
     const target = query ? `${pathname}?${query}` : pathname;
@@ -193,6 +305,29 @@ export function WageCalculator() {
     return null;
   }, [state.daysPerWeek]);
 
+  const weeksError = useMemo(() => {
+    if (state.mode !== 'hourly-to-earnings') return null;
+    if (state.weeksPerYear.trim() === '') return 'Enter paid weeks per year (1 to 52.14).';
+    const val = Number(state.weeksPerYear);
+    if (!Number.isFinite(val) || val < 1 || val > 52.15) {
+      return 'Weeks per year must be between 1 and 52.14.';
+    }
+    return null;
+  }, [state.mode, state.weeksPerYear]);
+
+  const unpaidWeeksError = useMemo(() => {
+    if (state.mode !== 'hourly-to-earnings') return null;
+    const unpaid = Number(state.unpaidWeeks);
+    if (!Number.isFinite(unpaid) || unpaid < 0 || unpaid > 52) {
+      return 'Unpaid weeks off must be between 0 and 52.';
+    }
+    const weeks = Number(state.weeksPerYear);
+    if (Number.isFinite(weeks) && unpaid > weeks) {
+      return 'Unpaid weeks off cannot exceed weeks per year.';
+    }
+    return null;
+  }, [state.mode, state.unpaidWeeks, state.weeksPerYear]);
+
   const breakError = useMemo(() => {
     if (state.mode !== 'hourly-to-earnings') return null;
     const mins = Number(state.unpaidBreakMinutesPerDay);
@@ -210,23 +345,88 @@ export function WageCalculator() {
     return null;
   }, [state.mode, state.unpaidBreakMinutesPerDay, state.hoursPerWeek, state.daysPerWeek]);
 
+  const overtimeHoursError = useMemo(() => {
+    if (state.mode !== 'hourly-to-earnings') return null;
+    const hrs = Number(state.overtimeHoursPerWeek);
+    if (!Number.isFinite(hrs) || hrs < 0 || hrs > 80) {
+      return 'Weekly overtime hours must be between 0 and 80.';
+    }
+    return null;
+  }, [state.mode, state.overtimeHoursPerWeek]);
+
+  const overtimeMultError = useMemo(() => {
+    if (state.mode !== 'hourly-to-earnings') return null;
+    const mult = Number(state.overtimeMultiplier);
+    if (!Number.isFinite(mult) || mult < 1 || mult > 4) {
+      return 'Overtime multiplier must be between 1 and 4.';
+    }
+    return null;
+  }, [state.mode, state.overtimeMultiplier]);
+
+  const bonusError = useMemo(() => {
+    if (state.bonus.trim() === '') return null;
+    const val = Number(state.bonus);
+    if (!Number.isFinite(val) || val < 0) return 'Annual bonus must be £0 or higher.';
+    if (val > 50_000_000) return 'Please enter an annual bonus below £50,000,000.';
+    return null;
+  }, [state.bonus]);
+
+  const pensionError = useMemo(() => {
+    if (state.pensionType === 'none') return null;
+    if (state.pensionPercent.trim() === '') return 'Enter a pension percentage (0–100%).';
+    const val = Number(state.pensionPercent);
+    if (!Number.isFinite(val) || val < 0 || val > 100) {
+      return 'Pension percentage must be between 0% and 100%.';
+    }
+    return null;
+  }, [state.pensionType, state.pensionPercent]);
+
+  const taxCodeError = useMemo(() => {
+    if (state.employmentStatus !== 'employed') return null;
+    return getTaxCodeValidationError(state.taxCode, state.region, DEFAULT_TAX_YEAR);
+  }, [state.employmentStatus, state.taxCode, state.region]);
+
+  const cleanBonus = bonusError ? 0 : parseSafeNumber(state.bonus, 0);
+
   const hourlyResult = useMemo(
     () =>
       hourlyToEarnings({
         hourlyRate: hourlyRateError ? 0 : parseSafeNumber(state.hourlyRate, 0),
-        hoursPerWeek: hoursError ? DEFAULT_HOURS : parseSafeNumber(state.hoursPerWeek, DEFAULT_HOURS),
-        daysPerWeek: daysError ? DEFAULT_DAYS_PER_WEEK : parseSafeNumber(state.daysPerWeek, DEFAULT_DAYS_PER_WEEK),
-        weeksPerYear: Math.min(52.142857, parseSafeNumber(state.weeksPerYear, WEEKS_PER_YEAR)),
-        unpaidWeeks: parseSafeNumber(state.unpaidWeeks, 0),
+        hoursPerWeek: hoursError
+          ? DEFAULT_HOURS
+          : parseSafeNumber(state.hoursPerWeek, DEFAULT_HOURS),
+        daysPerWeek: daysError
+          ? DEFAULT_DAYS_PER_WEEK
+          : parseSafeNumber(state.daysPerWeek, DEFAULT_DAYS_PER_WEEK),
+        weeksPerYear: weeksError
+          ? WEEKS_PER_YEAR
+          : Math.min(WEEKS_365, parseSafeNumber(state.weeksPerYear, WEEKS_PER_YEAR)),
+        unpaidWeeks: unpaidWeeksError ? 0 : parseSafeNumber(state.unpaidWeeks, 0),
         unpaidBreakMinutesPerDay: breakError
           ? 0
           : parseSafeNumber(state.unpaidBreakMinutesPerDay, 0),
-        overtimeHoursPerWeek: parseSafeNumber(state.overtimeHoursPerWeek, 0),
-        overtimeMultiplier: parseSafeNumber(state.overtimeMultiplier, 1.5),
+        overtimeHoursPerWeek: overtimeHoursError
+          ? 0
+          : parseSafeNumber(state.overtimeHoursPerWeek, 0),
+        overtimeMultiplier: overtimeMultError
+          ? 1.5
+          : parseSafeNumber(state.overtimeMultiplier, 1.5),
         holidayPayMode: state.holidayPayMode,
+        bonusAnnual: cleanBonus,
         ageBand: state.ageBand,
       }),
-    [state, hourlyRateError, hoursError, daysError, breakError],
+    [
+      state,
+      hourlyRateError,
+      hoursError,
+      daysError,
+      weeksError,
+      unpaidWeeksError,
+      breakError,
+      overtimeHoursError,
+      overtimeMultError,
+      cleanBonus,
+    ],
   );
 
   const salaryResult = useMemo(
@@ -234,17 +434,84 @@ export function WageCalculator() {
       salaryToHourly({
         salary: salaryError ? 0 : parseSafeNumber(state.salary, 0),
         salaryPeriod: state.salaryPeriod,
-        hoursPerWeek: hoursError ? DEFAULT_HOURS : parseSafeNumber(state.hoursPerWeek, DEFAULT_HOURS),
-        daysPerWeek: daysError ? DEFAULT_DAYS_PER_WEEK : parseSafeNumber(state.daysPerWeek, DEFAULT_DAYS_PER_WEEK),
+        hoursPerWeek: hoursError
+          ? DEFAULT_HOURS
+          : parseSafeNumber(state.hoursPerWeek, DEFAULT_HOURS),
+        daysPerWeek: daysError
+          ? DEFAULT_DAYS_PER_WEEK
+          : parseSafeNumber(state.daysPerWeek, DEFAULT_DAYS_PER_WEEK),
         weeksBasis: state.weeksBasis,
+        bonusAnnual: cleanBonus,
         ageBand: state.ageBand,
       }),
-    [state, salaryError, hoursError, daysError],
+    [state, salaryError, hoursError, daysError, cleanBonus],
   );
+
+  const netBreakdown = useMemo(() => {
+    const grossAnnual =
+      state.mode === 'hourly-to-earnings'
+        ? hourlyResult.totalAnnual
+        : salaryResult.annualSalary;
+    const annualPaidHours =
+      state.mode === 'hourly-to-earnings'
+        ? (hourlyResult.paidHoursPerWeek + hourlyResult.overtimeHoursPerWeek) *
+          hourlyResult.effectiveWeeksPerYear
+        : salaryResult.annualPaidHours;
+    const daysPerWeek =
+      state.mode === 'hourly-to-earnings'
+        ? hourlyResult.daysPerWeek
+        : salaryResult.daysPerWeek;
+    const weeksPerYear =
+      state.mode === 'hourly-to-earnings'
+        ? hourlyResult.effectiveWeeksPerYear
+        : salaryResult.weeksDivisor;
+
+    return calcWageNetBreakdown({
+      grossAnnual,
+      annualPaidHours,
+      daysPerWeek,
+      weeksPerYear,
+      employmentStatus: state.employmentStatus,
+      region: state.region,
+      taxCode: state.taxCode,
+      pension: {
+        type: state.pensionType,
+        mode: 'percent',
+        value: pensionError ? 0 : parseSafeNumber(state.pensionPercent, 0),
+      },
+      studentLoanPlan: state.studentLoanPlan,
+      postgradLoan: state.postgradLoan,
+    });
+  }, [
+    state.mode,
+    state.employmentStatus,
+    state.region,
+    state.taxCode,
+    state.pensionType,
+    state.pensionPercent,
+    state.studentLoanPlan,
+    state.postgradLoan,
+    pensionError,
+    hourlyResult,
+    salaryResult,
+  ]);
 
   const handleReset = useCallback(() => {
     setState(DEFAULT_STATE);
     setShowAdvancedHourly(false);
+    setShowTaxOptions(false);
+  }, []);
+
+  const handleApplyPreset = useCallback((preset: WagePreset) => {
+    setState((prev) => ({
+      ...prev,
+      mode: preset.mode,
+      hourlyRate: preset.hourlyRate ?? prev.hourlyRate,
+      salary: preset.salary ?? prev.salary,
+      salaryPeriod: preset.salary ? 'annual' : prev.salaryPeriod,
+      hoursPerWeek: String(DEFAULT_HOURS),
+      daysPerWeek: String(DEFAULT_DAYS_PER_WEEK),
+    }));
   }, []);
 
   const selectedBasisMeta =
@@ -256,7 +523,7 @@ export function WageCalculator() {
       {/* Input Form Panel */}
       <section
         aria-label="Hourly wage calculator inputs"
-        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5"
+        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
       >
         {/* Two-way Mode Switcher */}
         <div
@@ -300,9 +567,40 @@ export function WageCalculator() {
           </button>
         </div>
 
-        <div className="mt-5 space-y-4">
+        {/* Quick Presets */}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5" aria-label="Quick wage examples">
+          <span className="mr-1 text-[11px] font-semibold text-[#475569]">Quick fill:</span>
+          {QUICK_PRESETS.map((preset) => {
+            const isActive =
+              state.mode === preset.mode &&
+              (preset.hourlyRate
+                ? state.hourlyRate === preset.hourlyRate
+                : state.salary === preset.salary);
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleApplyPreset(preset)}
+                className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  isActive
+                    ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
+                    : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#005EB8] hover:text-[#172033]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 space-y-4">
           {state.mode === 'hourly-to-earnings' ? (
-            <div id="panel-hourly-to-earnings" role="tabpanel" aria-labelledby="tab-hourly-to-earnings" className="space-y-4">
+            <div
+              id="panel-hourly-to-earnings"
+              role="tabpanel"
+              aria-labelledby="tab-hourly-to-earnings"
+              className="space-y-4"
+            >
               <div>
                 <label
                   htmlFor="hourly-rate-input"
@@ -400,7 +698,12 @@ export function WageCalculator() {
               </div>
             </div>
           ) : (
-            <div id="panel-salary-to-hourly" role="tabpanel" aria-labelledby="tab-salary-to-hourly" className="space-y-4">
+            <div
+              id="panel-salary-to-hourly"
+              role="tabpanel"
+              aria-labelledby="tab-salary-to-hourly"
+              className="space-y-4"
+            >
               <div className="grid gap-3 sm:grid-cols-12">
                 <div className="sm:col-span-7">
                   <label
@@ -483,10 +786,11 @@ export function WageCalculator() {
                       setState((prev) => ({ ...prev, hoursPerWeek: e.target.value }))
                     }
                     aria-invalid={Boolean(hoursError)}
+                    aria-describedby={hoursError ? 'salary-hours-error' : undefined}
                     className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-base font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20"
                   />
                   {hoursError && (
-                    <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                    <p id="salary-hours-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
                       {hoursError}
                     </p>
                   )}
@@ -511,10 +815,11 @@ export function WageCalculator() {
                       setState((prev) => ({ ...prev, daysPerWeek: e.target.value }))
                     }
                     aria-invalid={Boolean(daysError)}
+                    aria-describedby={daysError ? 'salary-days-error' : undefined}
                     className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-base font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none focus:ring-2 focus:ring-[#005EB8]/20"
                   />
                   {daysError && (
-                    <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                    <p id="salary-days-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
                       {daysError}
                     </p>
                   )}
@@ -553,8 +858,87 @@ export function WageCalculator() {
             </div>
           )}
 
+          {/* Employment Status & Tax Region for Net Take-Home Pay */}
+          <div className="grid gap-3 border-t border-[#E2E8F0] pt-4 sm:grid-cols-2">
+            <div>
+              <span className="block text-xs font-semibold text-[#172033]">
+                Employment status
+              </span>
+              <div
+                role="group"
+                aria-label="Employment status"
+                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={state.employmentStatus === 'employed'}
+                  onClick={() =>
+                    setState((prev) => ({ ...prev, employmentStatus: 'employed' }))
+                  }
+                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    state.employmentStatus === 'employed'
+                      ? 'bg-[#007958] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#172033]'
+                  }`}
+                >
+                  Employed
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={state.employmentStatus === 'self-employed'}
+                  onClick={() =>
+                    setState((prev) => ({ ...prev, employmentStatus: 'self-employed' }))
+                  }
+                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    state.employmentStatus === 'self-employed'
+                      ? 'bg-[#007958] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#172033]'
+                  }`}
+                >
+                  Self-employed
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-[#172033]">
+                Tax region
+              </span>
+              <div
+                role="group"
+                aria-label="UK tax region"
+                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={state.region === 'rUK'}
+                  onClick={() => setState((prev) => ({ ...prev, region: 'rUK' }))}
+                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    state.region === 'rUK'
+                      ? 'bg-[#007958] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#172033]'
+                  }`}
+                >
+                  Eng / Wal / NI
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={state.region === 'scotland'}
+                  onClick={() => setState((prev) => ({ ...prev, region: 'scotland' }))}
+                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    state.region === 'scotland'
+                      ? 'bg-[#007958] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#172033]'
+                  }`}
+                >
+                  Scotland
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* Age Band for Minimum Wage Compliance Check */}
-          <div className="border-t border-[#E2E8F0] pt-4">
+          <div>
             <label
               htmlFor="age-band-select"
               className="block text-sm font-semibold text-[#172033]"
@@ -617,8 +1001,15 @@ export function WageCalculator() {
                         onChange={(e) =>
                           setState((prev) => ({ ...prev, weeksPerYear: e.target.value }))
                         }
+                        aria-invalid={Boolean(weeksError)}
+                        aria-describedby={weeksError ? 'weeks-per-year-error' : undefined}
                         className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
+                      {weeksError && (
+                        <p id="weeks-per-year-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                          {weeksError}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label
@@ -637,8 +1028,15 @@ export function WageCalculator() {
                         onChange={(e) =>
                           setState((prev) => ({ ...prev, unpaidWeeks: e.target.value }))
                         }
+                        aria-invalid={Boolean(unpaidWeeksError)}
+                        aria-describedby={unpaidWeeksError ? 'unpaid-weeks-error' : undefined}
                         className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
+                      {unpaidWeeksError && (
+                        <p id="unpaid-weeks-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                          {unpaidWeeksError}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -663,10 +1061,11 @@ export function WageCalculator() {
                         }))
                       }
                       aria-invalid={Boolean(breakError)}
+                      aria-describedby={breakError ? 'unpaid-breaks-error' : undefined}
                       className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                     />
                     {breakError && (
-                      <p role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="unpaid-breaks-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
                         {breakError}
                       </p>
                     )}
@@ -693,8 +1092,15 @@ export function WageCalculator() {
                             overtimeHoursPerWeek: e.target.value,
                           }))
                         }
+                        aria-invalid={Boolean(overtimeHoursError)}
+                        aria-describedby={overtimeHoursError ? 'overtime-hours-error' : undefined}
                         className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
+                      {overtimeHoursError && (
+                        <p id="overtime-hours-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                          {overtimeHoursError}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label
@@ -716,8 +1122,15 @@ export function WageCalculator() {
                             overtimeMultiplier: e.target.value,
                           }))
                         }
+                        aria-invalid={Boolean(overtimeMultError)}
+                        aria-describedby={overtimeMultError ? 'overtime-mult-error' : undefined}
                         className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
+                      {overtimeMultError && (
+                        <p id="overtime-mult-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                          {overtimeMultError}
+                        </p>
+                      )}
                       <div className="mt-1.5 flex gap-1">
                         {OVERTIME_MULTIPLIER_PRESETS.map((preset) => (
                           <button
@@ -769,6 +1182,198 @@ export function WageCalculator() {
               )}
             </div>
           )}
+
+          {/* Optional Tax Code, Pension, Student Loan & Annual Bonus */}
+          <div className="border-t border-[#E2E8F0] pt-3">
+            <button
+              type="button"
+              aria-expanded={showTaxOptions}
+              onClick={() => setShowTaxOptions((v) => !v)}
+              className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            >
+              <span>Tax code, pension, student loan &amp; bonus</span>
+              {showTaxOptions ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
+            {showTaxOptions && (
+              <div className="mt-3 space-y-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="wage-bonus-input"
+                      className="block text-xs font-semibold text-[#172033]"
+                    >
+                      Annual bonus / commission (£)
+                    </label>
+                    <input
+                      id="wage-bonus-input"
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="100"
+                      value={state.bonus}
+                      onChange={(e) =>
+                        setState((prev) => ({ ...prev, bonus: e.target.value }))
+                      }
+                      aria-invalid={Boolean(bonusError)}
+                      aria-describedby={bonusError ? 'wage-bonus-error' : undefined}
+                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                    />
+                    {bonusError && (
+                      <p id="wage-bonus-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                        {bonusError}
+                      </p>
+                    )}
+                  </div>
+
+                  {state.employmentStatus === 'employed' && (
+                    <div>
+                      <label
+                        htmlFor="wage-tax-code-input"
+                        className="block text-xs font-semibold text-[#172033]"
+                      >
+                        PAYE tax code
+                      </label>
+                      <input
+                        id="wage-tax-code-input"
+                        type="text"
+                        value={state.taxCode}
+                        onChange={(e) =>
+                          setState((prev) => ({
+                            ...prev,
+                            taxCode: e.target.value.toUpperCase(),
+                          }))
+                        }
+                        placeholder="1257L"
+                        aria-invalid={Boolean(taxCodeError)}
+                        aria-describedby={taxCodeError ? 'wage-tax-code-error' : undefined}
+                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm font-semibold uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                      />
+                      {taxCodeError && (
+                        <p id="wage-tax-code-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                          {taxCodeError}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="wage-pension-type-select"
+                      className="block text-xs font-semibold text-[#172033]"
+                    >
+                      {state.employmentStatus === 'self-employed'
+                        ? 'Personal pension'
+                        : 'Workplace pension'}
+                    </label>
+                    <select
+                      id="wage-pension-type-select"
+                      value={state.pensionType}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          pensionType: e.target.value as PensionSchemeType,
+                        }))
+                      }
+                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                    >
+                      <option value="none">No pension</option>
+                      {state.employmentStatus === 'employed' ? (
+                        <>
+                          <option value="salary-sacrifice">Salary sacrifice</option>
+                          <option value="net-pay">Net pay (auto-enrolment)</option>
+                          <option value="relief-at-source">Relief at source</option>
+                        </>
+                      ) : (
+                        <option value="relief-at-source">Personal (Relief at Source)</option>
+                      )}
+                    </select>
+                  </div>
+
+                  {state.pensionType !== 'none' && (
+                    <div>
+                      <label
+                        htmlFor="wage-pension-percent-input"
+                        className="block text-xs font-semibold text-[#172033]"
+                      >
+                        Contribution (% of gross)
+                      </label>
+                      <input
+                        id="wage-pension-percent-input"
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        max={100}
+                        step="0.5"
+                        value={state.pensionPercent}
+                        onChange={(e) =>
+                          setState((prev) => ({
+                            ...prev,
+                            pensionPercent: e.target.value,
+                          }))
+                        }
+                        aria-invalid={Boolean(pensionError)}
+                        aria-describedby={pensionError ? 'wage-pension-error' : undefined}
+                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      />
+                      {pensionError && (
+                        <p id="wage-pension-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                          {pensionError}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="wage-student-loan-select"
+                    className="block text-xs font-semibold text-[#172033]"
+                  >
+                    Student loan plan
+                  </label>
+                  <select
+                    id="wage-student-loan-select"
+                    value={state.studentLoanPlan}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        studentLoanPlan: e.target.value as StudentLoanPlan,
+                      }))
+                    }
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                  >
+                    <option value="none">No student loan</option>
+                    <option value="plan1">Plan 1 (£26,900 threshold · 9%)</option>
+                    <option value="plan2">Plan 2 (£29,385 threshold · 9%)</option>
+                    <option value="plan4">Plan 4 Scotland (£33,795 threshold · 9%)</option>
+                    <option value="plan5">Plan 5 (£25,000 threshold · 9%)</option>
+                  </select>
+                </div>
+
+                <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
+                  <input
+                    type="checkbox"
+                    checked={state.postgradLoan}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        postgradLoan: e.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 rounded border-[#CBD5E1] text-[#007958] focus:ring-[#005EB8]"
+                  />
+                  <span>Postgraduate Loan (£21,000 threshold · 6%)</span>
+                </label>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -778,6 +1383,7 @@ export function WageCalculator() {
           mode={state.mode}
           hourlyResult={hourlyResult}
           salaryResult={salaryResult}
+          netBreakdown={netBreakdown}
           onReset={handleReset}
         />
       </div>

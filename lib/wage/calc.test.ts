@@ -4,6 +4,7 @@ import {
   applyHolidayAccrual,
   applyOvertime,
   applyUnpaidBreaks,
+  calcWageNetBreakdown,
   checkMinimumWage,
   fteFromPartTime,
   hourlyToEarnings,
@@ -28,6 +29,7 @@ describe('UK Hourly Wage & Salary Conversion Engine (2026/27)', () => {
     expect(round2(res.baseAnnual)).toBe(29250);
     expect(round2(res.baseMonthly)).toBe(2437.5);
     expect(round2(res.baseFourWeekly)).toBe(2250);
+    expect(round2(res.totalDaily253)).toBe(round2(29250 / 253));
   });
 
   it('converts £12.71/h National Living Wage at 37.5h/week to £24,784.50/year', () => {
@@ -49,6 +51,7 @@ describe('UK Hourly Wage & Salary Conversion Engine (2026/27)', () => {
       weeksBasis: '52',
     });
     expect(round2(at375.hourlyRate)).toBe(15.38);
+    expect(round2(at375.dailyPay253)).toBe(round2(30000 / 253));
 
     const at40 = salaryToHourly({
       salary: 30000,
@@ -57,6 +60,44 @@ describe('UK Hourly Wage & Salary Conversion Engine (2026/27)', () => {
       weeksBasis: '52',
     });
     expect(round2(at40.hourlyRate)).toBe(14.42);
+  });
+
+  it('maintains two-directional round-trip consistency between hourlyToEarnings and salaryToHourly', () => {
+    const forward = hourlyToEarnings({
+      hourlyRate: 18,
+      hoursPerWeek: 37.5,
+      weeksPerYear: 52,
+    });
+    const reverse = salaryToHourly({
+      salary: forward.totalAnnual,
+      salaryPeriod: 'annual',
+      hoursPerWeek: 37.5,
+      weeksBasis: '52',
+    });
+    expect(reverse.hourlyRate).toBeCloseTo(18, 6);
+  });
+
+  it('adds annual bonus/commission accurately in both hourly-to-earnings and salary-to-hourly modes', () => {
+    const hourlyBonus = hourlyToEarnings({
+      hourlyRate: 15,
+      hoursPerWeek: 37.5,
+      weeksPerYear: 52,
+      bonusAnnual: 3000,
+    });
+    expect(hourlyBonus.bonusAnnual).toBe(3000);
+    expect(round2(hourlyBonus.totalAnnual)).toBe(32250);
+    expect(round2(hourlyBonus.totalDaily253)).toBe(round2(32250 / 253));
+
+    const salaryBonus = salaryToHourly({
+      salary: 30000,
+      salaryPeriod: 'annual',
+      hoursPerWeek: 37.5,
+      weeksBasis: '52',
+      bonusAnnual: 3000,
+    });
+    expect(salaryBonus.baseAnnualSalary).toBe(30000);
+    expect(salaryBonus.annualSalary).toBe(33000);
+    expect(round2(salaryBonus.hourlyRate)).toBe(round2(33000 / 1950));
   });
 
   it('converts £30,000 annual salary at 40h/week on 52.14-week (365/7) basis to ~£14.38/h', () => {
@@ -164,6 +205,94 @@ describe('UK Hourly Wage & Salary Conversion Engine (2026/27)', () => {
     expect(checkMinimumWage(7.5, 'apprentice').status).toBe('below');
     expect(checkMinimumWage(8.0, 'apprentice').status).toBe('equal');
     expect(checkMinimumWage(10.0, 'apprentice').status).toBe('above');
+  });
+
+  it('calculates 2026/27 net hourly & annual take-home pay for Employed PAYE (rUK, Scotland, boundary, pensions, loans) and Self-Employed', () => {
+    const zeroPay = calcWageNetBreakdown({
+      grossAnnual: 0,
+      annualPaidHours: 1950,
+      daysPerWeek: 5,
+      weeksPerYear: 52,
+    });
+    expect(zeroPay.netAnnual).toBe(0);
+    expect(zeroPay.incomeTax).toBe(0);
+    expect(zeroPay.nationalInsurance).toBe(0);
+
+    const allowanceEdge = calcWageNetBreakdown({
+      grossAnnual: 12570,
+      annualPaidHours: 1950,
+      daysPerWeek: 5,
+      weeksPerYear: 52,
+    });
+    expect(allowanceEdge.incomeTax).toBe(0);
+    expect(allowanceEdge.nationalInsurance).toBe(0);
+    expect(allowanceEdge.netAnnual).toBe(12570);
+
+    const employed30k = calcWageNetBreakdown({
+      grossAnnual: 30000,
+      annualPaidHours: 1950,
+      daysPerWeek: 5,
+      weeksPerYear: 52,
+      employmentStatus: 'employed',
+      region: 'rUK',
+      taxCode: '1257L',
+    });
+    expect(round2(employed30k.incomeTax)).toBe(3486);
+    expect(round2(employed30k.nationalInsurance)).toBe(1394.4);
+    expect(round2(employed30k.netAnnual)).toBe(25119.6);
+    expect(round2(employed30k.netHourly)).toBe(round2(25119.6 / 1950));
+    expect(round2(employed30k.netDaily253)).toBe(round2(25119.6 / 253));
+
+    const scottish30k = calcWageNetBreakdown({
+      grossAnnual: 30000,
+      annualPaidHours: 1950,
+      daysPerWeek: 5,
+      weeksPerYear: 52,
+      employmentStatus: 'employed',
+      region: 'scotland',
+    });
+    expect(scottish30k.region).toBe('scotland');
+    expect(scottish30k.incomeTax).not.toBe(employed30k.incomeTax);
+
+    const highEarnerLoanAndPension = calcWageNetBreakdown({
+      grossAnnual: 60000,
+      annualPaidHours: 1950,
+      daysPerWeek: 5,
+      weeksPerYear: 52,
+      employmentStatus: 'employed',
+      region: 'rUK',
+      taxCode: '1257L',
+      pension: { type: 'salary-sacrifice', mode: 'percent', value: 5 },
+      studentLoanPlan: 'plan2',
+      postgradLoan: true,
+    });
+    expect(round2(highEarnerLoanAndPension.pensionCashDeduction)).toBe(3000);
+    expect(highEarnerLoanAndPension.studentLoan).toBeGreaterThan(0);
+    expect(highEarnerLoanAndPension.netAnnual).toBeLessThan(60000);
+
+    const selfEmployed50k = calcWageNetBreakdown({
+      grossAnnual: 50000,
+      annualPaidHours: 1950,
+      daysPerWeek: 5,
+      weeksPerYear: 52,
+      employmentStatus: 'self-employed',
+      region: 'rUK',
+      pension: { type: 'relief-at-source', mode: 'percent', value: 5 },
+    });
+    expect(selfEmployed50k.employmentStatus).toBe('self-employed');
+    expect(selfEmployed50k.niLabel).toContain('Class 4');
+    expect(selfEmployed50k.nationalInsurance).toBeGreaterThan(0);
+    expect(selfEmployed50k.pensionCashDeduction).toBeGreaterThan(0);
+    expect(selfEmployed50k.netAnnual).toBeLessThan(50000);
+
+    const invalidCode = calcWageNetBreakdown({
+      grossAnnual: 30000,
+      annualPaidHours: 1950,
+      daysPerWeek: 5,
+      weeksPerYear: 52,
+      taxCode: 'K450',
+    });
+    expect(invalidCode.warnings.length).toBeGreaterThan(0);
   });
 });
 

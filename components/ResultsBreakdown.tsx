@@ -1,10 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, Check, Copy, RotateCcw, Share2 } from 'lucide-react';
-import type { PayPeriod } from '@/lib/tax/config';
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  Copy,
+  Printer,
+  RotateCcw,
+  Share2,
+} from 'lucide-react';
+import { TAX_YEARS, type PayPeriod } from '@/lib/tax/config';
 import type { TakeHomeResult } from '@/lib/tax/calc';
-import { formatGBP, formatPercent } from '@/lib/tax/format';
+import { formatGBP, formatGBPWhole, formatPercent } from '@/lib/tax/format';
 import { PayChart } from './PayChart';
 
 interface ResultsBreakdownProps {
@@ -25,7 +33,9 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
   const [displayPeriod, setDisplayPeriod] = useState<PayPeriod>('monthly');
   const [copied, setCopied] = useState(false);
   const [sharedStatus, setSharedStatus] = useState<'idle' | 'shared' | 'copied'>('idle');
+  const [showMethodDetails, setShowMethodDetails] = useState(true);
 
+  const cfg = TAX_YEARS[result.taxYear];
   const activePeriodMeta =
     PERIOD_OPTIONS.find((opt) => opt.id === displayPeriod) ?? PERIOD_OPTIONS[1];
 
@@ -39,39 +49,55 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
       label: 'Gross pay',
       annual: result.periods.gross.annual,
       selected: result.periods.gross[displayPeriod],
-      share: 1,
+      share: result.totalGrossPay > 0 ? 1 : 0,
       tone: 'neutral' as const,
     },
+    ...(result.otherPreTaxDeductionsAnnual > 0
+      ? [
+          {
+            label: 'Other pre-tax deductions',
+            annual: result.otherPreTaxDeductionsAnnual,
+            selected:
+              displayPeriod === 'annual'
+                ? result.otherPreTaxDeductionsAnnual
+                : result.otherPreTaxDeductionsAnnual *
+                  (result.periods.gross[displayPeriod] / safeGross),
+            share: result.totalGrossPay > 0 ? result.otherPreTaxDeductionsAnnual / safeGross : 0,
+            tone: 'deduction' as const,
+          },
+        ]
+      : []),
     {
       label: 'Tax-free Personal Allowance',
       annual: result.personalAllowance,
       selected:
         displayPeriod === 'annual'
           ? result.personalAllowance
-          : result.personalAllowance *
-            (result.periods.gross[displayPeriod] / safeGross),
-      share: result.personalAllowance / safeGross,
+          : result.totalGrossPay > 0
+            ? result.personalAllowance * (result.periods.gross[displayPeriod] / safeGross)
+            : 0,
+      share: result.totalGrossPay > 0 ? result.personalAllowance / safeGross : 0,
       tone: 'muted' as const,
     },
     {
       label: 'Taxable income',
       annual: result.periods.taxableIncome.annual,
       selected: result.periods.taxableIncome[displayPeriod],
-      share: result.taxableIncome / safeGross,
+      share: result.totalGrossPay > 0 ? result.taxableIncome / safeGross : 0,
       tone: 'muted' as const,
     },
     {
       label: 'Income Tax',
       annual: result.periods.incomeTax.annual,
       selected: result.periods.incomeTax[displayPeriod],
-      share: result.incomeTax / safeGross,
+      share: result.totalGrossPay > 0 ? result.incomeTax / safeGross : 0,
       tone: 'deduction' as const,
     },
     {
       label: 'National Insurance',
       annual: result.periods.nationalInsurance.annual,
       selected: result.periods.nationalInsurance[displayPeriod],
-      share: result.nationalInsurance / safeGross,
+      share: result.totalGrossPay > 0 ? result.nationalInsurance / safeGross : 0,
       tone: 'deduction' as const,
     },
     ...(result.pension.employeeCashDeduction > 0
@@ -83,7 +109,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
                 : 'Pension contribution',
             annual: result.periods.pensionEmployee.annual,
             selected: result.periods.pensionEmployee[displayPeriod],
-            share: result.pension.employeeCashDeduction / safeGross,
+            share: result.totalGrossPay > 0 ? result.pension.employeeCashDeduction / safeGross : 0,
             tone: 'deduction' as const,
           },
         ]
@@ -94,7 +120,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
             label: 'Student loan repayments',
             annual: result.periods.studentLoan.annual,
             selected: result.periods.studentLoan[displayPeriod],
-            share: result.totalStudentLoan / safeGross,
+            share: result.totalGrossPay > 0 ? result.totalStudentLoan / safeGross : 0,
             tone: 'deduction' as const,
           },
         ]
@@ -103,10 +129,14 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
       label: 'Take home pay',
       annual: result.periods.takeHome.annual,
       selected: result.periods.takeHome[displayPeriod],
-      share: result.takeHomePay / safeGross,
+      share: result.totalGrossPay > 0 ? result.takeHomePay / safeGross : 0,
       tone: 'net' as const,
     },
   ];
+
+  const activeLoanCfg =
+    result.studentLoanPlan !== 'none' ? cfg.studentLoans[result.studentLoanPlan] : null;
+  const postgradCfg = result.postgradLoanEnabled ? cfg.studentLoans.postgrad : null;
 
   async function handleCopySummary() {
     const text = [
@@ -116,7 +146,10 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
       `Income Tax: ${formatGBP(result.incomeTax)}/yr`,
       `National Insurance: ${formatGBP(result.nationalInsurance)}/yr`,
       result.pension.grossContribution > 0
-        ? `Pension Pot Contribution: ${formatGBP(result.pension.grossContribution)}/yr`
+        ? `Employee Pension Pot Contribution: ${formatGBP(result.pension.grossContribution)}/yr`
+        : null,
+      result.pension.employerContribution > 0
+        ? `Employer Pension Contribution: ${formatGBP(result.pension.employerContribution)}/yr`
         : null,
       result.totalStudentLoan > 0
         ? `Student Loan: ${formatGBP(result.totalStudentLoan)}/yr`
@@ -162,6 +195,12 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
     }
   }
 
+  function handlePrint() {
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
+  }
+
   return (
     <div
       aria-live="polite"
@@ -170,7 +209,8 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
         <div>
           <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
-            2026/27 Take-Home Estimate ({result.effectiveTaxCode})
+            2026/27 Take-Home Estimate ({result.effectiveTaxCode} ·{' '}
+            {result.region === 'scotland' ? 'Scotland' : 'Eng / Wales / NI'})
           </p>
           <p className="mt-1 text-2xl font-bold tracking-tight text-[#172033] tabular-nums sm:text-3xl">
             Your take home pay: {formatGBP(headlineTakeHome)}{' '}
@@ -180,22 +220,28 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
           </p>
           {displayPeriod !== 'monthly' ? (
             <p className="mt-1 text-xs text-[#475569] tabular-nums">
-              Equivalent to {formatGBP(monthlyTakeHome)} per month · {formatGBP(result.takeHomePay)} per year
+              Equivalent to {formatGBP(monthlyTakeHome)} per month · {formatGBP(result.takeHomePay)}{' '}
+              per year
             </p>
           ) : (
             <p className="mt-1 text-xs text-[#475569] tabular-nums">
-              {formatGBP(result.takeHomePay)} per year · {formatGBP(result.periods.takeHome.weekly)} per week
+              {formatGBP(result.takeHomePay)} per year · {formatGBP(result.periods.takeHome.weekly)}{' '}
+              per week
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           <button
             type="button"
             onClick={handleCopySummary}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
             <span>{copied ? 'Copied' : 'Copy result'}</span>
           </button>
 
@@ -216,6 +262,15 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
 
           <button
             type="button"
+            onClick={handlePrint}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Print / PDF</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onReset}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
@@ -226,7 +281,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
       </div>
 
       {/* Period Toggle */}
-      <div>
+      <div className="print:hidden">
         <span className="sr-only">Display results by pay period</span>
         <div
           role="group"
@@ -270,9 +325,17 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
         <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-[#92400E]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
-            <strong>60% Income Tax Taper Zone (£100,000–£125,140):</strong> Your Personal Allowance has dropped to{' '}
-            <span className="font-semibold tabular-nums">{formatGBP(result.personalAllowance)}</span>, creating a{' '}
-            <span className="font-semibold tabular-nums">{formatPercent(result.marginalRate, 0)}</span> combined marginal rate on your next £1 earned. Contributing to a pension reduces your adjusted net income and can restore lost Personal Allowance.
+            <strong>60% Income Tax Taper Zone (£100,000–£125,140):</strong> Your Personal Allowance
+            has dropped to{' '}
+            <span className="font-semibold tabular-nums">
+              {formatGBP(result.personalAllowance)}
+            </span>
+            , creating a{' '}
+            <span className="font-semibold tabular-nums">
+              {formatPercent(result.marginalRate, 0)}
+            </span>{' '}
+            combined marginal rate on your next £1 earned. Contributing to a pension reduces your
+            adjusted net income and can restore lost Personal Allowance.
           </p>
         </div>
       )}
@@ -329,7 +392,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
         </table>
       </div>
 
-      {/* Effective & Marginal Rates + Tax Band Mini-Details */}
+      {/* Effective & Marginal Rates */}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-3 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
           <p className="text-xs text-[#475569]">Effective Tax &amp; NI rate</p>
@@ -351,14 +414,219 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
         </div>
       </div>
 
-      {result.pension.grossContribution > 0 && (
-        <p className="text-xs leading-relaxed text-[#475569] tabular-nums">
-          Total pension pot contribution: <strong>{formatGBP(result.pension.grossContribution)}/yr</strong>
-          {result.pension.reliefAtSourceTopUp > 0
-            ? ` (you pay ${formatGBP(result.pension.employeeCashDeduction)} from net pay and HMRC adds ${formatGBP(result.pension.reliefAtSourceTopUp)} basic-rate relief at source).`
-            : '.'}
-        </p>
+      {/* Pension Pot Visibility (Employee + Employer) */}
+      {(result.pension.grossContribution > 0 || result.pension.employerContribution > 0) && (
+        <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/80 p-3.5 text-xs leading-relaxed text-[#475569] tabular-nums">
+          <p className="font-semibold text-[#172033]">
+            Workplace pension summary ({formatGBP(result.pension.totalPotContribution)}/yr added to
+            pot)
+          </p>
+          <p className="mt-1">
+            Employee gross contribution:{' '}
+            <strong className="text-[#172033]">
+              {formatGBP(result.pension.grossContribution)}/yr
+            </strong>
+            {result.pension.reliefAtSourceTopUp > 0 && (
+              <>
+                {' '}
+                ({formatGBP(result.pension.employeeCashDeduction)} from net pay +{' '}
+                {formatGBP(result.pension.reliefAtSourceTopUp)} HMRC basic-rate relief at source)
+              </>
+            )}
+            {result.pension.employerContribution > 0 && (
+              <>
+                {' '}
+                · Employer contribution:{' '}
+                <strong className="text-[#006B4E]">
+                  {formatGBP(result.pension.employerContribution)}/yr
+                </strong>{' '}
+                (paid in addition to your salary)
+              </>
+            )}
+            .
+          </p>
+        </div>
       )}
+
+      {/* Itemised Band-by-Band Calculation Details */}
+      <div className="border-t border-[#E2E8F0] pt-4">
+        <button
+          type="button"
+          aria-expanded={showMethodDetails}
+          onClick={() => setShowMethodDetails((v) => !v)}
+          className="flex min-h-[40px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
+        >
+          <span>Itemised Tax, NI &amp; Student Loan Calculation</span>
+          <ChevronDown
+            className={`h-4 w-4 text-[#475569] transition-transform duration-150 ${
+              showMethodDetails ? 'rotate-180' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        {showMethodDetails && (
+          <div className="mt-3 space-y-4">
+            {/* Step-by-step plain English explanation */}
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/85 p-3.5 text-xs leading-relaxed text-[#475569] tabular-nums">
+              <p className="font-semibold text-[#172033]">How this estimate was calculated</p>
+              <p className="mt-1">
+                From{' '}
+                <strong className="text-[#172033]">{formatGBP(result.totalGrossPay)}/yr</strong>{' '}
+                gross pay
+                {result.pension.reducesTaxablePayBy > 0
+                  ? `, subtracting ${formatGBP(result.pension.reducesTaxablePayBy)} pre-tax pension`
+                  : ''}
+                {result.otherPreTaxDeductionsAnnual > 0
+                  ? ` and ${formatGBP(result.otherPreTaxDeductionsAnnual)} other pre-tax deductions`
+                  : ''}
+                {result.taxableBenefitsAnnual > 0
+                  ? ` plus ${formatGBP(result.taxableBenefitsAnnual)} taxable benefits`
+                  : ''}
+                , you receive a{' '}
+                <strong className="text-[#172033]">
+                  {formatGBP(result.personalAllowance)} Personal Allowance
+                </strong>
+                , leaving{' '}
+                <strong className="text-[#172033]">
+                  {formatGBP(result.taxableIncome)} taxable income
+                </strong>
+                . Deducting{' '}
+                <strong className="text-[#172033]">{formatGBP(result.incomeTax)}</strong> Income Tax
+                and{' '}
+                <strong className="text-[#172033]">{formatGBP(result.nationalInsurance)}</strong>{' '}
+                Employee NI
+                {result.totalStudentLoan > 0
+                  ? ` plus ${formatGBP(result.totalStudentLoan)} student loan`
+                  : ''}
+                {result.pension.type === 'relief-at-source' &&
+                result.pension.employeeCashDeduction > 0
+                  ? ` and ${formatGBP(result.pension.employeeCashDeduction)} net pension`
+                  : ''}{' '}
+                gives{' '}
+                <strong className="text-[#006B4E]">
+                  {formatGBP(result.takeHomePay)}/yr ({formatGBP(monthlyTakeHome)}/mo)
+                </strong>{' '}
+                take-home pay.
+              </p>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* Income Tax by band */}
+              <div className="overflow-hidden rounded-lg border border-[#E2E8F0]">
+                <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
+                  Income Tax by band ({result.region === 'scotland' ? 'Scotland' : 'Eng / Wales / NI'})
+                </div>
+                <table className="w-full border-collapse text-left text-xs tabular-nums">
+                  <thead className="bg-white/70 text-[#475569]">
+                    <tr>
+                      <th className="border-b border-[#E2E8F0] px-3 py-2">Band</th>
+                      <th className="border-b border-[#E2E8F0] px-3 py-2 text-right">Taxable</th>
+                      <th className="border-b border-[#E2E8F0] px-3 py-2 text-right">Tax</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    <tr>
+                      <td className="px-3 py-2 text-[#475569]">Personal Allowance (0%)</td>
+                      <td className="px-3 py-2 text-right text-[#475569]">
+                        {formatGBP(result.personalAllowance)}
+                      </td>
+                      <td className="px-3 py-2 text-right text-[#006B4E]">£0.00</td>
+                    </tr>
+                    {result.incomeTaxBands.map((band) => (
+                      <tr key={band.id}>
+                        <td className="px-3 py-2 text-[#172033]">
+                          {band.name} ({Math.round(band.rate * 100)}%)
+                        </td>
+                        <td className="px-3 py-2 text-right text-[#475569]">
+                          {formatGBP(band.taxableAmount)}
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold text-[#172033]">
+                          {formatGBP(band.taxAmount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* National Insurance & Student Loan Split */}
+              <div className="space-y-3">
+                <div className="overflow-hidden rounded-lg border border-[#E2E8F0]">
+                  <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
+                    Class 1 National Insurance (Category A)
+                  </div>
+                  <table className="w-full border-collapse text-left text-xs tabular-nums">
+                    <tbody className="divide-y divide-[#E2E8F0]">
+                      <tr>
+                        <td className="px-3 py-2 text-[#475569]">
+                          0% up to {formatGBPWhole(cfg.nationalInsurance.primaryThresholdAnnual)}
+                        </td>
+                        <td className="px-3 py-2 text-right text-[#006B4E]">£0.00</td>
+                      </tr>
+                      <tr>
+                        <td className="px-3 py-2 text-[#172033]">
+                          8% on {formatGBP(result.niDetails.mainBandEarnings)}
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold text-[#172033]">
+                          {formatGBP(result.niDetails.mainBandNi)}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3 py-2 text-[#172033]">
+                          2% above {formatGBPWhole(cfg.nationalInsurance.upperEarningsLimitAnnual)} (
+                          {formatGBP(result.niDetails.upperBandEarnings)})
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold text-[#172033]">
+                          {formatGBP(result.niDetails.upperBandNi)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                {(activeLoanCfg || postgradCfg) && (
+                  <div className="overflow-hidden rounded-lg border border-[#E2E8F0]">
+                    <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
+                      Student Loan Repayments (NI-able pay {formatGBP(result.niableIncome)})
+                    </div>
+                    <table className="w-full border-collapse text-left text-xs tabular-nums">
+                      <tbody className="divide-y divide-[#E2E8F0]">
+                        {activeLoanCfg && (
+                          <tr>
+                            <td className="px-3 py-2 text-[#172033]">
+                              {activeLoanCfg.name} (9% over{' '}
+                              {formatGBPWhole(activeLoanCfg.annualThreshold)})
+                            </td>
+                            <td className="px-3 py-2 text-right font-semibold text-[#172033]">
+                              {formatGBP(result.studentLoan)}/yr
+                            </td>
+                          </tr>
+                        )}
+                        {postgradCfg && (
+                          <tr>
+                            <td className="px-3 py-2 text-[#172033]">
+                              Postgraduate (6% over {formatGBPWhole(postgradCfg.annualThreshold)})
+                            </td>
+                            <td className="px-3 py-2 text-right font-semibold text-[#172033]">
+                              {formatGBP(result.postgradLoan)}/yr
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <p className="text-[11px] text-[#475569]">
+        Estimate only based on 2026/27 HMRC &amp; Scottish Income Tax thresholds — not tax or
+        financial advice.
+      </p>
     </div>
   );
 }

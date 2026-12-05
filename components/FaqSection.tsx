@@ -37,6 +37,16 @@ export const TAKE_HOME_FAQS: readonly FaqEntry[] = [
     answer:
       'Once your adjusted net income exceeds £100,000, your £12,570 Personal Allowance shrinks by £1 for every £2 earned, hitting £0 at £125,140. Because every £2 earned removes £1 of tax-free allowance and drags it into the 40% band, you pay an effective 60% marginal Income Tax rate, or 62% once 2% National Insurance is included.',
   },
+  {
+    question: 'Which student loan thresholds apply in 2026/27?',
+    answer:
+      'For the 2026/27 tax year, undergraduate student loans deduct 9% above £26,900 (Plan 1), £29,385 (Plan 2), £33,795 (Plan 4 Scotland), and £25,000 (Plan 5). Postgraduate loans deduct 6% on earnings above £21,000 and can run alongside an undergraduate plan.',
+  },
+  {
+    question: 'How are bonuses and overtime taxed on my payslip?',
+    answer:
+      'PAYE Income Tax is calculated cumulatively across the tax year, so any over-deduction in a bonus month normally balances out over later payslips. Class 1 Employee National Insurance and student loan deductions are assessed per pay period, meaning a large monthly bonus above £4,189 triggers 2% NI on the excess rather than 8%.',
+  },
 ];
 
 interface FaqSectionProps {
