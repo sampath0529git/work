@@ -35,9 +35,23 @@ export const hourlyWageSchema = z.object({
 
 export const salaryToHourlySchema = z.object({
   annualSalary: nonNegativeMoney,
-  hoursPerWeek: z.coerce.number().min(1).max(100),
-  paidWeeksPerYear: z.coerce.number().min(1).max(52).default(52),
-  unpaidHolidayWeeks: z.coerce.number().min(0).max(20).default(0),
+  annualBonus: nonNegativeMoney.default(0),
+  hoursPerWeek: z.coerce.number().min(0.5, 'Weekly hours must be at least 0.5').max(168, 'Weekly hours cannot exceed 168'),
+  daysPerWeek: z.coerce.number().min(1, 'Working days must be between 1 and 7').max(7, 'Working days must be between 1 and 7').default(5),
+  paidWeeksPerYear: z.coerce.number().min(1, 'Weeks must be between 1 and 52.143').max(52.15, 'Weeks cannot exceed 52.143').default(52),
+  unpaidHolidayWeeks: z.coerce.number().min(0, 'Unpaid weeks cannot be negative').max(51, 'Unpaid weeks cannot exceed 51').default(0),
+  employmentStatus: z.enum(['employed', 'self-employed']).default('employed'),
+  region: regionSchema.default('rUK'),
+  taxCode: z.string().trim().max(12).default('1257L'),
+  pensionMethod: pensionMethodSchema.default('none'),
+  employeePensionPercent: z.coerce.number().min(0).max(100).default(5),
+  undergradPlan: undergradPlanSchema.default('none'),
+  hasPostgradLoan: z.boolean().default(false),
+  ageBand: z.enum(['21plus', '18to20', 'under18', 'apprentice']).default('21plus'),
+});
+
+export const ratePerHourToSalarySchema = salaryToHourlySchema.omit({ annualSalary: true }).extend({
+  hourlyRate: z.coerce.number().min(0, 'Hourly rate cannot be negative').max(10_000, 'Hourly rate must be £10,000 or less'),
 });
 
 export const partTimeSalarySchema = z.object({

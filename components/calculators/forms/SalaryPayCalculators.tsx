@@ -1,11 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import {
   calculateHourlyWage,
   calculateOvertimePay,
   calculatePartTimeSalary,
+  calculateRatePerHourToSalary,
   calculateSalaryToHourly,
+  type HourlyAgeBand,
+  type HourlyEmploymentStatus,
 } from '@/lib/calculations/hourly';
 import {
   calculateEmployeePayroll,
@@ -22,6 +26,7 @@ import {
   hourlyWageSchema,
   overtimePaySchema,
   partTimeSalarySchema,
+  ratePerHourToSalarySchema,
   salaryToHourlySchema,
   takeHomePaySchema,
 } from '@/lib/validation/calculators';
@@ -391,114 +396,606 @@ export function HourlyWageCalculatorForm() {
   );
 }
 
+type SalaryHourlyMode = 'salary-to-hourly' | 'hourly-to-salary';
+type HoursBasisPreset = '52' | '52.143' | '46.4' | 'custom';
+
+const AGE_BAND_OPTIONS: Array<{ value: HourlyAgeBand; label: string }> = [
+  { value: '21plus', label: 'Age 21+ (NLW £12.71/hr)' },
+  { value: '18to20', label: 'Age 18–20 (£10.85/hr)' },
+  { value: 'under18', label: 'Under 18 (£8.00/hr)' },
+  { value: 'apprentice', label: 'Apprentice (£8.00/hr)' },
+];
+
 export function SalaryToHourlyCalculatorForm() {
+  const [taxYearId, setTaxYearId] = useState<TaxYearId>('2026-27');
+  const [mode, setMode] = useState<SalaryHourlyMode>('salary-to-hourly');
   const [annualSalary, setAnnualSalary] = useState('39000');
+  const [hourlyRate, setHourlyRate] = useState('20.00');
+  const [annualBonus, setAnnualBonus] = useState('0');
   const [hoursPerWeek, setHoursPerWeek] = useState('37.5');
+  const [daysPerWeek, setDaysPerWeek] = useState('5');
+  const [hoursBasis, setHoursBasis] = useState<HoursBasisPreset>('52');
   const [paidWeeksPerYear, setPaidWeeksPerYear] = useState('52');
   const [unpaidHolidayWeeks, setUnpaidHolidayWeeks] = useState('0');
+  const [employmentStatus, setEmploymentStatus] = useState<HourlyEmploymentStatus>('employed');
+  const [region, setRegion] = useState<UkTaxRegion>('rUK');
+  const [ageBand, setAgeBand] = useState<HourlyAgeBand>('21plus');
+  const [taxCode, setTaxCode] = useState('1257L');
+  const [pensionMethod, setPensionMethod] = useState<PensionContributionMethod>('none');
+  const [pensionPercent, setPensionPercent] = useState('5');
+  const [undergradPlan, setUndergradPlan] = useState<UndergraduatePlan>('none');
+  const [hasPostgradLoan, setHasPostgradLoan] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const parsed = useMemo(
-    () =>
-      salaryToHourlySchema.safeParse({
-        annualSalary,
-        hoursPerWeek,
-        paidWeeksPerYear,
-        unpaidHolidayWeeks,
-      }),
-    [annualSalary, hoursPerWeek, paidWeeksPerYear, unpaidHolidayWeeks],
-  );
+  const effectiveWeeksInput = useMemo(() => {
+    if (hoursBasis === '52') return { paidWeeksPerYear: '52', unpaidHolidayWeeks: '0' };
+    if (hoursBasis === '52.143') return { paidWeeksPerYear: '52.143', unpaidHolidayWeeks: '0' };
+    if (hoursBasis === '46.4') return { paidWeeksPerYear: '52', unpaidHolidayWeeks: '5.6' };
+    return { paidWeeksPerYear, unpaidHolidayWeeks };
+  }, [hoursBasis, paidWeeksPerYear, unpaidHolidayWeeks]);
+
+  const parsedSalary = useMemo(() => {
+    if (mode !== 'salary-to-hourly') return null;
+    return salaryToHourlySchema.safeParse({
+      annualSalary,
+      annualBonus,
+      hoursPerWeek,
+      daysPerWeek,
+      paidWeeksPerYear: effectiveWeeksInput.paidWeeksPerYear,
+      unpaidHolidayWeeks: effectiveWeeksInput.unpaidHolidayWeeks,
+      employmentStatus,
+      region,
+      taxCode,
+      pensionMethod,
+      employeePensionPercent: pensionPercent,
+      undergradPlan,
+      hasPostgradLoan,
+      ageBand,
+    });
+  }, [
+    mode,
+    annualSalary,
+    annualBonus,
+    hoursPerWeek,
+    daysPerWeek,
+    effectiveWeeksInput.paidWeeksPerYear,
+    effectiveWeeksInput.unpaidHolidayWeeks,
+    employmentStatus,
+    region,
+    taxCode,
+    pensionMethod,
+    pensionPercent,
+    undergradPlan,
+    hasPostgradLoan,
+    ageBand,
+  ]);
+
+  const parsedHourly = useMemo(() => {
+    if (mode !== 'hourly-to-salary') return null;
+    return ratePerHourToSalarySchema.safeParse({
+      hourlyRate,
+      annualBonus,
+      hoursPerWeek,
+      daysPerWeek,
+      paidWeeksPerYear: effectiveWeeksInput.paidWeeksPerYear,
+      unpaidHolidayWeeks: effectiveWeeksInput.unpaidHolidayWeeks,
+      employmentStatus,
+      region,
+      taxCode,
+      pensionMethod,
+      employeePensionPercent: pensionPercent,
+      undergradPlan,
+      hasPostgradLoan,
+      ageBand,
+    });
+  }, [
+    mode,
+    hourlyRate,
+    annualBonus,
+    hoursPerWeek,
+    daysPerWeek,
+    effectiveWeeksInput.paidWeeksPerYear,
+    effectiveWeeksInput.unpaidHolidayWeeks,
+    employmentStatus,
+    region,
+    taxCode,
+    pensionMethod,
+    pensionPercent,
+    undergradPlan,
+    hasPostgradLoan,
+    ageBand,
+  ]);
+
+  const customWeeksError =
+    hoursBasis === 'custom' &&
+    Number(paidWeeksPerYear) - Number(unpaidHolidayWeeks) < 1
+      ? 'Effective worked weeks (paid minus unpaid) must be at least 1 week.'
+      : undefined;
 
   const result = useMemo(() => {
-    if (!parsed.success) return null;
-    const d = parsed.data;
-    return calculateSalaryToHourly({
-      annualSalaryPence: poundsToPence(d.annualSalary),
+    if (customWeeksError) return null;
+    if (mode === 'salary-to-hourly') {
+      if (!parsedSalary?.success) return null;
+      const d = parsedSalary.data;
+      return calculateSalaryToHourly({
+        taxYearId,
+        annualSalaryPence: poundsToPence(d.annualSalary),
+        annualBonusPence: poundsToPence(d.annualBonus),
+        hoursPerWeek: d.hoursPerWeek,
+        daysPerWeek: d.daysPerWeek,
+        paidWeeksPerYear: d.paidWeeksPerYear,
+        unpaidHolidayWeeks: d.unpaidHolidayWeeks,
+        employmentStatus: d.employmentStatus,
+        region: d.region,
+        taxCode: d.taxCode,
+        pensionMethod: d.pensionMethod,
+        employeePensionPercent: d.employeePensionPercent,
+        undergradPlan: d.undergradPlan,
+        hasPostgradLoan: d.hasPostgradLoan,
+        ageBand: d.ageBand,
+      });
+    }
+
+    if (!parsedHourly?.success) return null;
+    const d = parsedHourly.data;
+    return calculateRatePerHourToSalary({
+      taxYearId,
+      hourlyRatePence: poundsToPence(d.hourlyRate),
+      annualBonusPence: poundsToPence(d.annualBonus),
       hoursPerWeek: d.hoursPerWeek,
+      daysPerWeek: d.daysPerWeek,
       paidWeeksPerYear: d.paidWeeksPerYear,
       unpaidHolidayWeeks: d.unpaidHolidayWeeks,
+      employmentStatus: d.employmentStatus,
+      region: d.region,
+      taxCode: d.taxCode,
+      pensionMethod: d.pensionMethod,
+      employeePensionPercent: d.employeePensionPercent,
+      undergradPlan: d.undergradPlan,
+      hasPostgradLoan: d.hasPostgradLoan,
+      ageBand: d.ageBand,
     });
-  }, [parsed]);
+  }, [mode, parsedSalary, parsedHourly, taxYearId, customWeeksError]);
 
   function handleReset() {
+    setMode('salary-to-hourly');
     setAnnualSalary('39000');
+    setHourlyRate('20.00');
+    setAnnualBonus('0');
     setHoursPerWeek('37.5');
+    setDaysPerWeek('5');
+    setHoursBasis('52');
     setPaidWeeksPerYear('52');
     setUnpaidHolidayWeeks('0');
+    setEmploymentStatus('employed');
+    setRegion('rUK');
+    setAgeBand('21plus');
+    setTaxCode('1257L');
+    setPensionMethod('none');
+    setPensionPercent('5');
+    setUndergradPlan('none');
+    setHasPostgradLoan(false);
   }
 
-  const fieldErrors = parsed.success ? {} : parsed.error.flatten().fieldErrors;
+  function applyPreset(preset: '25k' | '35k' | '39k' | '15hr') {
+    if (preset === '15hr') {
+      setMode('hourly-to-salary');
+      setHourlyRate('15.00');
+    } else {
+      setMode('salary-to-hourly');
+      setAnnualSalary(preset === '25k' ? '25000' : preset === '35k' ? '35000' : '39000');
+    }
+    setHoursPerWeek('37.5');
+    setDaysPerWeek('5');
+    setHoursBasis('52');
+  }
+
+  const salaryErrors: Record<string, string[] | undefined> =
+    parsedSalary && !parsedSalary.success ? parsedSalary.error.flatten().fieldErrors : {};
+  const hourlyErrors: Record<string, string[] | undefined> =
+    parsedHourly && !parsedHourly.success ? parsedHourly.error.flatten().fieldErrors : {};
+  const fieldErrors = mode === 'salary-to-hourly' ? salaryErrors : hourlyErrors;
+
+  const activeWarnings = useMemo(() => {
+    if (!result) return [];
+    const list = [...result.warnings];
+    if (result.belowStatutoryMinimumForAge) {
+      list.push(
+        `Calculated hourly equivalent (${formatPenceAsGbp(result.hourlyRatePence)}/hr) falls below the 2026/27 UK statutory minimum of ${formatPenceAsGbp(result.statutoryMinimumRatePence)}/hr for the selected age band.`,
+      );
+    }
+    return list;
+  }, [result]);
 
   return (
     <TwoColumnCalculatorGrid
       form={
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
-          <FormHeaderBar onReset={handleReset} />
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
+        >
+          <FormHeaderBar
+            onReset={handleReset}
+            taxYearId={taxYearId}
+            onTaxYearChange={setTaxYearId}
+          />
+
+          <SegmentedToggle
+            label="Calculation direction"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'salary-to-hourly', label: 'Salary → Hourly' },
+              { value: 'hourly-to-salary', label: 'Hourly → Salary' },
+            ]}
+          />
+
+          <div className="space-y-1.5">
+            <span className="block text-xs font-medium text-[#475569]">Quick presets (37.5h/wk)</span>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: '25k', label: '£25,000/yr' },
+                  { id: '35k', label: '£35,000/yr' },
+                  { id: '39k', label: '£39,000/yr' },
+                  { id: '15hr', label: '£15.00/hr' },
+                ] as const
+              ).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset.id)}
+                  className="min-h-[36px] rounded-md border border-[#E2E8F0] bg-[#F4F7FA] px-2.5 py-1 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {mode === 'salary-to-hourly' ? (
+            <NumberInputField
+              id="s2h-salary"
+              label="Annual gross salary"
+              prefix="£"
+              value={annualSalary}
+              onChange={setAnnualSalary}
+              error={fieldErrors.annualSalary?.[0]}
+            />
+          ) : (
+            <NumberInputField
+              id="s2h-hourly-rate"
+              label="Hourly pay rate"
+              prefix="£"
+              value={hourlyRate}
+              onChange={setHourlyRate}
+              error={fieldErrors.hourlyRate?.[0]}
+            />
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <NumberInputField
+              id="s2h-hours"
+              label="Hours per week"
+              value={hoursPerWeek}
+              onChange={setHoursPerWeek}
+              error={fieldErrors.hoursPerWeek?.[0]}
+            />
+            <NumberInputField
+              id="s2h-days"
+              label="Days per week"
+              value={daysPerWeek}
+              onChange={setDaysPerWeek}
+              error={fieldErrors.daysPerWeek?.[0]}
+            />
+          </div>
+
+          <SelectField
+            id="s2h-hours-basis"
+            label="Paid vs worked weeks basis"
+            value={hoursBasis}
+            onChange={(val) => {
+              const next = val as HoursBasisPreset;
+              setHoursBasis(next);
+              if (next === '52') {
+                setPaidWeeksPerYear('52');
+                setUnpaidHolidayWeeks('0');
+              } else if (next === '52.143') {
+                setPaidWeeksPerYear('52.143');
+                setUnpaidHolidayWeeks('0');
+              } else if (next === '46.4') {
+                setPaidWeeksPerYear('52');
+                setUnpaidHolidayWeeks('5.6');
+              }
+            }}
+            options={[
+              { value: '52', label: 'Standard 52 weeks (incl. paid leave)' },
+              { value: '52.143', label: 'Exact calendar 52.14 weeks (365 ÷ 7)' },
+              { value: '46.4', label: 'Physically worked 46.4 weeks (excl. 5.6 wks leave)' },
+              { value: 'custom', label: 'Custom paid & unpaid weeks' },
+            ]}
+          />
+
+          {hoursBasis === 'custom' && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberInputField
+                id="s2h-weeks"
+                label="Contracted weeks / year"
+                value={paidWeeksPerYear}
+                onChange={setPaidWeeksPerYear}
+                error={fieldErrors.paidWeeksPerYear?.[0]}
+              />
+              <NumberInputField
+                id="s2h-unpaid"
+                label="Unpaid weeks excluded"
+                value={unpaidHolidayWeeks}
+                onChange={setUnpaidHolidayWeeks}
+                error={fieldErrors.unpaidHolidayWeeks?.[0] ?? customWeeksError}
+              />
+            </div>
+          )}
+
           <NumberInputField
-            id="s2h-salary"
-            label="Annual gross salary"
+            id="s2h-bonus"
+            label="Annual bonus or commission (optional)"
             prefix="£"
-            value={annualSalary}
-            onChange={setAnnualSalary}
-            error={fieldErrors.annualSalary?.[0]}
+            value={annualBonus}
+            onChange={setAnnualBonus}
+            error={fieldErrors.annualBonus?.[0]}
           />
-          <NumberInputField
-            id="s2h-hours"
-            label="Contracted hours per week"
-            value={hoursPerWeek}
-            onChange={setHoursPerWeek}
-            error={fieldErrors.hoursPerWeek?.[0]}
+
+          <SegmentedToggle
+            label="Employment status"
+            value={employmentStatus}
+            onChange={setEmploymentStatus}
+            options={[
+              { value: 'employed', label: 'Employed (PAYE)' },
+              { value: 'self-employed', label: 'Self-employed' },
+            ]}
           />
-          <NumberInputField
-            id="s2h-weeks"
-            label="Contracted weeks per year"
-            value={paidWeeksPerYear}
-            onChange={setPaidWeeksPerYear}
-            hint="Standard salaried UK contracts span 52 weeks (including statutory paid holiday)."
-            error={fieldErrors.paidWeeksPerYear?.[0]}
+
+          <SegmentedToggle
+            label="Tax region"
+            value={region}
+            onChange={(next) => {
+              setRegion(next);
+              if (next === 'scotland' && taxCode === '1257L') setTaxCode('S1257L');
+              if (next === 'rUK' && taxCode === 'S1257L') setTaxCode('1257L');
+            }}
+            options={[
+              { value: 'rUK', label: 'England, Wales & NI' },
+              { value: 'scotland', label: 'Scotland' },
+            ]}
           />
-          <NumberInputField
-            id="s2h-unpaid"
-            label="Unpaid holiday / non-working weeks excluded"
-            value={unpaidHolidayWeeks}
-            onChange={setUnpaidHolidayWeeks}
-            hint="Set to 5.6 to inspect rate per physically worked hour excluding paid leave."
-            error={fieldErrors.unpaidHolidayWeeks?.[0]}
+
+          <SelectField
+            id="s2h-age-band"
+            label="Age band (2026/27 Minimum Wage check)"
+            value={ageBand}
+            onChange={(val) => setAgeBand(val as HourlyAgeBand)}
+            options={AGE_BAND_OPTIONS}
           />
+
+          <div className="border-t border-[#E2E8F0] pt-3">
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              aria-expanded={showAdvanced}
+              className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F4F7FA]/80 px-3.5 py-2 text-left text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+            >
+              <span>Tax code, pension &amp; student loan options</span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 text-[#475569] transition-transform ${
+                  showAdvanced ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {showAdvanced && (
+              <div className="mt-3 space-y-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/80 p-3.5">
+                {employmentStatus === 'employed' && (
+                  <TextInputField
+                    id="s2h-tax-code"
+                    label="PAYE tax code"
+                    value={taxCode}
+                    onChange={setTaxCode}
+                    hint="Standard 2026/27 code is 1257L (or S1257L in Scotland)."
+                  />
+                )}
+
+                <SelectField
+                  id="s2h-pension-method"
+                  label="Pension contribution method"
+                  value={pensionMethod}
+                  onChange={(val) => setPensionMethod(val as PensionContributionMethod)}
+                  options={
+                    employmentStatus === 'self-employed'
+                      ? [
+                          { value: 'none', label: 'No pension deduction' },
+                          { value: 'relief-at-source', label: 'Personal Pension (Relief at Source)' },
+                        ]
+                      : [
+                          { value: 'none', label: 'No pension deduction' },
+                          { value: 'net-pay', label: 'Net Pay (deducted before Income Tax)' },
+                          { value: 'salary-sacrifice', label: 'Salary Sacrifice (saves Tax & NI)' },
+                          { value: 'relief-at-source', label: 'Relief at Source (20% added by provider)' },
+                        ]
+                  }
+                />
+
+                {pensionMethod !== 'none' && (
+                  <NumberInputField
+                    id="s2h-pension-pct"
+                    label="Employee pension contribution"
+                    suffix="%"
+                    value={pensionPercent}
+                    onChange={setPensionPercent}
+                    max={100}
+                    error={fieldErrors.employeePensionPercent?.[0]}
+                  />
+                )}
+
+                <SelectField
+                  id="s2h-student-loan"
+                  label="Student loan plan"
+                  value={undergradPlan}
+                  onChange={(val) => setUndergradPlan(val as UndergraduatePlan)}
+                  options={UNDERGRAD_OPTIONS}
+                />
+
+                <CheckboxField
+                  id="s2h-postgrad"
+                  label="Include Postgraduate Loan (6% over £21,000)"
+                  checked={hasPostgradLoan}
+                  onChange={setHasPostgradLoan}
+                />
+              </div>
+            )}
+          </div>
         </form>
       }
       results={
         result ? (
           <ResultPanel
-            title="Equivalent Hourly Rate"
-            subtitle={`Based on ${result.effectiveWorkedWeeks} weeks (${result.totalAnnualPaidHours.toFixed(1)} hours/year)`}
-            warnings={
-              result.belowNationalLivingWage
-                ? ['Calculated hourly equivalent falls below the 2026/27 National Living Wage (£12.71/hr for age 21+).']
-                : []
+            title={
+              mode === 'hourly-to-salary'
+                ? '2026/27 Salary from Hourly Rate'
+                : '2026/27 Equivalent Hourly Rate'
             }
-            headlines={[
+            subtitle={`${result.effectiveWorkedWeeks} wks/yr (${result.totalAnnualPaidHours.toFixed(1)} hrs) · ${result.taxCodeUsed}`}
+            warnings={activeWarnings}
+            headlines={
+              mode === 'hourly-to-salary'
+                ? [
+                    {
+                      label: 'Annual Gross Salary',
+                      value: formatPenceAsGbp(result.totalAnnualGrossPence),
+                      sublabel: `Annual net: ${formatPenceAsGbp(result.annualNetPence)}`,
+                      highlight: true,
+                    },
+                    {
+                      label: 'Net Hourly Rate (Take-Home)',
+                      value: formatPenceAsGbp(result.hourlyNetPence),
+                      sublabel: `Monthly net: ${formatPenceAsGbp(result.monthlyNetPence)}`,
+                    },
+                  ]
+                : [
+                    {
+                      label: 'Gross Hourly Rate',
+                      value: formatPenceAsGbp(result.hourlyRatePence),
+                      sublabel: `52-wk paid: ${formatPenceAsGbp(result.paidBasisHourlyRatePence)}/hr · 46.4-wk worked: ${formatPenceAsGbp(result.workedBasisHourlyRatePence)}/hr`,
+                      highlight: true,
+                    },
+                    {
+                      label: 'Net Hourly Rate (Take-Home)',
+                      value: formatPenceAsGbp(result.hourlyNetPence),
+                      sublabel: `Annual net: ${formatPenceAsGbp(result.annualNetPence)} (${formatPercent(result.effectiveDeductionRate)} deductions)`,
+                    },
+                  ]
+            }
+            rows={[
+              ...(result.annualBonusPence > 0
+                ? [
+                    {
+                      label: 'Base annual salary',
+                      value: formatPenceAsGbp(result.annualSalaryPence),
+                    },
+                    {
+                      label: 'Annual bonus / commission',
+                      value: formatPenceAsGbp(result.annualBonusPence),
+                    },
+                  ]
+                : []),
               {
-                label: 'Equivalent Hourly Rate',
-                value: formatPenceAsGbp(result.hourlyRatePence),
-                sublabel: `Per hour across ${result.effectiveWorkedWeeks} weeks`,
-                highlight: true,
+                label: 'Annual gross pay',
+                value: formatPenceAsGbp(result.totalAnnualGrossPence),
               },
               {
-                label: 'Daily Rate (5-day basis)',
-                value: formatPenceAsGbp(result.dailyRateAssumingFiveDaysPence),
-                sublabel: `Weekly: ${formatPenceAsGbp(result.weeklyGrossPence)}`,
+                label: 'Monthly gross / net',
+                value: `${formatPenceAsGbp(result.monthlyGrossPence)} / ${formatPenceAsGbp(result.monthlyNetPence)}`,
+              },
+              {
+                label: 'Weekly gross / net',
+                value: `${formatPenceAsGbp(result.weeklyGrossPence)} / ${formatPenceAsGbp(result.weeklyNetPence)}`,
+              },
+              {
+                label: 'Daily rate (your days/wk) gross / net',
+                value: `${formatPenceAsGbp(result.dailyRateAssumingFiveDaysPence)} / ${formatPenceAsGbp(result.dailyNetPence)}`,
+              },
+              {
+                label: 'Daily rate (253 UK working days) gross / net',
+                value: `${formatPenceAsGbp(result.daily253GrossPence)} / ${formatPenceAsGbp(result.daily253NetPence)}`,
+              },
+              {
+                label: 'Hourly rate (52-wk paid vs 46.4-wk worked)',
+                value: `${formatPenceAsGbp(result.paidBasisHourlyRatePence)} vs ${formatPenceAsGbp(result.workedBasisHourlyRatePence)}`,
+              },
+              {
+                label: 'Income Tax (2026/27)',
+                value: `-${formatPenceAsGbp(result.incomeTaxAnnualPence)}/yr`,
+                emphasis: 'deduction',
+              },
+              {
+                label: result.niLabel,
+                value: `-${formatPenceAsGbp(result.niAnnualPence)}/yr`,
+                emphasis: 'deduction',
+              },
+              ...(result.studentLoanAnnualPence > 0
+                ? [
+                    {
+                      label: 'Student Loan repayments',
+                      value: `-${formatPenceAsGbp(result.studentLoanAnnualPence)}/yr`,
+                      emphasis: 'deduction' as const,
+                    },
+                  ]
+                : []),
+              ...(result.pensionGrossIntoPotAnnualPence > 0
+                ? [
+                    {
+                      label:
+                        result.pensionSacrificeAnnualPence > 0
+                          ? 'Pension (salary sacrifice into pot)'
+                          : 'Pension contribution (out-of-pocket)',
+                      value: `-${formatPenceAsGbp(
+                        result.pensionSacrificeAnnualPence > 0
+                          ? result.pensionSacrificeAnnualPence
+                          : result.pensionEmployeeCashAnnualPence,
+                      )}/yr`,
+                      emphasis: 'deduction' as const,
+                    },
+                  ]
+                : []),
+              {
+                label: 'Annual net take-home pay',
+                value: formatPenceAsGbp(result.annualNetPence),
+              },
+              {
+                label: 'Net hourly take-home rate',
+                value: formatPenceAsGbp(result.hourlyNetPence),
+                emphasis: 'total',
               },
             ]}
-            rows={[
-              { label: 'Annual gross salary', value: formatPenceAsGbp(result.annualSalaryPence) },
-              { label: 'Total annual hours denominator', value: `${result.totalAnnualPaidHours.toFixed(1)} hrs` },
-              { label: 'Monthly equivalent (÷ 12)', value: formatPenceAsGbp(result.monthlyGrossPence) },
-              { label: 'Weekly equivalent', value: formatPenceAsGbp(result.weeklyGrossPence) },
-              { label: 'Equivalent hourly rate', value: formatPenceAsGbp(result.hourlyRatePence), emphasis: 'total' },
+            notes={[
+              result.hourlyRatePence === 0
+                ? `2026/27 statutory minimum for selected age band is ${formatPenceAsGbp(result.statutoryMinimumRatePence)}/hr.`
+                : result.nmwDifferencePence >= 0
+                  ? `${formatPenceAsGbp(result.nmwDifferencePence)}/hr above the 2026/27 statutory minimum (${formatPenceAsGbp(result.statutoryMinimumRatePence)}/hr) for your selected age band.`
+                  : `${formatPenceAsGbp(Math.abs(result.nmwDifferencePence))}/hr below the 2026/27 statutory minimum (${formatPenceAsGbp(result.statutoryMinimumRatePence)}/hr) for your selected age band.`,
+              ...(result.pensionTaxAndNiSavedAnnualPence > 0
+                ? [
+                    `Estimated annual Income Tax, NI & student loan saved from pension relief: ${formatPenceAsGbp(result.pensionTaxAndNiSavedAnnualPence)}/yr.`,
+                  ]
+                : []),
+              'Estimate only for the 2026/27 UK tax year — not tax or financial advice.',
             ]}
           />
         ) : (
-          <ResultPanel title="Equivalent Hourly Rate" headlines={[]} emptyMessage="Enter valid salary and hours inputs." />
+          <ResultPanel
+            title="Equivalent Hourly Rate"
+            headlines={[]}
+            emptyMessage="Enter valid salary, hourly rate, and hours inputs to calculate."
+          />
         )
       }
     />

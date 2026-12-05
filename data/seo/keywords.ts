@@ -210,11 +210,11 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate hourly rate from salary',
       'how do you calculate a salary to an hourly rate',
     ],
-    seoTitle: 'Salary to Hourly Rate Calculator UK (2026/27) | My Work Calculators',
+    seoTitle: 'Salary to Hourly Rate Calculator UK 2026/27 | Gross & Net',
     metaDescription:
-      'Convert an annual UK salary into an exact hourly rate with transparent weekly hours, working weeks, and paid holiday assumptions.',
+      'Free salary to hourly rate calculator UK (2026/27). Find gross and net hourly pay after tax, NI and loans, or use our rate per hour to salary calculator.',
     h1: 'Salary to Hourly Rate Calculator UK',
-    notes: 'Differentiated from #2 by calculation direction (annual -> hourly) and explicit holiday-week assumptions.',
+    notes: 'Differentiated from #2 by calculation direction (annual -> hourly), paid vs worked weeks, and full 2026/27 PAYE/self-employed net hourly breakdown.',
   },
 
   // 4. Part-Time Salary Calculator
