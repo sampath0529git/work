@@ -13,7 +13,7 @@ import {
 describe('Phase 2 Directory Search, Category Content & SEO Helpers', () => {
   it('filters calculators by search query and category accurately', () => {
     const all = searchCalculators({});
-    expect(all.length).toBe(23);
+    expect(all.length).toBe(24);
 
     const vatResults = searchCalculators({ query: 'remove vat' });
     expect(vatResults.some((c) => c.id === 'vat')).toBe(true);
@@ -28,6 +28,7 @@ describe('Phase 2 Directory Search, Category Content & SEO Helpers', () => {
       'sole-trader-tax',
       'self-assessment-tax',
       'freelance-tax',
+      'ir35',
     ]);
   });
 

@@ -10,6 +10,7 @@ import {
   calculateClass1EmployerNi,
 } from '@/lib/calculations/nationalInsurance';
 import { calculateEmployeePayroll } from '@/lib/calculations/payrollEngine';
+import { calculateIr35Comparison } from '@/lib/calculations/ir35Engine';
 import { calculateSelfEmployedTax } from '@/lib/calculations/selfEmployedEngine';
 import { calculateStudentLoanRepayments } from '@/lib/calculations/studentLoan';
 import { calculateVat } from '@/lib/calculations/vat';
@@ -106,6 +107,15 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     region: 'rUK',
     pensionBasis: 'qualifying-earnings',
     employerPensionPercent: 3,
+  });
+
+  const ir35Ex = calculateIr35Comparison({
+    taxYearId: '2026-27',
+    rateMode: 'day-rate',
+    dayRatePence: 500_00,
+    daysPerWeek: 5,
+    weeksPerYear: 46,
+    region: 'rUK',
   });
 
   return {
@@ -971,6 +981,67 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
           { label: 'Total cost to employer', value: formatPenceAsGbp(empCostEx.totalEmployerCostAnnualPence) },
         ],
         conclusion: `Total annual employment cost is ${formatPenceAsGbp(empCostEx.totalEmployerCostAnnualPence)}.`,
+      },
+    },
+
+    ir35: {
+      id: 'ir35',
+      intro:
+        'Use our 2026/27 UK IR35 take home pay calculator to compare Inside IR35 umbrella or deemed PAYE earnings against Outside IR35 Limited Company salary and dividends side by side, including the exact Inside IR35 day-rate uplift needed to match Outside IR35 net pay.',
+      assumptions: [
+        'Uses verified 2026/27 UK and Scottish Income Tax bands, £12,570 Personal Allowance (tapered £1 per £2 above £100,000), and 8% / 2% Class 1 Employee National Insurance.',
+        'Applies 15% Employer Class 1 National Insurance above £5,000/year to Inside IR35 assignment pots (plus optional umbrella margin and 0.5% Apprenticeship Levy).',
+        'Models Outside IR35 Limited Company extraction via director salary (default £12,570), 19%/25% Corporation Tax with Marginal Relief, and 10.75% / 35.75% / 39.35% dividend tax above the £500 Dividend Allowance.',
+        'Assumes 100% distribution of post-tax company profit in Outside IR35 mode and excludes personal reliefs outside standard 1257L / S1257L coding.',
+      ],
+      methodology:
+        'Inside IR35 subtracts umbrella margin (or the 5% flat allowance for small-client Chapter 8 contracts) and salary-sacrifice pension from contract revenue, solves Deemed Gross Salary + 15% Employer NI (+ optional 0.5% Levy) <= assignment pot, then applies PAYE Income Tax, 8%/2% Employee NI, and Student Loans. Outside IR35 deducts allowable company expenses and employer pension contributions, applies Corporation Tax, and taxes director salary plus dividends.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01) using integer-pence Decimal.js arithmetic.',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How is inside IR35 take home pay calculated?',
+          answer:
+            'Under Off-Payroll Working rules, your contract assignment rate must cover the umbrella margin, any salary-sacrifice pension, 15% Employer National Insurance above £5,000, and optional 0.5% Apprenticeship Levy before arriving at your gross taxable PAYE salary. Standard Income Tax (20%/40%/45% in rUK or Scottish bands), 8%/2% Employee NI, and Student Loans are then deducted at source.',
+        },
+        {
+          question: 'What is the difference between inside and outside IR35 take home pay?',
+          answer:
+            'Outside IR35 contractors operating via a Limited Company can deduct legitimate business expenses, pay an optimal £12,570 director salary, pay 19%–25% Corporation Tax on profits, and extract dividends taxed at 10.75% / 35.75% / 39.35% above the £500 allowance without paying 15% Employer NI or 8%/2% Employee NI on dividends.',
+        },
+        {
+          question: 'How much extra day rate do you need inside IR35?',
+          answer: `On a £500/day contract (230 days = £115,000/year) in England, Wales or NI for 2026/27, Outside IR35 yields ${formatPenceAsGbp(ir35Ex.outside.netTakeHomeAnnualPence)} net compared with ${formatPenceAsGbp(ir35Ex.inside.netTakeHomeAnnualPence)} Inside IR35 — meaning you would need around ${formatPenceAsGbp(ir35Ex.equivalentInsideDayRatePence)}/day Inside IR35 to take home the same net cash.`,
+        },
+      ],
+      officialSources: [
+        {
+          label: 'GOV.UK: Understanding off-payroll working (IR35)',
+          url: 'https://www.gov.uk/guidance/understanding-off-payroll-working-ir35',
+        },
+        {
+          label: 'GOV.UK: Check Employment Status for Tax (CEST)',
+          url: 'https://www.gov.uk/guidance/check-employment-status-for-tax',
+        },
+        {
+          label: 'GOV.UK: Rates and thresholds for employers 2026 to 2027',
+          url: 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027',
+        },
+        {
+          label: 'GOV.UK: Tax on dividends',
+          url: 'https://www.gov.uk/tax-on-dividends',
+        },
+      ],
+      workedExample: {
+        title: 'Worked Example: £500/day Contract (5 days/wk, 46 wks = £115,000)',
+        scenario: 'England/Wales/NI contractor comparing Umbrella Inside IR35 (£25/wk margin) vs Outside IR35 Ltd (£2,500 expenses, £12,570 salary).',
+        rows: [
+          { label: 'Gross contract revenue', value: formatPenceAsGbp(ir35Ex.grossContractIncomePence) },
+          { label: 'Inside IR35 net take-home', value: formatPenceAsGbp(ir35Ex.inside.netTakeHomeAnnualPence) },
+          { label: 'Outside IR35 net take-home', value: formatPenceAsGbp(ir35Ex.outside.netTakeHomeAnnualPence) },
+          { label: 'Equivalent Inside IR35 day rate', value: `${formatPenceAsGbp(ir35Ex.equivalentInsideDayRatePence)}/day` },
+        ],
+        conclusion: `Outside IR35 retains ${formatPenceAsGbp(ir35Ex.outsideAdvantageAnnualPence)} more per year (${formatPenceAsGbp(ir35Ex.outsideAdvantageMonthlyPence)}/month) at £500/day.`,
       },
     },
   };

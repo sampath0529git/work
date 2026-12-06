@@ -11,6 +11,7 @@ const SALARY_PAY_LINKS = [
 ];
 
 const TAX_SELF_EMPLOYED_LINKS = [
+  { label: 'IR35 Take Home Pay', href: '/ir35-calculator/' },
   { label: 'Self-Employed Tax', href: '/self-employed-tax-calculator/' },
   { label: 'Sole Trader Tax', href: '/sole-trader-tax-calculator/' },
   { label: 'Self Assessment Tax', href: '/self-assessment-tax-calculator/' },

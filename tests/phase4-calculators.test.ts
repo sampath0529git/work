@@ -22,7 +22,7 @@ const SINHALA_RANGE = /[\u0D80-\u0DFF]/;
 
 describe('Phase 4: Calculator Pages, Content & Validation Integrity', () => {
   it('every calculator in CALCULATORS has a route page, keyword spec, and full content spec', () => {
-    expect(CALCULATORS.length).toBe(23);
+    expect(CALCULATORS.length).toBe(24);
 
     for (const calc of CALCULATORS) {
       const pagePath = path.join(import.meta.dirname, '..', 'app', calc.slug, 'page.tsx');

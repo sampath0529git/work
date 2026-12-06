@@ -88,6 +88,7 @@ export const CATEGORIES: CategoryDefinition[] = [
       'national-insurance',
       'employer-ni',
       'employment-cost',
+      'ir35',
     ],
   },
   {
@@ -131,6 +132,7 @@ export const CATEGORIES: CategoryDefinition[] = [
       'sole-trader-tax',
       'self-assessment-tax',
       'freelance-tax',
+      'ir35',
     ],
   },
 ];
@@ -287,6 +289,22 @@ export const CALCULATORS: CalculatorDefinition[] = [
     status: 'active',
     phaseGroup: 'tax-ni',
     relatedIds: ['take-home-pay', 'sole-trader-tax', 'self-employed-tax', 'vat'],
+  },
+  {
+    id: 'ir35',
+    slug: 'ir35-calculator',
+    url: '/ir35-calculator/',
+    name: 'IR35 Take Home Pay Calculator',
+    shortName: 'IR35 Calculator',
+    primaryCategory: 'tax-calculators',
+    categories: ['tax-calculators', 'self-employment-calculators'],
+    summary:
+      'Compare Inside IR35 umbrella or deemed PAYE take-home pay against Outside IR35 Limited Company salary and dividends for 2026/27.',
+    popular: true,
+    recentlyAdded: true,
+    status: 'active',
+    phaseGroup: 'tax-ni',
+    relatedIds: ['freelance-tax', 'take-home-pay', 'sole-trader-tax', 'employer-ni'],
   },
   {
     id: 'vat',

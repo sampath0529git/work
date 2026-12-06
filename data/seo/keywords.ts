@@ -385,6 +385,32 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
     notes: 'Canonical page for freelance tax calculator covering day-rate/hourly/turnover modes, £1,000 Trading Allowance, PAYE side income, Student Loans, Class 4/2 NI, Payments on Account, VAT/MTD, and Ltd comparison.',
   },
 
+  // 9c. IR35 Take Home Pay Calculator
+  ir35: {
+    id: 'ir35',
+    url: '/ir35-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'ir35 take home pay calculator',
+    secondaryKeywords: ['ir35 calculator uk', 'inside vs outside ir35 calculator'],
+    supportingKeywords: [
+      'inside ir35 take home pay calculator',
+      'outside ir35 take home pay calculator',
+      'umbrella vs ltd ir35 calculator',
+      'ir35 day rate calculator 2026/27',
+    ],
+    questionKeywords: [
+      'how is inside ir35 take home pay calculated',
+      'what is the difference between inside and outside ir35 take home pay',
+      'how much extra day rate do you need inside ir35',
+    ],
+    seoTitle: 'IR35 Take Home Pay Calculator UK 2026/27 | Inside vs Outside IR35',
+    metaDescription:
+      'Free UK IR35 take home pay calculator for 2026/27. Compare Inside IR35 umbrella PAYE (15% Employer NI) vs Outside IR35 Ltd salary and dividends plus equivalent day rate.',
+    h1: 'IR35 Take Home Pay Calculator UK (2026/27)',
+    notes:
+      'Compares 2026/27 Inside IR35 (Off-Payroll Umbrella PAYE with 15% Employer NI + optional 0.5% Apprenticeship Levy, or Small Client 5% allowance) against Outside IR35 Ltd Company (19%/25% Corp Tax + 10.75%/35.75%/39.35% dividend tax) and computes the exact Inside IR35 equivalent day rate.',
+  },
+
   // 10. VAT Calculator
   vat: {
     id: 'vat',

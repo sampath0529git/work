@@ -58,6 +58,7 @@ const CALCULATOR_ICON_OVERRIDES: Record<string, React.ComponentType<{ className?
   'salary-sacrifice': ShieldCheck,
   'self-employed-tax': Scale,
   'sole-trader-tax': Scale,
+  ir35: Scale,
   'annual-leave': CalendarDays,
 };
 
