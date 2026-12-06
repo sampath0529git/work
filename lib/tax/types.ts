@@ -104,6 +104,13 @@ export interface AutoEnrolmentPensionConfig {
   minimumEmployerPercent: number;
   minimumTotalPercent: number;
   annualAllowancePence: number;
+  lumpSumAllowancePence: number;
+  minimumPensionAgeCurrent: number;
+  minimumPensionAgeFrom2028: number;
+  newStatePensionWeeklyPence: number;
+  newStatePensionAnnualPence: number;
+  basicStatePensionWeeklyPence: number;
+  cappedDrawdownMaxPercent: number;
   teachersPensionTiersEW: TieredPensionBand[];
   nhsPensionTiersEngland: TieredPensionBand[];
 }
@@ -133,6 +140,19 @@ export interface HolidayEntitlementConfig {
   statutoryWeeks: number; // 5.6
   statutoryDaysFullTimeCap: number; // 28
   irregularHoursAccrualPercent: number; // 0.1207
+  standardFullTimeHoursPerWeek: number; // 37.5
+  reg13ACarryOverMaxWeeks: number; // 1.6 weeks additional UK statutory leave
+  bankHolidaysByRegion: {
+    englandWales: number; // 8
+    scotland: number; // 9
+    northernIreland: number; // 10
+  };
+  nhsAgendaForChangeTiers: {
+    under5YearsDays: number; // 27 + 8 BH = 35
+    fiveToTenYearsDays: number; // 29 + 8 BH = 37
+    tenPlusYearsDays: number; // 33 + 8 BH = 41
+    bankHolidaysDays: number; // 8
+  };
 }
 
 export interface VatConfig {

@@ -569,10 +569,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'uk pension drawdown calculator',
     ],
     questionKeywords: ['which pension drawdown calculator'],
-    seoTitle: 'Pension Drawdown Calculator UK (Free Illustrative Tool 2026/27)',
+    seoTitle: 'Pension Drawdown Calculator UK 2026/27 | Free Income Tool',
     metaDescription:
-      'Illustrative UK pension drawdown calculator showing potential pot longevity and net drawdown income under transparent growth and fee assumptions.',
-    h1: 'Pension Drawdown Calculator UK',
+      'Free UK pension drawdown calculator for 2026/27. Estimate pension income drawdown, 25% tax-free cash (£268,275 cap), Income Tax, pot longevity & GAD limits.',
+    h1: 'Pension Drawdown Calculator UK (2026/27)',
+    notes:
+      'Dedicated UK pension drawdown calculator covering Flexi-Access projections (inflation-linked, fixed, 4% rule), £268,275 LSA cap, 2026/27 rUK/Scottish Income Tax, 2026/27 State Pension (£12,547.60/yr), and GOV.UK 1 September 2025 Capped Drawdown GAD Basis Amount limits.',
   },
 
   // 18. Annual Leave Calculator
@@ -601,10 +603,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate holiday entitlement',
       'how do you calculate holiday entitlement',
     ],
-    seoTitle: 'Annual Leave Calculator UK (2026/27) | Holiday Entitlement Calculator',
+    seoTitle: 'Annual Leave Calculator UK 2026/27 | Holiday Entitlement',
     metaDescription:
-      'Calculate UK statutory annual leave in days or hours for full-time, part-time, irregular-hours, and leavers under GOV.UK rules.',
-    h1: 'UK Annual Leave & Holiday Entitlement Calculator',
+      'Free UK annual leave calculator 2026/27. Holiday entitlement calculator for 5.6 weeks, 28 days, pro-rata part-time, 12.07% accrual, bank holidays & leavers.',
+    h1: 'Annual Leave Calculator UK (2026/27)',
+    notes:
+      'Covers 5.6 weeks (28-day statutory cap), pro-rata days and contracted hours, 12.07% irregular-hours accrual, UK regional bank holidays (8 E&W, 9 Scotland, 10 NI), NHS Agenda for Change tiers (27/29/33 + 8 bank holidays), Regulation 13A 1.6-week carry-over, mid-year joiners/leavers, and holiday pay valuation.',
   },
 
   // 19. Statutory Sick Pay Calculator

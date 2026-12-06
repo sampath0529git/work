@@ -30,6 +30,19 @@ export const HOLIDAY_2026_27: HolidayEntitlementConfig = {
   statutoryWeeks: 5.6,
   statutoryDaysFullTimeCap: 28,
   irregularHoursAccrualPercent: 0.1207,
+  standardFullTimeHoursPerWeek: 37.5,
+  reg13ACarryOverMaxWeeks: 1.6,
+  bankHolidaysByRegion: {
+    englandWales: 8,
+    scotland: 9,
+    northernIreland: 10,
+  },
+  nhsAgendaForChangeTiers: {
+    under5YearsDays: 27,
+    fiveToTenYearsDays: 29,
+    tenPlusYearsDays: 33,
+    bankHolidaysDays: 8,
+  },
 };
 
 export const MINIMUM_WAGE_2026_27: MinimumWageConfig = {

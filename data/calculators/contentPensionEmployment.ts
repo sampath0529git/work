@@ -202,30 +202,32 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
     'pension-drawdown': {
       id: 'pension-drawdown',
       intro:
-        'Model illustrative UK pension drawdown pot longevity, 25% tax-free lump sum, annual fees, inflation-linked withdrawals, and estimated Income Tax with zero guaranteed return claims.',
+        'Model illustrative UK pension drawdown pot longevity, 25% tax-free lump sum (capped at the £268,275 Lump Sum Allowance), annual fees, inflation-linked or 4%-rule withdrawals, GOV.UK Capped Drawdown GAD limits, and 2026/27 Income Tax.',
       assumptions: [
         'Strictly illustrative projection; real investment returns vary and are never guaranteed.',
-        'Assumes 25% tax-free lump sum (PCLS) is within your Lump Sum Allowance.',
-        'Applies 2026/27 rUK or Scottish Income Tax bands annually to gross withdrawals.',
+        '25% tax-free lump sum (PCLS) is capped at the 2026/27 £268,275 Lump Sum Allowance unless protected.',
+        'Minimum pension age is currently 55, rising to 57 from 6 April 2028.',
+        'Applies 2026/27 rUK or Scottish Income Tax bands and optional £12,547.60/yr New State Pension.',
       ],
       methodology:
-        'Each projection year applies investment growth to opening balance, deducts percentage charges, increases target withdrawal by inflation, and computes Income Tax on the taxable withdrawal.',
+        'Each year applies investment growth to opening balance, deducts percentage charges, computes gross withdrawal (inflation-linked, fixed, or % of pot), calculates marginal 2026/27 Income Tax above other income, and reports both nominal and real-terms figures. Capped Drawdown mode computes Basis Amount = (Designated Fund ÷ £1,000) × GOV.UK GAD rate (1 Sep 2025 tables) with a 150% ceiling.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01) at each annual step.',
       extraSections: [],
       faqs: [
         {
-          question: 'Which pension drawdown calculator assumptions matter most?',
+          question: 'Which pension drawdown calculator?',
           answer:
-            'Investment return after fees, withdrawal inflation rate, and whether you also receive the State Pension (£12,547.60/year in 2026/27) are the biggest drivers of pot longevity and Income Tax on drawdown.',
+            'Use a free UK pension drawdown calculator built for 2026/27 HMRC rules that enforces the £268,275 Lump Sum Allowance cap on 25% tax-free cash, deducts annual platform fees, shows both nominal and inflation-adjusted real-terms income, factors in your £12,547.60/yr New State Pension alongside England/Wales/NI or Scottish Income Tax bands, and supports GOV.UK 1 September 2025 GAD Basis Amount checks for capped drawdown.',
         },
         {
-          question: 'Is pension drawdown taxed as earned income in the UK?',
+          question: 'Is pension drawdown taxed as income in the UK?',
           answer:
-            'Typically 25% of your pension pot can be taken tax-free (up to the Lump Sum Allowance), while regular flexi-access drawdown withdrawals from the remaining 75% are taxed at your marginal Income Tax rate with no National Insurance.',
+            'Normally up to 25% of your pension pot is tax-free up to the £268,275 Lump Sum Allowance, while flexi-access or capped drawdown withdrawals from the remaining pot are taxed as marginal Income Tax (with zero National Insurance) alongside any State Pension or other taxable earnings.',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: Personal pensions and drawdown', url: 'https://www.gov.uk/personal-pensions-your-rights' },
+        { label: 'GOV.UK: Drawdown pension tables (effective 1 September 2025)', url: 'https://www.gov.uk/government/publications/drawdown-pension-tables' },
         { label: 'MoneyHelper: Flexi-access drawdown guidance', url: 'https://www.moneyhelper.org.uk/en/pensions-and-retirement/taking-your-pension/flexi-access-drawdown' },
       ],
       workedExample: {
@@ -237,21 +239,26 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
           { label: 'Total gross withdrawn (25 yrs)', value: formatPenceAsGbp(pdEx.totalGrossWithdrawnPence) },
           { label: 'Projected balance at Year 25', value: formatPenceAsGbp(pdEx.finalRemainingBalancePence) },
         ],
-        conclusion: `Under those illustrative assumptions, the pot sustains 25 years of inflation-linked withdrawals with ${formatPenceAsGbp(pdEx.finalRemainingBalancePence)} remaining.`,
+        conclusion:
+          pdEx.yearsBeforeDepletion !== null
+            ? `Under those illustrative assumptions (8% initial drawdown rate on the £187,500 drawdown pot), the fund depletes in Year ${pdEx.yearsBeforeDepletion} with ${formatPenceAsGbp(pdEx.totalGrossWithdrawnPence)} withdrawn gross.`
+            : `Under those illustrative assumptions, the pot sustains 25 years of inflation-linked withdrawals with ${formatPenceAsGbp(pdEx.finalRemainingBalancePence)} remaining.`,
       },
     },
 
     'annual-leave': {
       id: 'annual-leave',
       intro:
-        'Calculate UK statutory holiday entitlement in days or hours for full-time staff, part-time schedules, irregular-hours workers (12.07%), and joiners or leavers.',
+        'Calculate UK statutory and contractual holiday entitlement in days or hours for full-time staff, part-time schedules, irregular-hours workers (12.07%), NHS Agenda for Change tiers, and mid-year joiners or leavers.',
       assumptions: [
         'Statutory minimum entitlement is 5.6 weeks per year, capped at 28 days for 5+ days/week.',
-        'Irregular-hours and part-year accrual uses the 12.07% statutory multiplier.',
+        'Irregular-hours and part-year accrual uses the 12.07% statutory multiplier (capped at 5.6 FT weeks).',
+        'Default bank holidays reflect UK nations: 8 in England & Wales, 9 in Scotland, and 10 in Northern Ireland.',
+        'Regulation 13A allows up to 1.6 weeks (8 days for a 5-day full-time worker) of additional statutory leave to carry over by written agreement.',
       ],
       methodology:
-        'Multiplies weekly days or hours by 5.6 (capping full-time day calculations at 28 days), then prorates by exact calendar days worked when joining or leaving mid-year.',
-      roundingPolicy: 'Rounded to 2 decimal places; employers cannot round statutory leave down.',
+        'Multiplies weekly days or hours by 5.6 (capping statutory full-time calculations at 28 days), supports NHS Agenda for Change (27/29/33 days + 8 bank holidays) or custom allowances, applies exact calendar-day leave-year pro-rating, and tracks carried-over, already-taken, and final holiday pay balances.',
+      roundingPolicy: 'Preserved to 2 decimal places with rounded-up half-day reference; employers cannot round statutory leave down.',
       extraSections: [],
       faqs: [
         {
@@ -267,6 +274,9 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
       ],
       officialSources: [
         { label: 'GOV.UK: Holiday entitlement rights', url: 'https://www.gov.uk/holiday-entitlement-rights' },
+        { label: 'GOV.UK: Calculating holiday entitlement for workers', url: 'https://www.gov.uk/calculate-your-holiday-entitlement' },
+        { label: 'NHS Employers: Agenda for Change Annual Leave (Section 13)', url: 'https://www.nhsemployers.org/publications/tchandbook' },
+        { label: 'ACAS: Checking holiday entitlement & carry-over', url: 'https://www.acas.org.uk/checking-holiday-entitlement' },
       ],
       workedExample: {
         title: 'Worked Example: Part-Time Employee Working 3 Days/Week',

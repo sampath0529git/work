@@ -8,6 +8,13 @@ export const PENSION_CONFIG_2026_27: AutoEnrolmentPensionConfig = {
   minimumEmployerPercent: 0.03,
   minimumTotalPercent: 0.08,
   annualAllowancePence: 60_000_00,
+  lumpSumAllowancePence: 268_275_00,
+  minimumPensionAgeCurrent: 55,
+  minimumPensionAgeFrom2028: 57,
+  newStatePensionWeeklyPence: 241_30,
+  newStatePensionAnnualPence: 12_547_60,
+  basicStatePensionWeeklyPence: 184_90,
+  cappedDrawdownMaxPercent: 150,
   teachersPensionTiersEW: [
     { maxAnnualSalaryPence: 36_198_99, rate: 0.074 },
     { maxAnnualSalaryPence: 48_727_99, rate: 0.089 },
