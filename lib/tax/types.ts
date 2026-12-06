@@ -120,6 +120,8 @@ export interface StatutoryPaymentsConfig {
   sspEarningsPercentCap: number; // 0.80
   sspLowerEarningsLimitWeeklyPence: number | null; // null = removed April 2026
   sspWaitingDays: number; // 0 from 6 April 2026
+  sspMaxWeeks: number; // 28 weeks per spell or linked chain
+  sspLinkedPeriodLookbackWeeks: number; // 8 weeks lookback
   smpFirstSixWeeksRate: number; // 0.90
   smpStatutoryWeeklyRatePence: number;
   smpLowerEarningsLimitWeeklyPence: number;

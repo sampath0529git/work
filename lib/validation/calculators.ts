@@ -379,10 +379,53 @@ export const annualLeaveSchema = z
     }
   });
 
+function strictSspNumField(min: number, max: number, integerOnly: boolean, message: string) {
+  return z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message })
+      .refine((n) => Number.isFinite(n) && (!integerOnly || Number.isInteger(n)), message)
+      .min(min, message)
+      .max(max, message),
+  );
+}
+
 export const sspSchema = z.object({
-  averageWeeklyEarnings: nonNegativeMoney,
-  qualifyingDaysPerWeek: z.coerce.number().int().min(1).max(7).default(5),
-  sickDaysInPeriod: z.coerce.number().int().min(1).max(196).default(5),
+  averageWeeklyEarnings: strictSspNumField(
+    0,
+    5_000_000,
+    false,
+    'Enter valid earnings of £0 or more (up to £5,000,000)',
+  ),
+  earningsInputMode: z.enum(['awe', 'eight-week-total', 'annual-salary']).default('awe'),
+  qualifyingDaysPerWeek: strictSspNumField(
+    1,
+    7,
+    true,
+    'Qualifying working days per week must be a whole number between 1 and 7',
+  ).default(5),
+  sickDaysInPeriod: strictSspNumField(
+    0,
+    365,
+    true,
+    'Sick days in absence period must be a whole number between 0 and 365',
+  ).default(5),
+  employmentStatus: z
+    .enum(['employee', 'worker', 'zero-hours', 'agency', 'self-employed'])
+    .default('employee'),
+  isLinkedPeriod: z.boolean().default(false),
+  priorLinkedSspWeeksUsed: strictSspNumField(
+    0,
+    28,
+    false,
+    'Prior linked SSP weeks must be between 0 and 28 weeks',
+  ).default(0),
+  contractualDailySickPay: strictSspNumField(
+    0,
+    10_000,
+    false,
+    'Contractual daily sick pay must be between £0 and £10,000',
+  ).default(0),
 });
 
 export const smpSchema = z.object({

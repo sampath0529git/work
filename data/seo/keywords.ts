@@ -627,10 +627,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how is statutory sick pay calculated',
       'how to calculate statutory sick pay',
     ],
-    seoTitle: 'Statutory Sick Pay (SSP) Calculator UK (2026/27) | Sick Pay Calculator',
+    seoTitle: 'Sick Pay Calculator UK 2026/27 | Statutory Sick Pay',
     metaDescription:
-      'Check UK Statutory Sick Pay (SSP) eligibility and calculate weekly and daily sick pay entitlements for 2026/27.',
-    h1: 'Statutory Sick Pay (SSP) Calculator UK',
+      'Free UK sick pay calculator for 2026/27. Statutory sick pay calculator to calculate statutory sick pay: £123.25/wk or 80% AWE, Day-1 pay, up to 28 weeks.',
+    h1: 'Statutory Sick Pay (SSP) & Sick Pay Calculator UK 2026/27',
+    notes:
+      'Reflects 6 April 2026 Employment Rights Act reforms: Day-1 SSP entitlement (0 waiting days), Lower Earnings Limit abolished, weekly SSP set to lower of £123.25 or 80% of AWE, up to 28 weeks across 8-week linked spells, and clear note that employers cannot reclaim SSP via HMRC/Employment Allowance.',
   },
 
   // 20. Maternity Pay Calculator

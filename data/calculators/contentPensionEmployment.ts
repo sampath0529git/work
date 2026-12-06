@@ -295,11 +295,13 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
       intro:
         'Check UK Statutory Sick Pay (SSP) under 2026/27 rules effective 6 April 2026: payable from day 1 with no Lower Earnings Limit, at £123.25/week or 80% of earnings.',
       assumptions: [
-        'Reflects Employment Rights Act reforms effective 6 April 2026 (0 waiting days, no LEL threshold).',
+        'Reflects Employment Rights Act 2025 reforms effective 6 April 2026 (0 waiting days, Lower Earnings Limit removed).',
         'Weekly SSP equals the lower of £123.25 or 80% of Average Weekly Earnings (AWE).',
+        'Maximum entitlement is 28 weeks across a single absence or linked spells separated by 8 weeks or less.',
+        'Employers cannot reclaim SSP from HMRC or offset it via Employment Allowance.',
       ],
       methodology:
-        'Computes min(£123.25, 80% × AWE) for the weekly rate, divides by qualifying days per week for daily SSP, and multiplies by total sick days.',
+        'Derives AWE (directly, over 8 weeks, or from annual salary), computes min(£123.25, 80% × AWE) for the weekly rate, divides by qualifying days per week for daily SSP, enforces the 28-week linked-spell cap, and multiplies by payable sick days.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
       extraSections: [],
       faqs: [
@@ -316,6 +318,9 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
       ],
       officialSources: [
         { label: 'GOV.UK: Statutory Sick Pay (SSP)', url: 'https://www.gov.uk/statutory-sick-pay' },
+        { label: 'GOV.UK: Rates and thresholds for employers 2026 to 2027', url: 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027' },
+        { label: 'GOV.UK: Manually calculate your employee’s SSP', url: 'https://www.gov.uk/guidance/statutory-sick-pay-manually-calculate-your-employees-payments' },
+        { label: 'ACAS: Statutory Sick Pay (SSP) guidance', url: 'https://www.acas.org.uk/checking-sick-pay/statutory-sick-pay-ssp' },
       ],
       workedExample: {
         title: 'Worked Example: 5 Sick Days on £450/Week Earnings',

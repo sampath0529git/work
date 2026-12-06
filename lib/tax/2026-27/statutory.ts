@@ -10,6 +10,8 @@ export const STATUTORY_PAYMENTS_2026_27: StatutoryPaymentsConfig = {
   sspEarningsPercentCap: 0.8,
   sspLowerEarningsLimitWeeklyPence: null,
   sspWaitingDays: 0,
+  sspMaxWeeks: 28,
+  sspLinkedPeriodLookbackWeeks: 8,
   smpFirstSixWeeksRate: 0.9,
   smpStatutoryWeeklyRatePence: 194_32,
   smpLowerEarningsLimitWeeklyPence: 129_00,
