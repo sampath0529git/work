@@ -83,6 +83,7 @@ export const CATEGORIES: CategoryDefinition[] = [
       'self-employed-tax',
       'sole-trader-tax',
       'self-assessment-tax',
+      'freelance-tax',
       'vat',
       'national-insurance',
       'employer-ni',
@@ -129,6 +130,7 @@ export const CATEGORIES: CategoryDefinition[] = [
       'self-employed-tax',
       'sole-trader-tax',
       'self-assessment-tax',
+      'freelance-tax',
     ],
   },
 ];
@@ -269,6 +271,22 @@ export const CALCULATORS: CalculatorDefinition[] = [
     status: 'active',
     phaseGroup: 'tax-ni',
     relatedIds: ['self-employed-tax', 'sole-trader-tax', 'student-loan-repayment', 'pension-tax-relief'],
+  },
+  {
+    id: 'freelance-tax',
+    slug: 'freelance-tax-calculator',
+    url: '/freelance-tax-calculator/',
+    name: 'Freelance Tax Calculator',
+    shortName: 'Freelance Tax',
+    primaryCategory: 'tax-calculators',
+    categories: ['tax-calculators', 'self-employment-calculators'],
+    summary:
+      'Calculate UK freelance tax from day rates, hourly wages, or annual turnover minus expenses or the £1,000 Trading Allowance for 2026/27.',
+    popular: false,
+    recentlyAdded: true,
+    status: 'active',
+    phaseGroup: 'tax-ni',
+    relatedIds: ['take-home-pay', 'sole-trader-tax', 'self-employed-tax', 'vat'],
   },
   {
     id: 'vat',

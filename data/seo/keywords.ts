@@ -132,7 +132,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'self employed tax calculator',
       'sole trader tax calculator',
       'self assessment tax calculator',
-      'freelance tax calculator uk',
+      'self employed ni calculator',
     ],
     questionKeywords: ['how much tax does a uk sole trader or freelancer pay'],
     seoTitle: 'UK Self-Employment & Sole Trader Tax Calculators | My Work Calculators',
@@ -360,6 +360,29 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'Free self assessment tax calculator UK for 2026/27. Use our self assessment tax return calculator to calculate self assessment tax, NI and Payments on Account.',
     h1: 'Self Assessment Tax Calculator UK 2026/27',
     notes: 'Covers PAYE, P11D, CIS, Self-Employment (£1k Trading Allowance), Property (£1k Property Allowance), Dividends (£500), Savings, Gift Aid, Pensions, Balancing Payment & Payments on Account.',
+  },
+
+  // 9b. Freelance Tax Calculator
+  'freelance-tax': {
+    id: 'freelance-tax',
+    url: '/freelance-tax-calculator/',
+    pageType: 'calculator',
+    primaryKeyword: 'freelance tax calculator',
+    secondaryKeywords: [],
+    supportingKeywords: [
+      'freelance tax calculator uk',
+      'tax calculator freelance uk',
+      'calculate freelance tax',
+    ],
+    questionKeywords: [
+      'how to calculate tax as a freelancer',
+      'how to calculate tax for freelancers',
+    ],
+    seoTitle: 'Freelance Tax Calculator UK 2026/27 | My Work Calculators',
+    metaDescription:
+      'Free freelance tax calculator UK for 2026/27. Calculate freelance tax, Income Tax, Class 4 NI, student loans and net pay via our tax calculator freelance UK.',
+    h1: 'Freelance Tax Calculator 2026/27',
+    notes: 'Canonical page for freelance tax calculator covering day-rate/hourly/turnover modes, £1,000 Trading Allowance, PAYE side income, Student Loans, Class 4/2 NI, Payments on Account, VAT/MTD, and Ltd comparison.',
   },
 
   // 10. VAT Calculator

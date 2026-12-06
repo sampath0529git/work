@@ -14,12 +14,12 @@ import {
 } from '@/lib/tax/registry';
 
 describe('Phase 1 Architecture & Route Integrity', () => {
-  it('defines all 5 calculator categories and 22 calculator definitions (21 core + 1 optional NHS)', () => {
+  it('defines all 5 calculator categories and 23 calculator definitions (22 core + 1 optional NHS)', () => {
     expect(CATEGORIES).toHaveLength(5);
-    expect(CALCULATORS).toHaveLength(22);
+    expect(CALCULATORS).toHaveLength(23);
 
     const activeCore = CALCULATORS.filter((c) => c.status === 'active');
-    expect(activeCore).toHaveLength(21);
+    expect(activeCore).toHaveLength(22);
 
     const optional = CALCULATORS.filter((c) => c.status === 'optional-pending-verification');
     expect(optional.map((c) => c.id)).toEqual(['nhs-salary']);

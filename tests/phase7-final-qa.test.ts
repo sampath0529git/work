@@ -121,7 +121,7 @@ describe('Phase 7: End-to-End Internal Links, Metadata & Purity Audit', () => {
   it('matches all sitemap canonical URLs to real App Router pages', () => {
     const entries = sitemap();
     expect(entries.length).toBe(
-      46 +
+      47 +
         PROGRAMMATIC_SALARIES.length +
         HOURLY_TO_ANNUAL_RATES.length +
         ANNUAL_TO_HOURLY_SALARIES.length +

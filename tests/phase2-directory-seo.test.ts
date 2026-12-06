@@ -13,12 +13,13 @@ import {
 describe('Phase 2 Directory Search, Category Content & SEO Helpers', () => {
   it('filters calculators by search query and category accurately', () => {
     const all = searchCalculators({});
-    expect(all.length).toBe(22);
+    expect(all.length).toBe(23);
 
     const vatResults = searchCalculators({ query: 'remove vat' });
     expect(vatResults.some((c) => c.id === 'vat')).toBe(true);
 
     const freelanceResults = searchCalculators({ query: 'freelance' });
+    expect(freelanceResults.some((c) => c.id === 'freelance-tax')).toBe(true);
     expect(freelanceResults.some((c) => c.id === 'self-employed-tax')).toBe(true);
 
     const selfEmployedCat = searchCalculators({ category: 'self-employment-calculators' });
@@ -26,6 +27,7 @@ describe('Phase 2 Directory Search, Category Content & SEO Helpers', () => {
       'self-employed-tax',
       'sole-trader-tax',
       'self-assessment-tax',
+      'freelance-tax',
     ]);
   });
 

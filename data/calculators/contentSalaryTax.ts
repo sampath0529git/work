@@ -86,6 +86,13 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     region: 'rUK',
   });
 
+  const freelanceEx = calculateSelfEmployedTax({
+    annualTurnoverPence: 45_000_00,
+    allowableExpensesPence: 0,
+    expenseMode: 'actual',
+    region: 'rUK',
+  });
+
   const vatEx = calculateVat({
     amountPence: 1_200_00,
     operation: 'remove',
@@ -607,6 +614,52 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
           { label: 'Estimated balance due via SA', value: formatPenceAsGbp(saEx.estimatedSelfAssessmentDuePence) },
         ],
         conclusion: `Estimated Self Assessment bill after estimated PAYE credit is ${formatPenceAsGbp(saEx.estimatedSelfAssessmentDuePence)} (1st Payment on Account: ${formatPenceAsGbp(saEx.suggestedFirstPaymentOnAccountPence)}).`,
+      },
+    },
+
+    'freelance-tax': {
+      id: 'freelance-tax',
+      intro:
+        'Use this free UK freelance tax calculator for 2026/27 to calculate freelance tax from day rates, hourly rates, or annual turnover after expenses or the £1,000 Trading Allowance, including Class 4 and voluntary Class 2 NI, student loans, and Payments on Account.',
+      assumptions: [
+        'Uses verified 2026/27 UK (1257L) and Scottish (S1257L) Income Tax bands, £12,570 Personal Allowance (tapered above £100,000), and Class 4 NI (6% / 2%).',
+        'Compulsory Class 2 NI is abolished; profits of £7,105+ earn an automatic £0 NI credit, with optional £3.65/week (£189.80/year) voluntary Class 2 below £7,105.',
+        'Applies £1,000 Trading Allowance or actual allowable expenses (never both), Relief at Source pension relief, and 2026/27 Student Loan thresholds.',
+        'Includes Payments on Account indicator (>£1,000 bill & <80% PAYE), £90,000 VAT and £50,000 MTD checks, plus Limited Company comparison.',
+      ],
+      methodology:
+        'Converts day-rate, hourly-rate, or annual freelance invoices into gross turnover, deducts allowable expenses or the £1,000 Trading Allowance to reach taxable profit, and calculates Income Tax, Class 4/Class 2 NI, Student Loans, and Payments on Account using 2026/27 HMRC rules.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+      extraSections: [],
+      faqs: [
+        {
+          question: 'How to calculate tax as a freelancer?',
+          answer:
+            'Start with your taxable trading profit by subtracting allowable business expenses (or the £1,000 Trading Allowance) from your freelance income, then deduct your £12,570 Personal Allowance. Apply 2026/27 Income Tax bands (20% basic, 40% higher, 45% additional in rUK, or Scottish bands), add Class 4 National Insurance at 6% on profits from £12,570 to £50,270 and 2% above, plus optional voluntary Class 2 NI at £3.65/week if profits are under £7,105. Include Student Loan repayments above your plan threshold and check whether two 50% Payments on Account apply if your Income Tax and Class 4 bill exceeds £1,000.',
+        },
+        {
+          question: 'How to calculate tax for freelancers?',
+          answer:
+            'Working out freelance tax follows three clear steps: calculate taxable profit (annual revenue minus allowable expenses or the £1,000 Trading Allowance), stack it on top of any PAYE salary so your £12,570 Personal Allowance and regional tax bands apply in order, and add 6%/2% Class 4 National Insurance on freelance profit only. Add any Student Loan repayments due via Self Assessment (9% on Plans 1, 2, 4, 5 or 6% Postgraduate above 2026/27 thresholds), deduct Relief at Source pension tax savings, and budget for Payments on Account if your Self Assessment tax and Class 4 NI bill exceeds £1,000.',
+        },
+      ],
+      officialSources: [
+        { label: 'GOV.UK: Income Tax rates and Personal Allowances', url: 'https://www.gov.uk/income-tax-rates' },
+        { label: 'GOV.UK: Self-employed National Insurance rates', url: 'https://www.gov.uk/self-employed-national-insurance-rates' },
+        { label: 'GOV.UK: Student loan repayment thresholds', url: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay' },
+        { label: 'GOV.UK: Understand Payments on Account', url: 'https://www.gov.uk/understand-self-assessment-bill/payments-on-account' },
+        { label: 'GOV.UK: Making Tax Digital for Income Tax', url: 'https://www.gov.uk/guidance/using-making-tax-digital-for-income-tax' },
+      ],
+      workedExample: {
+        title: 'Worked Example: £45,000 Freelance Profit (rUK, 2026/27)',
+        scenario: 'UK freelancer in England, Wales or NI with £45,000 taxable profit and no PAYE income.',
+        rows: [
+          { label: 'Taxable freelance profit', value: formatPenceAsGbp(freelanceEx.taxableSelfEmployedProfitPence) },
+          { label: 'Income Tax (20% above £12,570)', value: formatPenceAsGbp(freelanceEx.saIncomeTaxDuePence) },
+          { label: 'Class 4 NI (6% above £12,570)', value: formatPenceAsGbp(freelanceEx.class4NiPence) },
+          { label: 'Take-home freelance profit', value: formatPenceAsGbp(freelanceEx.netSelfEmployedProfitAfterTaxPence) },
+        ],
+        conclusion: `Total tax and NI is ${formatPenceAsGbp(freelanceEx.estimatedSelfAssessmentDuePence)} (${formatPenceAsGbp(freelanceEx.quarterlySetAsidePence)}/quarter set-aside), leaving ${formatPenceAsGbp(freelanceEx.netSelfEmployedProfitAfterTaxPence)} net profit.`,
       },
     },
 
