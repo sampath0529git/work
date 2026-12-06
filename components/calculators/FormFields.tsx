@@ -213,9 +213,11 @@ export function SegmentedToggle<T extends string>({
         role="group"
         aria-label={label}
         className={`grid gap-1 rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-1 ${
-          options.length >= 3
-            ? 'grid-cols-1 sm:grid-cols-3'
-            : 'grid-cols-1 min-[380px]:grid-cols-2'
+          options.length >= 4
+            ? 'grid-cols-2 sm:grid-cols-4'
+            : options.length === 3
+              ? 'grid-cols-1 sm:grid-cols-3'
+              : 'grid-cols-1 min-[380px]:grid-cols-2'
         }`}
       >
         {options.map((opt) => {

@@ -820,30 +820,60 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     'employer-ni': {
       id: 'employer-ni',
       intro:
-        'Calculate 2026/27 UK Employer Class 1 Secondary National Insurance contributions (15% above £5,000), including under-21, apprentice, veteran reliefs and the £10,500 Employment Allowance.',
+        'Use our 2026/27 UK employers NI calculator to calculate Secondary Class 1 Employer National Insurance at 15% above the £5,000 Secondary Threshold across single employees or multi-staff teams, apply the £10,500 Employment Allowance with sole-director checks, compare Employee NI, and include the 0.5% Apprenticeship Levy above £3m.',
       assumptions: [
-        '2026/27 secondary Employer NI rate is 15% above the £5,000/year (£417/month, £96/week) Secondary Threshold.',
-        'Categories M (under 21), H (apprentice under 25), and V (veteran year 1) are 0% up to £50,270.',
-        'Employment Allowance is up to £10,500/year per eligible employer, not per employee.',
+        '2026/27 Secondary Class 1 Employer NI rate is 15% on all earnings above the £5,000/year (£417/month, £96/week, £192/fortnight) Secondary Threshold with no Upper Earnings Limit cap on Categories A, B, C, and J.',
+        'Categories M (under 21), H (apprentice under 25), V (veteran Year 1), and Z (under 21 deferred) pay 0% Employer NI up to the £50,270/year (£4,189/month, £967/week) Upper Secondary Threshold and 15% above.',
+        'Eligible UK employers can offset up to £10,500/year across total payroll via the Employment Allowance (single-director limited companies with no other staff paid over £5,000 are excluded).',
+        'Apprenticeship Levy adds 0.5% on annual UK pay bills above £3,000,000 (applying the statutory £15,000 annual allowance).',
       ],
       methodology:
-        'Calculates earnings above the applicable category threshold multiplied by 15%, then optionally offsets up to £10,500 of annual Employment Allowance.',
-      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+        'Evaluates gross pay minus contractual salary sacrifice against the applicable period or director annual Secondary Threshold (£5,000) or Upper Secondary Threshold (£50,270 for H/M/V/Z), multiplies chargeable earnings by 15%, sums across headcount, offsets up to £10,500 Employment Allowance if eligible, and adds optional 0.5% Apprenticeship Levy above £3,000,000.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01) using Decimal.js integer-pence arithmetic.',
       extraSections: [],
       faqs: [
         {
-          question: 'How to calculate employers NI in 2026/27?',
+          question: 'How to calculate employers NI?',
           answer:
-            'For standard Category A employees, subtract the £5,000 annual Secondary Threshold (£417/month or £96/week) from gross pay and multiply by 15%. Eligible businesses can offset up to £10,500 across their total annual payroll using the Employment Allowance.',
+            'For standard Category A employees in 2026/27, take gross pay minus any contractual salary sacrifice, subtract the £5,000 annual Secondary Threshold (£417/month or £96/week), and multiply the remainder by 15%. Sum this across all staff and subtract up to £10,500/year if your business qualifies for the Employment Allowance.',
         },
         {
-          question: 'Which employees qualify for 0% Employer NI up to £50,270?',
+          question: 'How do I calculate employers NI contributions?',
           answer:
-            'Employers pay 0% secondary Class 1 NI on earnings up to £50,270/year (£4,189/month) for employees under age 21 (Category M), qualifying apprentices under 25 (Category H), and qualifying armed forces veterans during their first 12 months of civilian employment (Category V).',
+            'Enter each employee or role group into our employer NI contributions calculator above, select the pay frequency and HMRC NI category letter (A–Z), tick whether the Employment Allowance (£10,500) applies, and optionally include salary sacrifice or the 0.5% Apprenticeship Levy on annual pay bills above £3,000,000.',
+        },
+        {
+          question: 'How is employers NI calculated?',
+          answer:
+            'UK Employer Secondary Class 1 NI is calculated per employee per pay period (or annually for company directors) with no upper cap: standard categories pay 15% on everything above £5,000/year, while under-21s (M/Z), apprentices under 25 (H), and Year 1 veterans (V) pay 0% up to £50,270 and 15% above.',
+        },
+        {
+          question: 'How to calculate employer NI?',
+          answer:
+            'For example, on one Category A employee earning £35,000/year in 2026/27, subtract £5,000 to get £30,000 chargeable pay and multiply by 15% for £4,500.00/year (£375.00/month). Across 5 employees on £30,000 each, total Employer NI is £18,750.00 before deducting the £10,500.00 Employment Allowance, leaving £8,250.00 payable to HMRC.',
         },
       ],
       officialSources: [
-        { label: 'GOV.UK: Rates and thresholds for employers 2026 to 2027', url: 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027' },
+        {
+          label: 'GOV.UK: Rates and thresholds for employers 2026 to 2027',
+          url: 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027',
+        },
+        {
+          label: 'GOV.UK: National Insurance rates and letters',
+          url: 'https://www.gov.uk/national-insurance-rates-letters',
+        },
+        {
+          label: 'GOV.UK: Claiming Employment Allowance',
+          url: 'https://www.gov.uk/claim-employment-allowance',
+        },
+        {
+          label: 'GOV.UK: National Insurance for company directors',
+          url: 'https://www.gov.uk/employee-directors',
+        },
+        {
+          label: 'GOV.UK: Pay Apprenticeship Levy',
+          url: 'https://www.gov.uk/guidance/pay-apprenticeship-levy',
+        },
       ],
       workedExample: {
         title: 'Worked Example: £40,000 Employee (Category A, No Allowance)',
@@ -860,29 +890,34 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     'employment-cost': {
       id: 'employment-cost',
       intro:
-        'Calculate the total UK cost to employ a staff member in 2026/27, combining gross salary, 15% Employer National Insurance, and workplace pension contributions without double counting.',
+        'Use our 2026/27 UK employer cost calculator to calculate the total cost to employ one person or an entire workforce, combining gross salary, 15% Employer Class 1 NI, £10,500 Employment Allowance, 3% workplace pension contributions (£6,240–£50,270 qualifying earnings), 15% Class 1A benefits, overheads, and the 0.5% Apprenticeship Levy without double counting.',
       assumptions: [
-        'Adds Employer NI (15% above £5,000) and Employer Pension once onto base gross salary.',
-        'Qualifying earnings pension basis applies to pay between £6,240 and £50,270.',
+        'Employer Class 1 Secondary NI is 15% above £5,000/year (£96/week, £417/month) for standard categories A, B, C, and J, with 0% up to £50,270 for under-21s (M/Z), apprentices under 25 (H), and Year 1 veterans (V).',
+        'Auto-enrolment minimum pension applies 3% employer and 5% employee (8% total) on qualifying earnings (£6,240–£50,270/year; £10,000 trigger), or custom % on total gross salary.',
+        'Eligible employers may offset up to £10,500/year of Class 1 Employer NI via Employment Allowance (single-director companies with no other staff paid over £5,000 are excluded).',
+        'Taxable Benefits in Kind incur 15% Class 1A Employer NI; optional Apprenticeship Levy adds 0.5% on annual NI-able payroll above £3,000,000.',
       ],
       methodology:
-        'Total Cost = Contractual Gross Salary + Secondary Class 1 Employer NI + Employer Pension Contribution + any optional non-statutory benefits.',
-      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+        'Total Cost = Contractual Gross Salary & Bonuses + Net Employer Class 1 NI (after £10,500 Employment Allowance if eligible) + 15% Class 1A NI on Taxable Benefits + Employer Pension Contribution + Taxable Benefits + Non-NI Overheads + Apprenticeship Levy (0.5% > £3m). Pension salary sacrifice reduces NI-able pay before Employer NI without double counting sacrificed pay.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01) using integer-pence Decimal.js arithmetic.',
       extraSections: [],
       faqs: [
         {
-          question: 'How much does it cost to employ someone in the UK?',
+          question: 'How much do I cost my employer calculator?',
           answer:
-            'In 2026/27, hiring a full-time employee costs base gross salary plus 15% Employer NI on earnings above £5,000 and at least 3% employer pension on qualifying earnings (£6,240–£50,270)—typically adding 13% to 17% on top of salary before Employment Allowance.',
+            'Enter your gross salary to see your full employer package: base salary plus 15% Employer NI above £5,000, at least 3% employer workplace pension on qualifying earnings (£6,240–£50,270), and any benefits or overheads. On a £30,000 salary in 2026/27 with minimum pension and no Employment Allowance, you cost £34,462.80/year (£2,871.90/month)—roughly 14.9% above gross salary.',
         },
         {
-          question: 'Does employee salary sacrifice reduce total employment cost?',
+          question: 'How much does it cost to employ someone calculator?',
           answer:
-            'Yes. Because contractual salary sacrifice lowers gross salary subject to secondary Class 1 NI, employers save 15% Employer NI on every pound an employee sacrifices into a pension or EV scheme, offsetting payroll costs.',
+            'In 2026/27, employing a full-time UK worker costs gross pay plus 15% Employer Class 1 NI above £5,000, minimum 3% employer pension on qualifying earnings (£6,240–£50,270), 15% Class 1A NI on taxable benefits in kind, and any equipment or training overheads—minus up to £10,500/year Employment Allowance if eligible (and adding 0.5% Apprenticeship Levy on payrolls over £3m).',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: Rates and thresholds for employers 2026 to 2027', url: 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027' },
+        { label: 'GOV.UK: Workplace pensions employer contributions', url: 'https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay' },
+        { label: 'GOV.UK: Claiming Employment Allowance', url: 'https://www.gov.uk/claim-employment-allowance' },
+        { label: 'GOV.UK: Pay Apprenticeship Levy', url: 'https://www.gov.uk/guidance/pay-apprenticeship-levy' },
       ],
       workedExample: {
         title: 'Worked Example: £40,000 Salary + 3% Qualifying Earnings Pension',

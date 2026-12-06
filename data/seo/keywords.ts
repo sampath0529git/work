@@ -456,10 +456,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how is employers ni calculated',
       'how to calculate employer ni',
     ],
-    seoTitle: 'Employers NI Calculator UK (2026/27) | Secondary Class 1 NI',
+    seoTitle: 'Employers NI Calculator UK 2026/27 | 15% Class 1 & Allowance',
     metaDescription:
-      'Calculate UK Employer Class 1 National Insurance contributions for 2026/27, including category reliefs and Employment Allowance notes.',
+      'Free UK employers NI calculator for 2026/27. Calculate employers NI at 15% above £5,000, apply the £10,500 Employment Allowance, and check category reliefs.',
     h1: 'Employers NI Calculator UK (2026/27)',
+    notes:
+      'Comprehensive 2026/27 UK Employer Class 1 NI calculator supporting multi-staff teams, all 8 NI categories (A–Z), company director annualised NI, sole-director Employment Allowance checks, salary sacrifice savings, and Apprenticeship Levy.',
   },
 
   // 13. Employment Cost Calculator
@@ -480,10 +482,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how much do i cost my employer calculator',
       'how much does it cost to employ someone calculator',
     ],
-    seoTitle: 'Employer Cost Calculator UK (2026/27) | Total Cost to Employ',
+    seoTitle: 'Employer Cost Calculator UK 2026/27 | True Cost to Employ',
     metaDescription:
-      'Calculate the true cost to employ someone in the UK for 2026/27, combining gross pay, Employer NI, and workplace pension.',
-    h1: 'Employer Cost Calculator UK',
+      'Free employer cost calculator UK 2026/27. Work out total cost to employer including gross salary, 15% NI, 3% pension, £10,500 allowance & levy.',
+    h1: 'Employer Cost Calculator UK (2026/27)',
+    notes:
+      'Full 2026/27 UK Employer Cost calculator covering gross pay, bonuses, 15% Employer NI (£5,000 ST), £10,500 Employment Allowance, 3%/5% auto-enrolment pensions, salary sacrifice, 15% Class 1A benefits, overheads, and 0.5% Apprenticeship Levy.',
   },
 
   // 14. Salary Sacrifice Calculator
@@ -651,10 +655,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate maternity pay',
       'how is maternity pay calculated',
     ],
-    seoTitle: 'Maternity Pay Calculator UK (2026/27) | Statutory Maternity Pay (SMP)',
+    seoTitle: 'Maternity Pay Calculator UK 2026/27 | My Work Calculators',
     metaDescription:
-      'Calculate UK Statutory Maternity Pay (SMP) across the 6-week 90% pay period and remaining 33 statutory weeks for 2026/27.',
-    h1: 'Maternity Pay Calculator UK (SMP)',
+      'Free maternity pay calculator UK for 2026/27. Use our statutory maternity pay calculator to calculate maternity pay: 90% first 6 weeks, £194.32/wk & £129 LEL.',
+    h1: 'Maternity Pay Calculator UK (2026/27)',
+    notes:
+      'Reflects verified 2026/27 UK SMP rules: Weeks 1–6 at 90% AWE, Weeks 7–39 at lower of £194.32/week or 90% AWE, £129.00/week Lower Earnings Limit, 26-week continuous service rule into the Qualifying Week (15th week before EWC), up to 52 weeks leave (39 paid + 13 unpaid), and Maternity Allowance guidance.',
   },
 
   // 21. Redundancy Calculator
@@ -675,10 +681,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how does redundancy pay work',
       'how is redundancy calculated',
     ],
-    seoTitle: 'Redundancy Pay Calculator UK (2026/27) | Statutory Entitlement',
+    seoTitle: 'Redundancy Calculator UK 2026/27 | Statutory Pay Guide',
     metaDescription:
-      'Calculate UK statutory redundancy pay based on age, complete years of service, and capped weekly earnings for 2026/27.',
-    h1: 'UK Statutory Redundancy Calculator',
+      'Free UK redundancy calculator for 2026/27. Use our redundancy pay calculator to estimate statutory payout with £751 weekly cap and £22,530 maximum limit.',
+    h1: 'Redundancy Calculator UK (2026/27)',
+    notes:
+      'Verified 2026/27 UK statutory redundancy rules: GB £751/week cap (£22,530 max) and NI £783/week cap (£23,490 max), 0.5x/1.0x/1.5x age multipliers, 2-year eligibility, 20-year service cap, 12-week average pay, statutory notice weeks, and £30,000 tax-free exemption.',
   },
 
   // 22. NHS Salary Calculator (Optional / Phase 2)

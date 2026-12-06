@@ -337,29 +337,34 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
     'maternity-pay': {
       id: 'maternity-pay',
       intro:
-        'Estimate UK Statutory Maternity Pay (SMP) for 2026/27 across the first 6 weeks at 90% of earnings and up to 33 weeks at £194.32/week (or 90% if lower).',
+        'Estimate UK Statutory Maternity Pay (SMP) for 2026/27 across the first 6 weeks at 90% of earnings and up to 33 weeks at £194.32/week (or 90% if lower), plus your Qualifying Week timeline.',
       assumptions: [
-        'Requires 26 weeks continuous employment by the qualifying week and AWE of at least £129/week in 2026/27.',
-        'Calculates statutory minimums; contractual company maternity schemes may pay more.',
+        'Requires 26 weeks continuous employment with the same employer into the Qualifying Week (15th week before baby is due).',
+        'Average Weekly Earnings (AWE) must be at least £129.00/week (2026/27 Lower Earnings Limit).',
+        'Statutory Maternity Leave lasts up to 52 weeks (up to 39 paid SMP weeks plus 13 unpaid weeks).',
+        'Calculates statutory minimums; contractual Occupational Maternity Pay (OMP) schemes may pay more.',
       ],
       methodology:
-        'Weeks 1–6 pay 90% of Average Weekly Earnings (uncapped). Weeks 7–39 pay £194.32/week or 90% of AWE, whichever is lower.',
+        'Derives AWE from weekly pay, 8-week gross total (÷ 8), monthly salary (× 12 ÷ 52), or annual salary (÷ 52). Weeks 1–6 pay 90% of AWE (uncapped); weeks 7–39 pay the lower of £194.32/week or 90% of AWE.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
       extraSections: [],
       faqs: [
         {
-          question: 'How is maternity pay calculated in the UK?',
+          question: 'How to calculate maternity pay?',
           answer:
-            'Statutory Maternity Pay pays 90% of your average weekly earnings before tax for the first 6 weeks, followed by £194.32 per week (or 90% of earnings if lower) for up to 33 more weeks, provided you earn at least £129/week and meet the 26-week service rule.',
+            'First work out your Average Weekly Earnings (AWE) across the 8 weeks up to your Qualifying Week (15th week before your baby is due). If you earn at least £129.00/week and have 26 weeks’ continuous service, take 90% of AWE for weeks 1–6, then the lower of £194.32/week or 90% of AWE for weeks 7–39.',
         },
         {
-          question: 'Do you pay Income Tax and National Insurance on Statutory Maternity Pay?',
+          question: 'How is maternity pay calculated?',
           answer:
-            'Yes. Statutory Maternity Pay is treated as taxable earnings through PAYE payroll, meaning Income Tax, Class 1 National Insurance, and any pension or student loan deductions still apply where your weekly pay exceeds the relevant thresholds.',
+            'UK Statutory Maternity Pay is calculated in two phases over up to 39 paid weeks: 90% of gross average weekly earnings for the first 6 weeks, followed by £194.32 per week (or 90% of earnings if lower) for up to 33 weeks. SMP is subject to PAYE Income Tax and National Insurance.',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: Statutory Maternity Pay and Leave', url: 'https://www.gov.uk/maternity-pay-leave/pay' },
+        { label: 'GOV.UK: Manually calculate employee SMP', url: 'https://www.gov.uk/guidance/statutory-maternity-pay-manually-calculate-your-employees-payments' },
+        { label: 'GOV.UK: Maternity Allowance overview', url: 'https://www.gov.uk/maternity-allowance' },
+        { label: 'ACAS: Managing maternity leave and pay', url: 'https://www.acas.org.uk/your-maternity-leave-pay-and-other-rights' },
       ],
       workedExample: {
         title: 'Worked Example: 39 Weeks SMP on £550/Week Earnings',
@@ -376,30 +381,43 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
     redundancy: {
       id: 'redundancy',
       intro:
-        'Calculate UK statutory redundancy pay for 2026/27 using age-based service multipliers (0.5x / 1.0x / 1.5x), the 20-year cap, and the £751/week statutory pay cap.',
+        'Use our 2026/27 UK redundancy calculator to calculate statutory redundancy pay from your age, complete years of service (up to 20 years), and 12-week average gross weekly pay capped at £751/week in Great Britain (£22,530 maximum) or £783/week in Northern Ireland (£23,490 maximum).',
       assumptions: [
-        'Requires at least 2 complete years of continuous service.',
-        '2026/27 statutory weekly pay cap is £751/week (maximum statutory payout £22,530).',
-        'Statutory redundancy is separate from notice pay and enhanced contractual redundancy packages.',
+        'Requires at least 2 complete years of continuous employment; periods of statutory maternity, paternity, adoption, and sick leave count towards continuous service.',
+        '2026/27 statutory weekly pay cap is £751/week in England, Wales & Scotland (£22,530 maximum payout) and £783/week in Northern Ireland (£23,490 maximum payout).',
+        'Uses 12-week average gross pay before notice and counts at most your 20 most recent complete years of service.',
+        'Statutory and genuine redundancy compensation is tax-free up to £30,000; Payment in Lieu of Notice (PILON) and accrued unused holiday pay are taxed normally.',
       ],
       methodology:
-        'Evaluates each complete year of service backwards from redundancy age (capped at 20 years): 0.5 week per year under 22, 1 week per year aged 22–40, and 1.5 weeks per year aged 41+, multiplied by weekly pay capped at £751.',
-      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+        'Evaluates each complete year of continuous service backwards from your redundancy age (capped at 20 years): 0.5 week’s pay under age 22, 1.0 week’s pay aged 22–40, and 1.5 weeks’ pay aged 41+, multiplied by 12-week average weekly pay capped at £751 (GB) or £783 (NI).',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01) using integer-pence Decimal.js arithmetic.',
       extraSections: [],
       faqs: [
         {
-          question: 'How much redundancy will I get in the UK?',
+          question: 'How much is a redundancy payment?',
           answer:
-            'After 2 complete years of service, you receive 0.5 week’s pay per year under age 22, 1 week’s pay per year aged 22–40, and 1.5 weeks’ pay per year aged 41+, capped at 20 years and £751 per week in 2026/27 (maximum £22,530).',
+            'In 2026/27, statutory redundancy pay depends on your age, continuous service (capped at 20 years), and 12-week average gross weekly pay capped at £751 in Great Britain or £783 in Northern Ireland. The maximum statutory payout is £22,530 in GB (£23,490 in NI) for employees with 20 qualifying years aged 41 or over throughout.',
         },
         {
-          question: 'Is statutory redundancy pay tax-free in the UK?',
+          question: 'How much redundancy will I get?',
           answer:
-            'Yes. Statutory redundancy pay—and genuine redundancy compensation up to a combined £30,000 limit—is free of Income Tax and National Insurance. Notice pay (PILON) and accrued unused holiday pay remain taxable as normal earnings.',
+            'Once you have at least 2 complete years of continuous service, you receive 0.5 week’s capped pay per year under age 22, 1 week’s pay per year aged 22 to 40, and 1.5 weeks’ pay per year aged 41 or older. For example, at age 45 with 12 years’ service on £800/week in GB (capped at £751), you receive 8 years × 1 × £751 plus 4 years × 1.5 × £751 = £10,514.00 tax-free.',
+        },
+        {
+          question: 'How does redundancy pay work?',
+          answer:
+            'Statutory redundancy pay compensates eligible employees with 2+ complete years of service whose role is genuinely no longer needed. Employers may also offer enhanced contractual or voluntary redundancy packages above the statutory floor, and the first £30,000 of genuine redundancy compensation is free from Income Tax and National Insurance.',
+        },
+        {
+          question: 'How is redundancy calculated?',
+          answer:
+            'Take your average gross weekly pay over the 12 complete weeks before redundancy notice (including regular guaranteed overtime or contractual commission) and cap it at £751/week (GB) or £783/week (NI). Work backwards through up to 20 complete years of service from your dismissal age, multiplying each year by 0.5 (under 22), 1.0 (22–40), or 1.5 (41+).',
         },
       ],
       officialSources: [
-        { label: 'GOV.UK: Statutory redundancy pay', url: 'https://www.gov.uk/redundancy-your-rights/redundancy-pay' },
+        { label: 'GOV.UK: Calculate your statutory redundancy pay', url: 'https://www.gov.uk/calculate-your-redundancy-pay' },
+        { label: 'GOV.UK: Statutory redundancy pay rights', url: 'https://www.gov.uk/redundancy-your-rights/redundancy-pay' },
+        { label: 'ACAS: Your rights during redundancy', url: 'https://www.acas.org.uk/redundancy-rights' },
       ],
       workedExample: {
         title: 'Worked Example: Age 44 with 8 Complete Years on £680/Week',

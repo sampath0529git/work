@@ -22,6 +22,8 @@ export const REDUNDANCY_2026_27: RedundancyConfig = {
   weeklyPayCapPence: 751_00,
   maxYearsService: 20,
   maxStatutoryPayoutPence: 22_530_00,
+  niWeeklyPayCapPence: 783_00,
+  niMaxStatutoryPayoutPence: 23_490_00,
   under22Multiplier: 0.5,
   age22To40Multiplier: 1.0,
   age41PlusMultiplier: 1.5,

@@ -524,3 +524,311 @@ export function calculateNationalInsuranceSummary(
   };
 }
 
+export type EmployerNiPayrollMode = 'single' | 'workforce';
+export type EmployerNiEmploymentType = 'standard' | 'director' | 'part-time';
+
+export const APPRENTICESHIP_LEVY_RATE = 0.005;
+export const APPRENTICESHIP_LEVY_THRESHOLD_ANNUAL_PENCE = 3_000_000_00; // £3,000,000
+export const APPRENTICESHIP_LEVY_ALLOWANCE_ANNUAL_PENCE = 15_000_00; // £15,000
+
+export interface EmployerNiStaffGroupInput {
+  id?: string;
+  label?: string;
+  grossPayPeriodPence: number;
+  employeeCount: number;
+  category: EmployerNiCategory;
+  employmentType?: EmployerNiEmploymentType;
+  isDirector?: boolean;
+  salarySacrificePeriodPence?: number;
+}
+
+export interface EmployerNiPayrollInput {
+  mode: EmployerNiPayrollMode;
+  period: NiPayPeriod;
+  staffGroups: EmployerNiStaffGroupInput[];
+  applyEmploymentAllowance: boolean;
+  isSoleDirectorCompany?: boolean;
+  includeApprenticeshipLevy?: boolean;
+  config: TaxYearConfig;
+}
+
+export interface EmployerNiStaffGroupResult {
+  id: string;
+  label: string;
+  employeeCount: number;
+  category: EmployerNiCategory;
+  isDirector: boolean;
+  employmentType: EmployerNiEmploymentType;
+  grossPayPeriodPence: number;
+  salarySacrificePeriodPence: number;
+  niAblePayPeriodPence: number;
+  annualGrossPayPerEmployeePence: number;
+  annualNiAblePayPerEmployeePence: number;
+  effectiveAnnualThresholdPence: number;
+  annualChargeablePerEmployeePence: number;
+  employerNiPerEmployeePeriodPence: number;
+  employerNiPerEmployeeAnnualPence: number;
+  employeeNiPerEmployeeAnnualPence: number;
+  groupAnnualNiAblePayrollPence: number;
+  groupAnnualEmployerNiBeforeAllowancePence: number;
+  groupAnnualEmployeeNiPence: number;
+  groupAnnualEmployerNiSavedBySacrificePence: number;
+  belowNlwSacrificeFloor: boolean;
+}
+
+export interface EmployerNiPayrollResult {
+  mode: EmployerNiPayrollMode;
+  period: NiPayPeriod;
+  periodMultiplier: number;
+  staffGroups: EmployerNiStaffGroupResult[];
+  totalEmployees: number;
+  hasAnyDirector: boolean;
+  totalAnnualGrossPayrollBeforeSacrificePence: number;
+  totalAnnualSalarySacrificePence: number;
+  totalAnnualNiAblePayrollPence: number;
+  totalAnnualEmployerNiBeforeAllowancePence: number;
+  weeklyEmployerNiBeforeAllowancePence: number;
+  monthlyEmployerNiBeforeAllowancePence: number;
+  applyEmploymentAllowanceRequested: boolean;
+  employmentAllowanceEligible: boolean;
+  employmentAllowanceIneligibleReason: string | null;
+  employmentAllowanceMaxAnnualPence: number;
+  employmentAllowanceUsedPence: number;
+  employmentAllowanceRemainingPence: number;
+  totalAnnualEmployerNiAfterAllowancePence: number;
+  weeklyEmployerNiDuePence: number;
+  fortnightlyEmployerNiDuePence: number;
+  monthlyEmployerNiDuePence: number;
+  totalAnnualEmployeeNiPence: number;
+  monthlyEmployeeNiPence: number;
+  totalAnnualEmployerNiSavedBySacrificePence: number;
+  includeApprenticeshipLevy: boolean;
+  exceedsApprenticeshipLevyThreshold: boolean;
+  apprenticeshipLevyAnnualPence: number;
+  apprenticeshipLevyIfApplicableAnnualPence: number;
+  totalAnnualEmployerStatutoryPayablePence: number;
+  totalAnnualPayrollPlusEmployerNiPence: number;
+  effectiveEmployerNiBeforeAllowanceRate: number;
+  effectiveEmployerNiAfterAllowanceRate: number;
+  anyBelowNlwSacrificeFloor: boolean;
+}
+
+export function calculateEmployerNiPayroll(
+  input: EmployerNiPayrollInput,
+): EmployerNiPayrollResult {
+  const { config, period, mode } = input;
+  const multiplier = getPeriodMultiplier(period);
+  const empNiConfig = config.employerNi;
+  const nlwAnnualFloorPence = Math.round(
+    config.minimumWage.nationalLivingWage21PlusPence * 37.5 * 52,
+  );
+
+  const safeGroups = input.staffGroups.length > 0 ? input.staffGroups : [];
+
+  let totalEmployees = 0;
+  let totalAnnualGrossPayrollBeforeSacrificePence = 0;
+  let totalAnnualSalarySacrificePence = 0;
+  let totalAnnualNiAblePayrollPence = 0;
+  let totalAnnualEmployerNiBeforeAllowancePence = 0;
+  let totalAnnualEmployeeNiPence = 0;
+  let totalAnnualEmployerNiSavedBySacrificePence = 0;
+  let directorAboveStCount = 0;
+  let nonDirectorAboveStCount = 0;
+  let hasAnyDirector = false;
+  let anyBelowNlwSacrificeFloor = false;
+
+  const staffGroups: EmployerNiStaffGroupResult[] = safeGroups.map((group, idx) => {
+    const count = Math.max(0, Math.min(500, Math.round(group.employeeCount)));
+    const safeGrossPeriod = Math.max(0, Math.round(group.grossPayPeriodPence));
+    const safeSacrificePeriod = Math.min(
+      safeGrossPeriod,
+      Math.max(0, Math.round(group.salarySacrificePeriodPence ?? 0)),
+    );
+    const niAblePeriod = Math.max(0, safeGrossPeriod - safeSacrificePeriod);
+    const employmentType: EmployerNiEmploymentType =
+      group.employmentType ?? (group.isDirector ? 'director' : 'standard');
+    const isDirector = group.isDirector ?? employmentType === 'director';
+    if (isDirector) hasAnyDirector = true;
+
+    const annualGrossPerEmployee = safeGrossPeriod * multiplier;
+    const annualSacrificePerEmployee = safeSacrificePeriod * multiplier;
+    const annualNiAblePerEmployee = niAblePeriod * multiplier;
+
+    // Company directors are statutorily assessed using an annual earnings period
+    // (£5,000 ST / £50,270 UST), whereas standard staff are assessed per pay period.
+    const erPost = isDirector
+      ? calculateClass1EmployerNi(annualNiAblePerEmployee, 'annual', group.category, false, config)
+      : calculateClass1EmployerNi(niAblePeriod, period, group.category, false, config);
+
+    const erPre = isDirector
+      ? calculateClass1EmployerNi(annualGrossPerEmployee, 'annual', group.category, false, config)
+      : calculateClass1EmployerNi(safeGrossPeriod, period, group.category, false, config);
+
+    const eePost = isDirector
+      ? calculateClass1EmployeeNi(annualNiAblePerEmployee, 'annual', config, group.category)
+      : calculateClass1EmployeeNi(niAblePeriod, period, config, group.category);
+
+    const erSavedPerEmpAnnual = Math.max(
+      0,
+      erPre.annualEmployerNiBeforeAllowancePence - erPost.annualEmployerNiBeforeAllowancePence,
+    );
+
+    const erPerEmpPeriod = isDirector
+      ? Math.round(erPost.annualEmployerNiBeforeAllowancePence / multiplier)
+      : erPost.periodEmployerNiBeforeAllowancePence;
+
+    const effectiveAnnualThresholdPence = isEmployerUpperSecondaryZeroCategory(group.category)
+      ? empNiConfig.under21UpperSecondaryThresholdAnnualPence
+      : empNiConfig.secondaryThresholdAnnualPence;
+
+    const annualChargeablePerEmp = Math.max(
+      0,
+      annualNiAblePerEmployee - effectiveAnnualThresholdPence,
+    );
+
+    if (annualNiAblePerEmployee > empNiConfig.secondaryThresholdAnnualPence && count > 0) {
+      if (isDirector) {
+        directorAboveStCount += count;
+      } else {
+        nonDirectorAboveStCount += count;
+      }
+    }
+
+    const belowNlwSacrificeFloor =
+      safeSacrificePeriod > 0 && annualNiAblePerEmployee < nlwAnnualFloorPence;
+    if (belowNlwSacrificeFloor && count > 0) {
+      anyBelowNlwSacrificeFloor = true;
+    }
+
+    const groupAnnualNiAble = annualNiAblePerEmployee * count;
+    const groupAnnualErNi = erPost.annualEmployerNiBeforeAllowancePence * count;
+    const groupAnnualEeNi = eePost.annualEquivalentNiPence * count;
+    const groupAnnualErSaved = erSavedPerEmpAnnual * count;
+
+    totalEmployees += count;
+    totalAnnualGrossPayrollBeforeSacrificePence += annualGrossPerEmployee * count;
+    totalAnnualSalarySacrificePence += annualSacrificePerEmployee * count;
+    totalAnnualNiAblePayrollPence += groupAnnualNiAble;
+    totalAnnualEmployerNiBeforeAllowancePence += groupAnnualErNi;
+    totalAnnualEmployeeNiPence += groupAnnualEeNi;
+    totalAnnualEmployerNiSavedBySacrificePence += groupAnnualErSaved;
+
+    return {
+      id: group.id ?? `group-${idx + 1}`,
+      label: group.label?.trim() || `Staff Group ${idx + 1}`,
+      employeeCount: count,
+      category: group.category,
+      isDirector,
+      employmentType,
+      grossPayPeriodPence: safeGrossPeriod,
+      salarySacrificePeriodPence: safeSacrificePeriod,
+      niAblePayPeriodPence: niAblePeriod,
+      annualGrossPayPerEmployeePence: annualGrossPerEmployee,
+      annualNiAblePayPerEmployeePence: annualNiAblePerEmployee,
+      effectiveAnnualThresholdPence,
+      annualChargeablePerEmployeePence: annualChargeablePerEmp,
+      employerNiPerEmployeePeriodPence: erPerEmpPeriod,
+      employerNiPerEmployeeAnnualPence: erPost.annualEmployerNiBeforeAllowancePence,
+      employeeNiPerEmployeeAnnualPence: eePost.annualEquivalentNiPence,
+      groupAnnualNiAblePayrollPence: groupAnnualNiAble,
+      groupAnnualEmployerNiBeforeAllowancePence: groupAnnualErNi,
+      groupAnnualEmployeeNiPence: groupAnnualEeNi,
+      groupAnnualEmployerNiSavedBySacrificePence: groupAnnualErSaved,
+      belowNlwSacrificeFloor,
+    };
+  });
+
+  // HMRC sole-director exclusion: single-director companies where only one director
+  // earns above the £5,000 Secondary Threshold (with no other non-director employees
+  // above £5,000) cannot claim the £10,500 Employment Allowance.
+  const autoDetectedSoleDirector =
+    nonDirectorAboveStCount === 0 && directorAboveStCount === 1 && totalEmployees === 1;
+  const soleDirectorBlocked = Boolean(input.isSoleDirectorCompany) || autoDetectedSoleDirector;
+
+  const employmentAllowanceEligible = !soleDirectorBlocked;
+  const employmentAllowanceIneligibleReason = soleDirectorBlocked
+    ? 'Single-director limited companies where the only employee earning above the £5,000 Secondary Threshold is a director cannot claim the £10,500 Employment Allowance under HMRC rules.'
+    : null;
+
+  const maxAllowance = empNiConfig.employmentAllowanceAnnualPence;
+  const employmentAllowanceUsedPence =
+    input.applyEmploymentAllowance && employmentAllowanceEligible
+      ? Math.min(totalAnnualEmployerNiBeforeAllowancePence, maxAllowance)
+      : 0;
+  const employmentAllowanceRemainingPence =
+    input.applyEmploymentAllowance && employmentAllowanceEligible
+      ? Math.max(0, maxAllowance - employmentAllowanceUsedPence)
+      : 0;
+
+  const totalAnnualEmployerNiAfterAllowancePence = Math.max(
+    0,
+    totalAnnualEmployerNiBeforeAllowancePence - employmentAllowanceUsedPence,
+  );
+
+  const exceedsApprenticeshipLevyThreshold =
+    totalAnnualNiAblePayrollPence > APPRENTICESHIP_LEVY_THRESHOLD_ANNUAL_PENCE;
+  const apprenticeshipLevyIfApplicableAnnualPence = exceedsApprenticeshipLevyThreshold
+    ? roundHalfUpPence(
+        new Decimal(totalAnnualNiAblePayrollPence - APPRENTICESHIP_LEVY_THRESHOLD_ANNUAL_PENCE).mul(
+          APPRENTICESHIP_LEVY_RATE,
+        ),
+      )
+    : 0;
+  const apprenticeshipLevyAnnualPence = input.includeApprenticeshipLevy
+    ? apprenticeshipLevyIfApplicableAnnualPence
+    : 0;
+
+  const totalAnnualEmployerStatutoryPayablePence =
+    totalAnnualEmployerNiAfterAllowancePence + apprenticeshipLevyAnnualPence;
+  const totalAnnualPayrollPlusEmployerNiPence =
+    totalAnnualGrossPayrollBeforeSacrificePence + totalAnnualEmployerStatutoryPayablePence;
+
+  return {
+    mode,
+    period,
+    periodMultiplier: multiplier,
+    staffGroups,
+    totalEmployees,
+    hasAnyDirector,
+    totalAnnualGrossPayrollBeforeSacrificePence,
+    totalAnnualSalarySacrificePence,
+    totalAnnualNiAblePayrollPence,
+    totalAnnualEmployerNiBeforeAllowancePence,
+    weeklyEmployerNiBeforeAllowancePence: Math.round(
+      totalAnnualEmployerNiBeforeAllowancePence / 52,
+    ),
+    monthlyEmployerNiBeforeAllowancePence: Math.round(
+      totalAnnualEmployerNiBeforeAllowancePence / 12,
+    ),
+    applyEmploymentAllowanceRequested: input.applyEmploymentAllowance,
+    employmentAllowanceEligible,
+    employmentAllowanceIneligibleReason,
+    employmentAllowanceMaxAnnualPence: maxAllowance,
+    employmentAllowanceUsedPence,
+    employmentAllowanceRemainingPence,
+    totalAnnualEmployerNiAfterAllowancePence,
+    weeklyEmployerNiDuePence: Math.round(totalAnnualEmployerNiAfterAllowancePence / 52),
+    fortnightlyEmployerNiDuePence: Math.round(totalAnnualEmployerNiAfterAllowancePence / 26),
+    monthlyEmployerNiDuePence: Math.round(totalAnnualEmployerNiAfterAllowancePence / 12),
+    totalAnnualEmployeeNiPence,
+    monthlyEmployeeNiPence: Math.round(totalAnnualEmployeeNiPence / 12),
+    totalAnnualEmployerNiSavedBySacrificePence,
+    includeApprenticeshipLevy: Boolean(input.includeApprenticeshipLevy),
+    exceedsApprenticeshipLevyThreshold,
+    apprenticeshipLevyAnnualPence,
+    apprenticeshipLevyIfApplicableAnnualPence,
+    totalAnnualEmployerStatutoryPayablePence,
+    totalAnnualPayrollPlusEmployerNiPence,
+    effectiveEmployerNiBeforeAllowanceRate:
+      totalAnnualNiAblePayrollPence > 0
+        ? totalAnnualEmployerNiBeforeAllowancePence / totalAnnualNiAblePayrollPence
+        : 0,
+    effectiveEmployerNiAfterAllowanceRate:
+      totalAnnualNiAblePayrollPence > 0
+        ? totalAnnualEmployerNiAfterAllowancePence / totalAnnualNiAblePayrollPence
+        : 0,
+    anyBelowNlwSacrificeFloor,
+  };
+}
+
+

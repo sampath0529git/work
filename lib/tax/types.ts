@@ -132,6 +132,8 @@ export interface RedundancyConfig {
   weeklyPayCapPence: number;
   maxYearsService: number;
   maxStatutoryPayoutPence: number;
+  niWeeklyPayCapPence: number;
+  niMaxStatutoryPayoutPence: number;
   under22Multiplier: number;
   age22To40Multiplier: number;
   age41PlusMultiplier: number;

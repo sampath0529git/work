@@ -97,6 +97,135 @@ export const nationalInsuranceSchema = z
     }
   });
 
+function strictErNiNumField(min: number, max: number, integerOnly: boolean, message: string) {
+  return z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message })
+      .refine((n) => Number.isFinite(n) && (!integerOnly || Number.isInteger(n)), message)
+      .min(min, message)
+      .max(max, message),
+  );
+}
+
+function strictErNiOptionalMoneyField(max: number, message: string) {
+  return z.preprocess(
+    (val) => {
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (trimmed === '') return 0;
+        return Number(trimmed);
+      }
+      if (val === undefined || val === null) return 0;
+      return val;
+    },
+    z
+      .number({ message })
+      .refine((n) => Number.isFinite(n), message)
+      .min(0, 'Salary sacrifice cannot be negative')
+      .max(max, message),
+  );
+}
+
+export const employerNiStaffGroupSchema = z
+  .object({
+    id: z.string().trim().max(40).optional(),
+    label: z.string().trim().max(60).default('Staff Group'),
+    grossPay: strictErNiNumField(
+      0,
+      10_000_000,
+      false,
+      'Enter valid employee pay between £0 and £10,000,000',
+    ),
+    employeeCount: strictErNiNumField(
+      1,
+      500,
+      true,
+      'Number of employees must be a whole number between 1 and 500',
+    ).default(1),
+    category: employerNiCategorySchema.default('A'),
+    employmentType: z.enum(['standard', 'director', 'part-time']).default('standard'),
+    isDirector: z.boolean().default(false),
+    salarySacrifice: strictErNiOptionalMoneyField(
+      10_000_000,
+      'Enter valid salary sacrifice between £0 and £10,000,000',
+    ).default(0),
+  })
+  .superRefine((data, ctx) => {
+    if (data.salarySacrifice > data.grossPay) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['salarySacrifice'],
+        message: 'Salary sacrifice cannot exceed gross pay',
+      });
+    }
+  });
+
+export const employerNiSchema = z
+  .object({
+    mode: z.enum(['single', 'workforce']).default('single'),
+    period: niPeriodSchema.default('annual'),
+    staffGroups: z.array(employerNiStaffGroupSchema).min(1, 'Add at least one staff row').max(10),
+    applyEmploymentAllowance: z.boolean().default(false),
+    isSoleDirectorCompany: z.boolean().default(false),
+    includeApprenticeshipLevy: z.boolean().default(false),
+  });
+
+export const employmentCostStaffGroupSchema = z.object({
+  id: z.string().trim().max(40).optional(),
+  label: z.string().trim().max(60).default('Role Group'),
+  grossPay: strictErNiNumField(
+    0,
+    10_000_000,
+    false,
+    'Enter valid salary/pay between £0 and £10,000,000',
+  ),
+  annualBonus: strictErNiOptionalMoneyField(
+    10_000_000,
+    'Enter valid annual bonus between £0 and £10,000,000',
+  ).default(0),
+  employeeCount: strictErNiNumField(
+    1,
+    500,
+    true,
+    'Number of employees must be a whole number between 1 and 500',
+  ).default(1),
+  employmentType: z.enum(['full-time', 'part-time', 'director']).default('full-time'),
+  isDirector: z.boolean().default(false),
+  category: employerNiCategorySchema.default('A'),
+  pensionBasis: z.enum(['qualifying-earnings', 'total-salary']).default('qualifying-earnings'),
+  employerPensionPercent: strictErNiNumField(
+    0,
+    100,
+    false,
+    'Enter employer pension percentage between 0% and 100%',
+  ).default(3),
+  employeePensionPercent: strictErNiNumField(
+    0,
+    100,
+    false,
+    'Enter employee pension percentage between 0% and 100%',
+  ).default(5),
+  usePensionSalarySacrifice: z.boolean().default(false),
+  taxableBenefitsAnnual: strictErNiOptionalMoneyField(
+    10_000_000,
+    'Enter valid annual benefits value between £0 and £10,000,000',
+  ).default(0),
+  nonTaxableOverheadsAnnual: strictErNiOptionalMoneyField(
+    10_000_000,
+    'Enter valid annual overheads value between £0 and £10,000,000',
+  ).default(0),
+});
+
+export const employmentCostSchema = z.object({
+  mode: z.enum(['single', 'workforce']).default('single'),
+  period: niPeriodSchema.default('annual'),
+  staffGroups: z.array(employmentCostStaffGroupSchema).min(1, 'Add at least one staff row').max(10),
+  applyEmploymentAllowance: z.boolean().default(false),
+  isSoleDirectorCompany: z.boolean().default(false),
+  includeApprenticeshipLevy: z.boolean().default(false),
+});
+
 export const takeHomePaySchema = z.object({
   annualSalary: nonNegativeMoney,
   annualBonus: nonNegativeMoney.default(0),
@@ -428,16 +557,134 @@ export const sspSchema = z.object({
   ).default(0),
 });
 
-export const smpSchema = z.object({
-  averageWeeklyEarnings: nonNegativeMoney,
-  weeksOfMaternityLeave: z.coerce.number().int().min(1).max(39).default(39),
-  continuousService26Weeks: z.boolean().default(true),
-});
+function strictSmpNumField(min: number, max: number, integerOnly: boolean, message: string) {
+  return z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message })
+      .refine((n) => Number.isFinite(n) && (!integerOnly || Number.isInteger(n)), message)
+      .min(min, message)
+      .max(max, message),
+  );
+}
+
+function isValidIsoCalendarDate(val: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+  const [y, m, d] = val.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+export const smpSchema = z
+  .object({
+    averageWeeklyEarnings: strictSmpNumField(
+      0,
+      10_000_000,
+      false,
+      'Enter valid earnings between £0 and £10,000,000',
+    ),
+    earningsInputMode: z
+      .enum(['awe', 'eight-week-total', 'monthly-salary', 'annual-salary'])
+      .default('awe'),
+    employmentStatus: z.enum(['employee', 'agency', 'self-employed']).default('employee'),
+    weeksOfMaternityLeave: strictSmpNumField(
+      1,
+      39,
+      true,
+      'Paid SMP weeks must be a whole number between 1 and 39',
+    ).default(39),
+    totalLeaveWeeks: strictSmpNumField(
+      1,
+      52,
+      true,
+      'Total maternity leave must be a whole number between 1 and 52 weeks',
+    ).default(52),
+    continuousService26Weeks: z.boolean().default(true),
+    dueDate: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || isValidIsoCalendarDate(v), 'Enter a valid due date (YYYY-MM-DD)')
+      .optional()
+      .default(''),
+  })
+  .superRefine((data, ctx) => {
+    if (data.totalLeaveWeeks < data.weeksOfMaternityLeave) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['totalLeaveWeeks'],
+        message: 'Total leave weeks cannot be less than paid SMP weeks claimed',
+      });
+    }
+  });
+
+function strictRedundancyNumField(
+  min: number,
+  max: number,
+  integerOnly: boolean,
+  message: string,
+) {
+  return z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message })
+      .refine((n) => Number.isFinite(n) && (!integerOnly || Number.isInteger(n)), message)
+      .min(min, message)
+      .max(max, message),
+  );
+}
+
+function strictRedundancyOptionalMoney(max: number, message: string) {
+  return z.preprocess(
+    (val) => {
+      if (val === undefined || val === null) return 0;
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (trimmed === '') return 0;
+        return Number(trimmed);
+      }
+      return val;
+    },
+    z
+      .number({ message })
+      .refine((n) => Number.isFinite(n), message)
+      .min(0, message)
+      .max(max, message),
+  );
+}
 
 export const redundancySchema = z.object({
-  ageAtDismissal: z.coerce.number().int().min(16).max(90),
-  completeYearsOfService: z.coerce.number().int().min(0).max(60),
-  grossWeeklyPay: nonNegativeMoney,
+  ageAtDismissal: strictRedundancyNumField(
+    16,
+    90,
+    true,
+    'Age at redundancy date must be a whole number between 16 and 90',
+  ),
+  completeYearsOfService: strictRedundancyNumField(
+    0,
+    60,
+    true,
+    'Complete years of continuous service must be a whole number between 0 and 60',
+  ),
+  grossWeeklyPay: strictRedundancyNumField(
+    0,
+    10_000_000,
+    false,
+    'Enter valid gross pay between £0 and £10,000,000',
+  ),
+  payInputMode: z.enum(['weekly', 'twelve-week-total', 'monthly', 'annual']).default('weekly'),
+  jurisdiction: z.enum(['gb', 'ni']).default('gb'),
+  contractualEnhancedPay: strictRedundancyOptionalMoney(
+    10_000_000,
+    'Enter valid enhanced redundancy amount between £0 and £10,000,000',
+  ).default(0),
+  noticePay: strictRedundancyOptionalMoney(
+    10_000_000,
+    'Enter valid notice pay amount between £0 and £10,000,000',
+  ).default(0),
+  holidayPay: strictRedundancyOptionalMoney(
+    10_000_000,
+    'Enter valid accrued holiday pay between £0 and £10,000,000',
+  ).default(0),
 });
 
 function strictNumericPreprocess(val: unknown): unknown {
