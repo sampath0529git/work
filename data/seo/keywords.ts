@@ -386,7 +386,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
   },
 
   // 10. VAT Calculator
-  'vat': {
+  vat: {
     id: 'vat',
     url: '/vat-calculator/',
     pageType: 'calculator',
@@ -403,10 +403,12 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how do i calculate vat from gross',
       'how to calculate vat on gross amount',
     ],
-    seoTitle: 'Online VAT Calculator UK (2026) | Add or Remove 20% VAT',
+    seoTitle: 'Online VAT Calculator UK 2026/27 | Add or Remove VAT',
     metaDescription:
-      'Add or remove UK VAT (20%, 5%, or custom rate) from net or gross amounts instantly, with 2026/27 VAT threshold notes.',
-    h1: 'Online VAT Calculator UK',
+      'Free online VAT calculator UK 2026/27. Calculate VAT from gross or net at 20%, 5% or 0%, use our remove VAT calculator, plus Flat Rate & Margin Schemes.',
+    h1: 'Online VAT Calculator UK (2026/27)',
+    notes:
+      'Full UK VAT calculator covering Add/Remove VAT (20%, 5%, 0%, custom %), VAT fractions (1/6 & 1/21), £90,000 registration / £88,000 deregistration thresholds, Flat Rate Scheme (£150k/£230k), VAT Margin Scheme, and bulk multi-item lines.',
   },
 
   // 11. National Insurance Calculator
@@ -424,12 +426,16 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
     ],
     questionKeywords: [
       'how do you calculate national insurance contributions',
-      'how national insurance calculated',
+      'how is national insurance calculated',
+      'how to calculate national insurance',
+      'how to calculate employers national insurance',
     ],
-    seoTitle: 'Tax & National Insurance Contributions Calculator UK (2026/27)',
+    seoTitle: 'Tax and National Insurance Contributions Calculator 2026/27',
     metaDescription:
-      'Calculate UK Class 1 employee, Class 4 self-employed, and Class 2 National Insurance contributions separately for 2026/27.',
-    h1: 'UK National Insurance Calculator (2026/27)',
+      'Free 2026/27 tax and national insurance contributions calculator for UK Class 1 employee, employer (15% over £5,000), Class 4, Class 2 and Class 3 NI.',
+    h1: 'Tax and National Insurance Contributions Calculator (2026/27)',
+    notes:
+      'Dedicated UK NI calculator covering Class 1 Employee (Cat A–Z), Class 1 Employer (15% / £10,500 Employment Allowance), Class 4/2 Self-Employed, Voluntary Class 3 (£18.40/wk), and Salary Sacrifice NI savings.',
   },
 
   // 12. Employer NI Calculator

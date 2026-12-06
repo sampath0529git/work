@@ -99,7 +99,7 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     vatRatePercent: 20,
   });
 
-  const niEx = calculateClass1EmployeeNi(42_000_00, 'annual', config);
+  const niEx = calculateClass1EmployeeNi(35_000_00, 'annual', config, 'A');
   const erNiEx = calculateClass1EmployerNi(40_000_00, 'annual', 'A', false, config);
   const empCostEx = calculateEmployeePayroll({
     annualGrossSalaryPence: 40_000_00,
@@ -666,37 +666,65 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     vat: {
       id: 'vat',
       intro:
-        'Add or remove UK VAT (20% standard rate, 5% reduced rate, or 0%) from net or gross amounts instantly for 2026/27 invoices and receipts.',
+        'Use our 2026/27 UK online VAT calculator to add VAT to net prices or calculate VAT from gross totals at 20% standard, 5% reduced, 0% zero-rated, or custom rates, plus Flat Rate Scheme, VAT Margin Scheme, and bulk invoice calculations.',
       assumptions: [
-        '2026/27 UK VAT registration threshold is £90,000 rolling 12-month taxable turnover.',
-        'Deregistration threshold is £88,000.',
+        'Uses verified 2026/27 UK VAT rates: 20% standard, 5% reduced, and 0% zero-rated.',
+        '2026/27 UK VAT registration threshold is £90,000 rolling 12-month taxable turnover (or expected to exceed £90,000 in the next 30 days), with an £88,000 deregistration limit.',
+        'Flat Rate Scheme assumes the £150,000 ex-VAT joining limit, £230,000 inc-VAT leaving limit, 16.5% limited-cost trader rule, and optional 1% first-year discount.',
+        'VAT Margin Scheme assesses VAT at rate ÷ (100 + rate) on positive gross profit margins only.',
       ],
       methodology:
-        'To add VAT, Net × (1 + rate) = Gross. To remove VAT from a VAT-inclusive gross total, Net = Gross ÷ (1 + rate), and VAT = Gross − Net.',
-      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+        'Adding VAT computes VAT = Net × (rate ÷ 100) and Gross = Net + VAT. Removing VAT computes Net = Gross ÷ (1 + rate ÷ 100) and VAT = Gross − Net, equivalent to the HMRC gross VAT fraction of 1/6 at 20% and 1/21 at 5%.',
+      roundingPolicy:
+        'All calculations run in integer pence via Decimal.js using half-up rounding to the nearest penny (£0.01).',
       extraSections: [],
       faqs: [
         {
-          question: 'How to calculate VAT from gross amount?',
+          question: 'How to calculate VAT?',
           answer:
-            'For the standard 20% UK VAT rate, divide the gross VAT-inclusive amount by 1.2 to get the net figure, then subtract net from gross to find the VAT. Never multiply gross by 0.8, which understates the net price.',
+            'Multiply your net (ex-VAT) price by the decimal rate—0.20 for the 20% standard rate or 0.05 for the 5% reduced rate—and add that VAT figure to the net price. Zero-rated supplies add 0% VAT, so net and gross stay identical. Every figure rounds half-up to the nearest penny (£0.01) under 2026/27 UK HMRC rules.',
         },
         {
-          question: 'When must a UK business register for VAT in 2026/27?',
+          question: 'How to calculate VAT from gross?',
           answer:
-            'You must register for VAT with HMRC if your taxable turnover over any rolling 12-month period exceeds £90,000, or if you expect it to cross £90,000 in the next 30 days alone. You can also register voluntarily below £90,000.',
+            'Divide the VAT-inclusive gross total by 1 plus the decimal rate—1.20 for 20% VAT or 1.05 for 5% VAT—to find the net amount, then subtract net from gross to isolate the VAT. Equivalently, HMRC’s gross VAT fraction gives VAT directly: Gross ÷ 6 for 20% VAT and Gross ÷ 21 for 5% VAT (never divide 5%-inclusive gross by 20).',
+        },
+        {
+          question: 'How do I calculate VAT?',
+          answer:
+            'Choose whether you want to add VAT to a net quote or remove VAT from a gross receipt, select 20%, 5%, 0%, or a custom percentage, and enter your pound amount. For Flat Rate Scheme businesses (turnover up to £150,000 excl. VAT), switch to Flat Rate mode to apply your sector rate (such as 14.5% for IT consultancy or 16.5% limited cost) against gross sales.',
+        },
+        {
+          question: 'How do I calculate VAT from gross?',
+          answer:
+            'Use our remove VAT calculator direction above to split any VAT-inclusive invoice accurately without undercharging net revenue. For example, on a £1,200.00 gross bill at 20%, £1,200 ÷ 1.20 = £1,000.00 net and £200.00 VAT (£1,200 ÷ 6); never multiply £1,200 by 0.80, which mistakenly gives £960.00.',
+        },
+        {
+          question: 'How to calculate VAT on gross amount?',
+          answer:
+            'Apply the exact fraction rate ÷ (100 + rate) directly to the VAT-inclusive gross figure—that is 1/6 of gross at 20% VAT and 1/21 of gross at 5% VAT (for example, £1,050 ÷ 21 = £50.00 VAT and £1,000.00 net). If you sell eligible second-hand goods under the HMRC VAT Margin Scheme, apply 1/6 only to your positive profit margin (selling price minus purchase price).',
         },
       ],
       officialSources: [
-        { label: 'GOV.UK: VAT rates and thresholds', url: 'https://www.gov.uk/vat-rates' },
+        { label: 'GOV.UK: VAT rates', url: 'https://www.gov.uk/vat-rates' },
+        {
+          label: 'GOV.UK: Rates of VAT on different goods and services',
+          url: 'https://www.gov.uk/guidance/rates-of-vat-on-different-goods-and-services',
+        },
+        { label: 'GOV.UK: Register for VAT', url: 'https://www.gov.uk/register-for-vat' },
+        {
+          label: 'GOV.UK: VAT Flat Rate Scheme',
+          url: 'https://www.gov.uk/vat-flat-rate-scheme',
+        },
+        { label: 'GOV.UK: VAT Margin Schemes', url: 'https://www.gov.uk/vat-margin-schemes' },
       ],
       workedExample: {
         title: 'Worked Example: Removing 20% VAT from £1,200 Gross',
         scenario: 'VAT-inclusive invoice of £1,200.00 at 20% standard rate.',
         rows: [
           { label: 'Gross total', value: formatPenceAsGbp(vatEx.grossAmountPence) },
-          { label: 'Net amount (£1,200 ÷ 1.2)', value: formatPenceAsGbp(vatEx.netAmountPence) },
-          { label: 'VAT element (20%)', value: formatPenceAsGbp(vatEx.vatAmountPence) },
+          { label: 'Net amount (£1,200 ÷ 1.20)', value: formatPenceAsGbp(vatEx.netAmountPence) },
+          { label: 'VAT element (20% = 1/6 gross)', value: formatPenceAsGbp(vatEx.vatAmountPence) },
         ],
         conclusion: `Removing 20% VAT from £1,200.00 leaves ${formatPenceAsGbp(vatEx.netAmountPence)} net and ${formatPenceAsGbp(vatEx.vatAmountPence)} VAT.`,
       },
@@ -705,39 +733,87 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     'national-insurance': {
       id: 'national-insurance',
       intro:
-        'Calculate 2026/27 UK National Insurance contributions with Class 1 employee (PAYE) and Class 4 / Class 2 self-employed rules clearly separated.',
+        'Use our 2026/27 tax and national insurance contributions calculator to calculate Class 1 Employee NI across category letters A–Z, Class 1 Employer NI (15% over £5,000 with the £10,500 Employment Allowance), Self-Employed Class 4 & Class 2 NI, Voluntary Class 3 NI (£18.40/week), and salary sacrifice NI savings.',
       assumptions: [
-        'Employee Class 1 assumes Category A (8% £12,570–£50,270; 2% above £50,270).',
-        'Self-employed Class 4 applies 6% (£12,570–£50,270) and 2% above £50,270.',
+        'Employee Class 1 applies 8% between £12,570 and £50,270 and 2% above £50,270 under Category A (with B, C, H, J, M, V, and Z supported).',
+        'Employer Class 1 applies 15% above the £5,000 Secondary Threshold (£50,270 UST for Categories H, M, V, Z), with optional £10,500 annual Employment Allowance.',
+        'Self-employed Class 4 applies 6% (£12,570–£50,270) and 2% above £50,270; compulsory Class 2 is abolished with automatic £0 credit at £7,105+ or optional £3.65/week below.',
+        'Voluntary Class 3 NI is £18.40/week (£956.80 for 52 weeks) for 2026/27.',
       ],
       methodology:
-        'Employee Class 1 NI is assessed per pay period using official weekly, monthly, or annual thresholds. Self-employed Class 4 NI is assessed on annual taxable profits.',
-      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+        'Employee and Employer Class 1 NI are calculated per pay period (annual, monthly, 2-weekly, or weekly) on pay after contractual salary sacrifice, using exact 2026/27 HMRC thresholds. Self-employed Class 4 and Class 2 NI run on annual taxable profits after allowable expenses or the £1,000 Trading Allowance.',
+      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01) using integer-pence Decimal.js arithmetic.',
       extraSections: [],
       faqs: [
         {
-          question: 'How is National Insurance calculated in the UK?',
+          question: 'How is National Insurance calculated?',
           answer:
-            'PAYE employees pay Class 1 NI per pay period at 8% on earnings between £12,570 and £50,270 (annual equivalent) and 2% above. Self-employed workers pay Class 4 NI on annual profits at 6% and 2% above the same thresholds.',
+            'PAYE employees pay Class 1 National Insurance per pay period at 8% on earnings between £12,570 and £50,270 (£1,048–£4,189/month) and 2% above £50,270 under standard Category A. Self-employed sole traders pay Class 4 NI on annual taxable profits at 6% between £12,570 and £50,270 and 2% above.',
         },
         {
-          question: 'Do Scottish taxpayers pay different National Insurance rates?',
+          question: 'How do you calculate National Insurance contributions?',
           answer:
-            'No. While Scottish Income Tax uses different bands and rates, National Insurance is reserved UK-wide—employees and self-employed workers in Scotland pay identical Class 1, Class 2, and Class 4 NI thresholds and rates as the rest of the UK.',
+            'Select your employment status, pay frequency (weekly, 2-weekly, monthly, or annual), and NI category letter. Subtract the relevant NI-free threshold from gross pay after any salary sacrifice, apply your category band rates, and compare per-period and annualised totals.',
+        },
+        {
+          question: 'How to calculate National Insurance on UK salary and self-employed profits?',
+          answer:
+            'On a £35,000 PAYE salary under Category A, subtract the £12,570 Primary Threshold (£22,430) and multiply by 8% to get £1,794.40/year (£149.53/month). On £35,000 self-employed profit, subtract £12,570 (£22,430) and multiply by 6% Class 4 NI to get £1,345.80/year.',
+        },
+        {
+          question: 'How to calculate employers National Insurance and use the £10,500 Employment Allowance?',
+          answer:
+            'Under 2026/27 HMRC rules, employers pay 15% Secondary Class 1 NI on gross employee pay above £5,000/year (£417/month, £96/week) for Category A staff. Eligible employers can offset up to £10,500/year across total payroll, while Categories M (under 21), H (apprentice under 25), and V (veteran year 1) are 0% up to £50,270.',
+        },
+        {
+          question: 'What are the 2026/27 National Insurance thresholds and category letters?',
+          answer:
+            'Key 2026/27 annual thresholds are £6,708 Lower Earnings Limit, £12,570 Primary Threshold / Class 4 LPL, £5,000 Employer Secondary Threshold, £7,105 Class 2 Small Profits Threshold, and £50,270 Upper Earnings Limit. Category letters adjust rates for over-State-Pension-age staff (C: 0%), deferments (J/Z: 2%), reduced-rate elections (B: 1.85%), and employer reliefs (H/M/V).',
+        },
+        {
+          question: 'What is the difference between Class 1, Class 2, Class 3, and Class 4 National Insurance?',
+          answer:
+            'Class 1 is paid by PAYE employees and their employers via payroll. Class 4 is profit-based NI for self-employed workers, compulsory Class 2 is abolished (with automatic £0 credit at £7,105+ or £3.65/week voluntary below), and Class 3 (£18.40/week) lets individuals fill voluntary State Pension gaps.',
+        },
+        {
+          question: 'Can salary sacrifice reduce Employee and Employer National Insurance?',
+          answer:
+            'Yes. Because contractual salary sacrifice reduces gross contractual pay before NI is assessed, employees save 8% (or 2% above £50,270) Class 1 NI while employers save 15% Secondary NI on the sacrificed amount, provided pay remains at or above the April 2026 £12.71/hour National Living Wage.',
         },
       ],
       officialSources: [
-        { label: 'GOV.UK: National Insurance rates', url: 'https://www.gov.uk/national-insurance-rates-letters' },
+        {
+          label: 'GOV.UK: Work out an employee’s National Insurance contributions',
+          url: 'https://www.gov.uk/guidance/work-out-an-employees-national-insurance-contributions',
+        },
+        {
+          label: 'GOV.UK: National Insurance rates and letters',
+          url: 'https://www.gov.uk/national-insurance-rates-letters',
+        },
+        {
+          label: 'GOV.UK: Rates and thresholds for employers 2026 to 2027',
+          url: 'https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027',
+        },
+        {
+          label: 'GOV.UK: Self-employed National Insurance rates',
+          url: 'https://www.gov.uk/self-employed-national-insurance-rates',
+        },
+        {
+          label: 'GOV.UK: Voluntary National Insurance contributions',
+          url: 'https://www.gov.uk/voluntary-national-insurance-contributions',
+        },
       ],
       workedExample: {
-        title: 'Worked Example: £42,000 Employee Class 1 NI (Category A)',
-        scenario: 'Annual PAYE salary of £42,000, Category A.',
+        title: 'Worked Example: £35,000 Employee Class 1 NI (Category A)',
+        scenario: 'Annual PAYE salary of £35,000, Category A, 2026/27 tax year.',
         rows: [
-          { label: 'Earnings in 8% band (£42,000 − £12,570)', value: formatPenceAsGbp(niEx.mainBandPence) },
+          { label: 'Gross annual salary', value: formatPenceAsGbp(35_000_00) },
+          { label: 'NI-free Primary Threshold', value: formatPenceAsGbp(12_570_00) },
+          { label: 'Earnings in 8% band (£35,000 − £12,570)', value: formatPenceAsGbp(niEx.mainBandPence) },
           { label: 'Annual Class 1 Employee NI due', value: formatPenceAsGbp(niEx.periodNiPence) },
-          { label: 'Monthly Class 1 Employee NI', value: formatPenceAsGbp(Math.round(niEx.periodNiPence / 12)) },
+          { label: 'Monthly Class 1 Employee NI', value: formatPenceAsGbp(niEx.monthlyEquivalentNiPence) },
         ],
-        conclusion: `Annual employee Class 1 NI is ${formatPenceAsGbp(niEx.periodNiPence)} (${formatPenceAsGbp(Math.round(niEx.periodNiPence / 12))}/month).`,
+        conclusion: `Annual employee Class 1 NI on £35,000 is ${formatPenceAsGbp(niEx.periodNiPence)} (${formatPenceAsGbp(niEx.monthlyEquivalentNiPence)}/month).`,
       },
     },
 

@@ -42,20 +42,26 @@ export interface DividendAndSavingsConfig {
 export interface EmployeeNiConfig {
   lowerEarningsLimitAnnualPence: number;
   lowerEarningsLimitWeeklyPence: number;
+  lowerEarningsLimitFortnightlyPence: number;
   lowerEarningsLimitMonthlyPence: number;
   primaryThresholdAnnualPence: number;
   upperEarningsLimitAnnualPence: number;
   primaryThresholdWeeklyPence: number;
   upperEarningsLimitWeeklyPence: number;
+  primaryThresholdFortnightlyPence: number;
+  upperEarningsLimitFortnightlyPence: number;
   primaryThresholdMonthlyPence: number;
   upperEarningsLimitMonthlyPence: number;
   mainRate: number;
   upperRate: number;
+  categoryBMainRate: number;
+  categoryJDeferredRate: number;
 }
 
 export interface EmployerNiConfig {
   secondaryThresholdAnnualPence: number;
   secondaryThresholdWeeklyPence: number;
+  secondaryThresholdFortnightlyPence: number;
   secondaryThresholdMonthlyPence: number;
   rate: number;
   under21UpperSecondaryThresholdAnnualPence: number;
@@ -72,6 +78,8 @@ export interface SelfEmployedNiConfig {
   class2SmallProfitsThresholdPence: number;
   class2WeeklyRatePence: number;
   class2Mandatory: boolean;
+  class3WeeklyRatePence: number;
+  tradingAllowanceAnnualPence: number;
 }
 
 export interface StudentLoanPlanConfig {
@@ -133,6 +141,10 @@ export interface VatConfig {
   zeroRate: number;
   registrationThresholdPence: number;
   deregistrationThresholdPence: number;
+  flatRateJoinLimitExVatPence: number;
+  flatRateLeaveLimitIncVatPence: number;
+  flatRateFirstYearDiscountPercent: number;
+  flatRateLimitedCostPercent: number;
 }
 
 export interface EvBikConfig {

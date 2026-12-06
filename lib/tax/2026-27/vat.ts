@@ -6,6 +6,10 @@ export const VAT_2026_27: VatConfig = {
   zeroRate: 0,
   registrationThresholdPence: 90_000_00,
   deregistrationThresholdPence: 88_000_00,
+  flatRateJoinLimitExVatPence: 150_000_00,
+  flatRateLeaveLimitIncVatPence: 230_000_00,
+  flatRateFirstYearDiscountPercent: 1,
+  flatRateLimitedCostPercent: 16.5,
 };
 
 export const NHS_PAY_POINTS_ENGLAND_2026_27: NhsPayPoint[] = [

@@ -13,7 +13,89 @@ export const pensionMethodSchema = z.enum([
   'net-pay',
   'relief-at-source',
 ]);
-export const employerNiCategorySchema = z.enum(['A', 'M', 'H', 'V']);
+export const employerNiCategorySchema = z.enum(['A', 'B', 'C', 'H', 'J', 'M', 'V', 'Z']);
+export const niCategorySchema = employerNiCategorySchema;
+export const niPeriodSchema = z.enum(['annual', 'monthly', 'fortnightly', 'weekly']);
+export const niCalculationModeSchema = z.enum([
+  'employee',
+  'employer',
+  'self-employed',
+  'voluntary',
+]);
+
+const niMoneyField = z.preprocess(
+  (val) => {
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed === '') return NaN;
+      return Number(trimmed);
+    }
+    return val;
+  },
+  z
+    .number({ message: 'Enter a valid amount between £0 and £999,999' })
+    .refine((n) => Number.isFinite(n), 'Enter a valid amount between £0 and £999,999')
+    .min(0, 'Amount cannot be negative')
+    .max(999_999, 'Amount must be £999,999 or less'),
+);
+
+const niOptionalMoneyField = z.preprocess(
+  (val) => {
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed === '') return 0;
+      return Number(trimmed);
+    }
+    if (val === undefined || val === null) return 0;
+    return val;
+  },
+  z
+    .number({ message: 'Enter a valid amount between £0 and £999,999' })
+    .refine((n) => Number.isFinite(n), 'Enter a valid amount between £0 and £999,999')
+    .min(0, 'Amount cannot be negative')
+    .max(999_999, 'Amount must be £999,999 or less'),
+);
+
+export const nationalInsuranceSchema = z
+  .object({
+    mode: niCalculationModeSchema.default('employee'),
+    period: niPeriodSchema.default('annual'),
+    grossAmount: niMoneyField,
+    category: niCategorySchema.default('A'),
+    salarySacrifice: niOptionalMoneyField.default(0),
+    applyEmploymentAllowance: z.boolean().default(false),
+    selfEmployedInputBasis: z.enum(['profit', 'turnover']).default('profit'),
+    allowableExpenses: niOptionalMoneyField.default(0),
+    useTradingAllowance: z.boolean().default(true),
+    includeVoluntaryClass2: z.boolean().default(false),
+    voluntaryClass3Weeks: z.preprocess(
+      (val) => {
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          if (trimmed === '') return NaN;
+          return Number(trimmed);
+        }
+        return val;
+      },
+      z
+        .number({ message: 'Enter a whole number of weeks from 0 to 52' })
+        .int('Weeks must be a whole number')
+        .min(0, 'Weeks must be between 0 and 52')
+        .max(52, 'Maximum 52 qualifying weeks in one tax year'),
+    ),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      (data.mode === 'employee' || data.mode === 'employer') &&
+      data.salarySacrifice > data.grossAmount
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['salarySacrifice'],
+        message: 'Salary sacrifice cannot exceed gross pay',
+      });
+    }
+  });
 
 export const takeHomePaySchema = z.object({
   annualSalary: nonNegativeMoney,
@@ -125,10 +207,63 @@ export const selfEmployedSchema = z.object({
   hasPostgradLoan: z.boolean().default(false),
 });
 
+const vatMoneyField = z.preprocess(
+  (val) => {
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed === '') return NaN;
+      return Number(trimmed);
+    }
+    return val;
+  },
+  z
+    .number({ message: 'Enter a valid amount between £0 and £999,999,999.99' })
+    .refine((n) => Number.isFinite(n), 'Enter a valid amount between £0 and £999,999,999.99')
+    .min(0, 'Amount cannot be negative')
+    .max(999_999_999.99, 'Amount must be £999,999,999.99 or less'),
+);
+
+const vatRateField = z.preprocess(
+  (val) => {
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed === '') return NaN;
+      return Number(trimmed);
+    }
+    return val;
+  },
+  z
+    .number({ message: 'Enter a VAT rate between 0% and 100%' })
+    .refine((n) => Number.isFinite(n), 'Enter a VAT rate between 0% and 100%')
+    .min(0, 'VAT rate cannot be negative')
+    .max(100, 'VAT rate cannot exceed 100%'),
+);
+
 export const vatSchema = z.object({
-  amount: nonNegativeMoney,
+  amount: vatMoneyField,
   operation: z.enum(['add', 'remove']).default('add'),
-  vatRatePercent: z.coerce.number().min(0).max(100).default(20),
+  vatRatePercent: vatRateField.default(20),
+});
+
+export const vatFlatRateSchema = z.object({
+  turnover: vatMoneyField,
+  turnoverIsInclusive: z.boolean().default(true),
+  customerVatRatePercent: vatRateField.default(20),
+  flatRatePercent: vatRateField.default(14.5),
+  applyFirstYearDiscount: z.boolean().default(false),
+});
+
+export const vatMarginSchema = z.object({
+  sellingPrice: vatMoneyField,
+  purchasePrice: vatMoneyField,
+  vatRatePercent: vatRateField.default(20),
+});
+
+export const vatBulkLineSchema = z.object({
+  label: z.string().trim().max(80).default('Line item'),
+  amount: vatMoneyField,
+  operation: z.enum(['add', 'remove']).default('add'),
+  vatRatePercent: vatRateField.default(20),
 });
 
 export const annualLeaveSchema = z.object({
