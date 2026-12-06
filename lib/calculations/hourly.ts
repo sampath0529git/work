@@ -2,7 +2,7 @@ import Decimal from 'decimal.js';
 import { getTaxYearConfig } from '@/lib/tax/registry';
 import type { TaxYearId, UkTaxRegion } from '@/lib/tax/types';
 import { roundHalfUpPence } from '@/lib/formatting/money';
-import { MINIMUM_WAGE } from '@/lib/wage/config';
+import { HOLIDAY_ACCRUAL, MINIMUM_WAGE } from '@/lib/wage/config';
 import {
   calculateEmployeePayroll,
   type PensionContributionMethod,
@@ -431,13 +431,41 @@ export function calculatePartTimeSalary(input: PartTimeSalaryInput): PartTimeSal
   };
 }
 
+export type OvertimePeriod = 'one-off' | 'weekly' | 'monthly';
+export type OvertimeBasePayMode = 'hourly' | 'salary';
+
+export interface OvertimeEntryInput {
+  label?: string;
+  hours: number;
+  multiplier: number;
+}
+
+export interface OvertimeEntryResult {
+  label: string;
+  hours: number;
+  multiplier: number;
+  overtimeHourlyRatePence: number;
+  grossPayPence: number;
+}
+
 export interface OvertimeInput {
   baseHourlyRatePence: number;
+  basePayMode?: OvertimeBasePayMode;
   regularAnnualSalaryPence?: number;
+  normalHoursPerWeek?: number;
+  daysPerWeek?: number;
   overtimeHours: number;
   multiplier: number; // e.g. 1.5
+  entries?: OvertimeEntryInput[];
+  period?: OvertimePeriod;
   includeEstimatedTaxImpact: boolean;
   region: UkTaxRegion;
+  taxCode?: string;
+  pensionMethod?: PensionContributionMethod;
+  employeePensionPercent?: number;
+  undergradPlan?: UndergraduatePlan;
+  hasPostgradLoan?: boolean;
+  ageBand?: HourlyAgeBand;
   taxYearId?: TaxYearId;
 }
 
@@ -446,59 +474,408 @@ export interface OvertimeResult {
   grossOvertimePayPence: number;
   estimatedExtraTaxPence: number;
   estimatedExtraNiPence: number;
+  estimatedExtraStudentLoanPence: number;
+  estimatedExtraPensionOutOfPocketPence: number;
   estimatedNetOvertimePayPence: number;
+  basePayMode: OvertimeBasePayMode;
+  effectiveBaseHourlyRatePence: number;
+  period: OvertimePeriod;
+  normalHoursInPeriod: number;
+  totalOvertimeHours: number;
+  totalHoursInPeriod: number;
+  normalGrossPayInPeriodPence: number;
+  totalGrossPayInPeriodPence: number;
+  normalNetPayInPeriodPence: number;
+  totalNetPayInPeriodPence: number;
+  averageHourlyRatePence: number;
+  statutoryMinimumRatePence: number;
+  nmwDifferencePence: number;
+  belowBaseMinimumWage: boolean;
+  belowAverageMinimumWage: boolean;
+  holidayAccrualEstimatePence: number;
+  annualised: {
+    grossOvertimePence: number;
+    totalGrossBeforePence: number;
+    totalGrossAfterPence: number;
+    extraTaxPence: number;
+    extraNiPence: number;
+    extraStudentLoanPence: number;
+    extraPensionOutOfPocketPence: number;
+    netOvertimePence: number;
+    totalNetAfterPence: number;
+  };
+  monthlyEquivalent: {
+    totalGrossPence: number;
+    totalNetPence: number;
+    grossOvertimePence: number;
+    netOvertimePence: number;
+  };
+  weeklyEquivalent: {
+    totalGrossPence: number;
+    totalNetPence: number;
+    grossOvertimePence: number;
+    netOvertimePence: number;
+  };
+  dailyEquivalent: {
+    totalGrossPence: number;
+    totalNetPence: number;
+  };
+  entriesBreakdown: OvertimeEntryResult[];
+  marginalRateOnOvertime: number;
+  taxCodeUsed: string;
+  effectiveRegion: UkTaxRegion;
+  ageBand: HourlyAgeBand;
+  warnings: string[];
 }
 
 export function calculateOvertimePay(input: OvertimeInput): OvertimeResult {
-  const baseRate = Math.max(0, Math.round(input.baseHourlyRatePence));
-  const overtimeHours = Math.max(0, input.overtimeHours);
-  const multiplier = Math.max(0, input.multiplier);
+  const taxYearId = input.taxYearId ?? '2026-27';
+  const config = getTaxYearConfig(taxYearId);
+  const basePayMode: OvertimeBasePayMode = input.basePayMode ?? 'hourly';
+  const period: OvertimePeriod = input.period ?? 'one-off';
+  const normalHoursPerWeek = Math.max(0, Math.min(168, input.normalHoursPerWeek ?? 37.5));
+  const daysPerWeek =
+    input.daysPerWeek !== undefined && Number.isFinite(input.daysPerWeek) && input.daysPerWeek > 0
+      ? Math.min(7, input.daysPerWeek)
+      : 5;
+  const ageBand: HourlyAgeBand = input.ageBand ?? '21plus';
+  const regularAnnualInputPence = Math.max(0, Math.round(input.regularAnnualSalaryPence ?? 0));
 
-  const overtimeHourlyRatePence = roundHalfUpPence(new Decimal(baseRate).mul(multiplier));
-  const grossOvertimePayPence = roundHalfUpPence(
-    new Decimal(overtimeHourlyRatePence).mul(overtimeHours),
+  const effectiveBaseHourlyRatePence =
+    basePayMode === 'salary'
+      ? normalHoursPerWeek > 0
+        ? roundHalfUpPence(
+            new Decimal(regularAnnualInputPence).div(new Decimal(normalHoursPerWeek).mul(52)),
+          )
+        : 0
+      : Math.max(0, Math.round(input.baseHourlyRatePence));
+
+  const rawEntries: OvertimeEntryInput[] =
+    input.entries && input.entries.length > 0
+      ? input.entries
+      : [
+          {
+            label: `Overtime (${input.multiplier}x)`,
+            hours: input.overtimeHours,
+            multiplier: input.multiplier,
+          },
+        ];
+
+  const entriesBreakdown: OvertimeEntryResult[] = rawEntries.map((entry, idx) => {
+    const cleanHours = Number.isFinite(entry.hours) ? Math.max(0, entry.hours) : 0;
+    const cleanMultiplier = Number.isFinite(entry.multiplier) ? Math.max(0, entry.multiplier) : 0;
+    const rowHourlyRatePence = roundHalfUpPence(
+      new Decimal(effectiveBaseHourlyRatePence).mul(cleanMultiplier),
+    );
+    const rowGrossPayPence = roundHalfUpPence(new Decimal(rowHourlyRatePence).mul(cleanHours));
+    return {
+      label: entry.label?.trim() || `Overtime row ${idx + 1} (${cleanMultiplier}x)`,
+      hours: cleanHours,
+      multiplier: cleanMultiplier,
+      overtimeHourlyRatePence: rowHourlyRatePence,
+      grossPayPence: rowGrossPayPence,
+    };
+  });
+
+  const totalOvertimeHours = entriesBreakdown.reduce((sum, item) => sum + item.hours, 0);
+  const grossOvertimePayPence = entriesBreakdown.reduce((sum, item) => sum + item.grossPayPence, 0);
+
+  const overtimeHourlyRatePence =
+    entriesBreakdown.length === 1
+      ? entriesBreakdown[0].overtimeHourlyRatePence
+      : totalOvertimeHours > 0
+        ? roundHalfUpPence(new Decimal(grossOvertimePayPence).div(totalOvertimeHours))
+        : roundHalfUpPence(new Decimal(effectiveBaseHourlyRatePence).mul(Math.max(0, input.multiplier)));
+
+  const periodFactor = period === 'weekly' ? 52 : period === 'monthly' ? 12 : 1;
+  const annualisedOvertimeGrossPence = roundHalfUpPence(
+    new Decimal(grossOvertimePayPence).mul(periodFactor),
   );
 
+  // Regular annual pay baseline for marginal tax / NI / student loan bands
+  const baseAnnualSalaryPence =
+    input.regularAnnualSalaryPence !== undefined
+      ? regularAnnualInputPence
+      : roundHalfUpPence(
+          new Decimal(effectiveBaseHourlyRatePence).mul(normalHoursPerWeek).mul(52),
+        );
+
+  const normalHoursInPeriod =
+    period === 'weekly'
+      ? normalHoursPerWeek
+      : period === 'monthly'
+        ? new Decimal(normalHoursPerWeek).mul(52).div(12).toNumber()
+        : normalHoursPerWeek;
+
+  const normalGrossPayInPeriodPence =
+    period === 'weekly'
+      ? basePayMode === 'salary'
+        ? roundHalfUpPence(new Decimal(baseAnnualSalaryPence).div(52))
+        : roundHalfUpPence(new Decimal(effectiveBaseHourlyRatePence).mul(normalHoursPerWeek))
+      : period === 'monthly'
+        ? basePayMode === 'salary'
+          ? roundHalfUpPence(new Decimal(baseAnnualSalaryPence).div(12))
+          : roundHalfUpPence(
+              new Decimal(effectiveBaseHourlyRatePence).mul(normalHoursPerWeek).mul(52).div(12),
+            )
+        : basePayMode === 'salary'
+          ? roundHalfUpPence(new Decimal(baseAnnualSalaryPence).div(52))
+          : roundHalfUpPence(new Decimal(effectiveBaseHourlyRatePence).mul(normalHoursPerWeek));
+
+  const totalHoursInPeriod = normalHoursInPeriod + totalOvertimeHours;
+  const totalGrossPayInPeriodPence = normalGrossPayInPeriodPence + grossOvertimePayPence;
+
+  const pensionMethod: PensionContributionMethod = input.pensionMethod ?? 'none';
+  const employeePensionPercent = Math.max(0, Math.min(100, input.employeePensionPercent ?? 0));
+  const undergradPlan: UndergraduatePlan = input.undergradPlan ?? 'none';
+  const hasPostgradLoan = Boolean(input.hasPostgradLoan);
+
+  const holidayAccrualEstimatePence = roundHalfUpPence(
+    new Decimal(grossOvertimePayPence).mul(HOLIDAY_ACCRUAL),
+  );
+
+  const statutoryMinimumRatePence = getStatutoryMinPenceForAge(ageBand, config);
+  const averageHourlyRatePence =
+    totalHoursInPeriod > 0
+      ? roundHalfUpPence(new Decimal(totalGrossPayInPeriodPence).div(totalHoursInPeriod))
+      : 0;
+  const nmwReferencePence =
+    averageHourlyRatePence > 0 ? averageHourlyRatePence : effectiveBaseHourlyRatePence;
+  const nmwDifferencePence = nmwReferencePence - statutoryMinimumRatePence;
+  const belowBaseMinimumWage =
+    effectiveBaseHourlyRatePence > 0 && effectiveBaseHourlyRatePence < statutoryMinimumRatePence;
+  const belowAverageMinimumWage =
+    averageHourlyRatePence > 0 && averageHourlyRatePence < statutoryMinimumRatePence;
+
   if (!input.includeEstimatedTaxImpact || grossOvertimePayPence === 0) {
+    const annualisedGrossTotal = baseAnnualSalaryPence + annualisedOvertimeGrossPence;
+    const weeklyGrossEquiv =
+      period === 'weekly'
+        ? totalGrossPayInPeriodPence
+        : roundHalfUpPence(new Decimal(annualisedGrossTotal).div(52));
+    const monthlyGrossEquiv =
+      period === 'monthly'
+        ? totalGrossPayInPeriodPence
+        : roundHalfUpPence(new Decimal(annualisedGrossTotal).div(12));
+
     return {
       overtimeHourlyRatePence,
       grossOvertimePayPence,
       estimatedExtraTaxPence: 0,
       estimatedExtraNiPence: 0,
+      estimatedExtraStudentLoanPence: 0,
+      estimatedExtraPensionOutOfPocketPence: 0,
       estimatedNetOvertimePayPence: grossOvertimePayPence,
+      basePayMode,
+      effectiveBaseHourlyRatePence,
+      period,
+      normalHoursInPeriod,
+      totalOvertimeHours,
+      totalHoursInPeriod,
+      normalGrossPayInPeriodPence,
+      totalGrossPayInPeriodPence,
+      normalNetPayInPeriodPence: normalGrossPayInPeriodPence,
+      totalNetPayInPeriodPence: totalGrossPayInPeriodPence,
+      averageHourlyRatePence,
+      statutoryMinimumRatePence,
+      nmwDifferencePence,
+      belowBaseMinimumWage,
+      belowAverageMinimumWage,
+      holidayAccrualEstimatePence,
+      annualised: {
+        grossOvertimePence: annualisedOvertimeGrossPence,
+        totalGrossBeforePence: baseAnnualSalaryPence,
+        totalGrossAfterPence: annualisedGrossTotal,
+        extraTaxPence: 0,
+        extraNiPence: 0,
+        extraStudentLoanPence: 0,
+        extraPensionOutOfPocketPence: 0,
+        netOvertimePence: annualisedOvertimeGrossPence,
+        totalNetAfterPence: annualisedGrossTotal,
+      },
+      monthlyEquivalent: {
+        totalGrossPence: monthlyGrossEquiv,
+        totalNetPence: monthlyGrossEquiv,
+        grossOvertimePence:
+          period === 'monthly'
+            ? grossOvertimePayPence
+            : roundHalfUpPence(new Decimal(annualisedOvertimeGrossPence).div(12)),
+        netOvertimePence:
+          period === 'monthly'
+            ? grossOvertimePayPence
+            : roundHalfUpPence(new Decimal(annualisedOvertimeGrossPence).div(12)),
+      },
+      weeklyEquivalent: {
+        totalGrossPence: weeklyGrossEquiv,
+        totalNetPence: weeklyGrossEquiv,
+        grossOvertimePence:
+          period === 'weekly'
+            ? grossOvertimePayPence
+            : roundHalfUpPence(new Decimal(annualisedOvertimeGrossPence).div(52)),
+        netOvertimePence:
+          period === 'weekly'
+            ? grossOvertimePayPence
+            : roundHalfUpPence(new Decimal(annualisedOvertimeGrossPence).div(52)),
+      },
+      dailyEquivalent: {
+        totalGrossPence: roundHalfUpPence(new Decimal(weeklyGrossEquiv).div(daysPerWeek)),
+        totalNetPence: roundHalfUpPence(new Decimal(weeklyGrossEquiv).div(daysPerWeek)),
+      },
+      entriesBreakdown,
+      marginalRateOnOvertime: 0,
+      taxCodeUsed: input.taxCode?.trim() || config.personalAllowance.defaultTaxCode,
+      effectiveRegion: input.region,
+      ageBand,
+      warnings: [],
     };
   }
 
-  const baseSalary = Math.max(0, Math.round(input.regularAnnualSalaryPence ?? 0));
   const before = calculateEmployeePayroll({
-    taxYearId: input.taxYearId,
-    annualGrossSalaryPence: baseSalary,
+    taxYearId,
+    annualGrossSalaryPence: baseAnnualSalaryPence,
     region: input.region,
-  });
-  const after = calculateEmployeePayroll({
-    taxYearId: input.taxYearId,
-    annualGrossSalaryPence: baseSalary,
-    annualBonusOrOvertimePence: grossOvertimePayPence,
-    region: input.region,
+    taxCode: input.taxCode,
+    pensionMethod,
+    employeePensionPercent,
+    undergradPlan,
+    hasPostgradLoan,
   });
 
-  const estimatedExtraTaxPence = Math.max(
+  const after = calculateEmployeePayroll({
+    taxYearId,
+    annualGrossSalaryPence: baseAnnualSalaryPence,
+    annualBonusOrOvertimePence: annualisedOvertimeGrossPence,
+    region: input.region,
+    taxCode: input.taxCode,
+    pensionMethod,
+    employeePensionPercent,
+    undergradPlan,
+    hasPostgradLoan,
+  });
+
+  const annualExtraTaxPence = Math.max(0, after.incomeTaxAnnualPence - before.incomeTaxAnnualPence);
+  const annualExtraNiPence = Math.max(0, after.employeeNiAnnualPence - before.employeeNiAnnualPence);
+  const annualExtraStudentLoanPence = Math.max(
     0,
-    after.incomeTaxAnnualPence - before.incomeTaxAnnualPence,
+    after.studentLoanAnnualPence - before.studentLoanAnnualPence,
   );
-  const estimatedExtraNiPence = Math.max(
+  const annualExtraPensionOutOfPocketPence = Math.max(
     0,
-    after.employeeNiAnnualPence - before.employeeNiAnnualPence,
+    after.employeePensionNetOutOfPocketPence - before.employeePensionNetOutOfPocketPence,
   );
+  const annualNetOvertimePence = Math.max(
+    0,
+    annualisedOvertimeGrossPence -
+      annualExtraTaxPence -
+      annualExtraNiPence -
+      annualExtraStudentLoanPence -
+      annualExtraPensionOutOfPocketPence,
+  );
+
+  const estimatedExtraTaxPence =
+    periodFactor === 1
+      ? annualExtraTaxPence
+      : roundHalfUpPence(new Decimal(annualExtraTaxPence).div(periodFactor));
+  const estimatedExtraNiPence =
+    periodFactor === 1
+      ? annualExtraNiPence
+      : roundHalfUpPence(new Decimal(annualExtraNiPence).div(periodFactor));
+  const estimatedExtraStudentLoanPence =
+    periodFactor === 1
+      ? annualExtraStudentLoanPence
+      : roundHalfUpPence(new Decimal(annualExtraStudentLoanPence).div(periodFactor));
+  const estimatedExtraPensionOutOfPocketPence =
+    periodFactor === 1
+      ? annualExtraPensionOutOfPocketPence
+      : roundHalfUpPence(new Decimal(annualExtraPensionOutOfPocketPence).div(periodFactor));
+
+  const estimatedNetOvertimePayPence = Math.max(
+    0,
+    grossOvertimePayPence -
+      estimatedExtraTaxPence -
+      estimatedExtraNiPence -
+      estimatedExtraStudentLoanPence -
+      estimatedExtraPensionOutOfPocketPence,
+  );
+
+  const normalNetPayInPeriodPence =
+    period === 'weekly'
+      ? before.weekly.netTakeHomePence
+      : period === 'monthly'
+        ? before.monthly.netTakeHomePence
+        : before.weekly.netTakeHomePence;
+
+  const totalNetPayInPeriodPence = normalNetPayInPeriodPence + estimatedNetOvertimePayPence;
+  const marginalRateOnOvertime =
+    grossOvertimePayPence > 0
+      ? (grossOvertimePayPence - estimatedNetOvertimePayPence) / grossOvertimePayPence
+      : 0;
+
+  const totalWeeklyGross =
+    period === 'weekly'
+      ? totalGrossPayInPeriodPence
+      : roundHalfUpPence(new Decimal(after.grossTotalBeforeSacrificePence).div(52));
+  const totalWeeklyNet =
+    period === 'weekly'
+      ? totalNetPayInPeriodPence
+      : after.weekly.netTakeHomePence;
 
   return {
     overtimeHourlyRatePence,
     grossOvertimePayPence,
     estimatedExtraTaxPence,
     estimatedExtraNiPence,
-    estimatedNetOvertimePayPence: Math.max(
-      0,
-      grossOvertimePayPence - estimatedExtraTaxPence - estimatedExtraNiPence,
-    ),
+    estimatedExtraStudentLoanPence,
+    estimatedExtraPensionOutOfPocketPence,
+    estimatedNetOvertimePayPence,
+    basePayMode,
+    effectiveBaseHourlyRatePence,
+    period,
+    normalHoursInPeriod,
+    totalOvertimeHours,
+    totalHoursInPeriod,
+    normalGrossPayInPeriodPence,
+    totalGrossPayInPeriodPence,
+    normalNetPayInPeriodPence,
+    totalNetPayInPeriodPence,
+    averageHourlyRatePence,
+    statutoryMinimumRatePence,
+    nmwDifferencePence,
+    belowBaseMinimumWage,
+    belowAverageMinimumWage,
+    holidayAccrualEstimatePence,
+    annualised: {
+      grossOvertimePence: annualisedOvertimeGrossPence,
+      totalGrossBeforePence: before.grossTotalBeforeSacrificePence,
+      totalGrossAfterPence: after.grossTotalBeforeSacrificePence,
+      extraTaxPence: annualExtraTaxPence,
+      extraNiPence: annualExtraNiPence,
+      extraStudentLoanPence: annualExtraStudentLoanPence,
+      extraPensionOutOfPocketPence: annualExtraPensionOutOfPocketPence,
+      netOvertimePence: annualNetOvertimePence,
+      totalNetAfterPence: after.netTakeHomeAnnualPence,
+    },
+    monthlyEquivalent: {
+      totalGrossPence: after.monthly.grossPence,
+      totalNetPence: after.monthly.netTakeHomePence,
+      grossOvertimePence: roundHalfUpPence(new Decimal(annualisedOvertimeGrossPence).div(12)),
+      netOvertimePence: roundHalfUpPence(new Decimal(annualNetOvertimePence).div(12)),
+    },
+    weeklyEquivalent: {
+      totalGrossPence: totalWeeklyGross,
+      totalNetPence: totalWeeklyNet,
+      grossOvertimePence: roundHalfUpPence(new Decimal(annualisedOvertimeGrossPence).div(52)),
+      netOvertimePence: roundHalfUpPence(new Decimal(annualNetOvertimePence).div(52)),
+    },
+    dailyEquivalent: {
+      totalGrossPence: roundHalfUpPence(new Decimal(totalWeeklyGross).div(daysPerWeek)),
+      totalNetPence: roundHalfUpPence(new Decimal(totalWeeklyNet).div(daysPerWeek)),
+    },
+    entriesBreakdown,
+    marginalRateOnOvertime,
+    taxCodeUsed: after.taxCodeUsed,
+    effectiveRegion: after.region,
+    ageBand,
+    warnings: after.warnings,
   };
 }

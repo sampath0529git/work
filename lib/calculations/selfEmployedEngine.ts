@@ -79,6 +79,7 @@ export interface SelfEmployedResult {
   class4NiPence: number;
   class2VoluntaryPence: number;
   class2CreditProtected: boolean;
+  totalSelfEmployedNiPence: number;
   payeClass1NiPence: number;
   studentLoanAnnualPence: number;
   payeStudentLoanEstimatePence: number;
@@ -90,8 +91,21 @@ export interface SelfEmployedResult {
   suggestedFirstPaymentOnAccountPence: number;
   firstJanuaryCashDemandPence: number;
   monthlySetAsidePence: number;
+  quarterlySetAsidePence: number;
+  weeklySetAsidePence: number;
   netSelfEmployedProfitAfterTaxPence: number;
   monthlyNetSelfEmployedProfitAfterTaxPence: number;
+  quarterlyNetSelfEmployedProfitAfterTaxPence: number;
+  weeklyNetSelfEmployedProfitAfterTaxPence: number;
+  pensionBasicReliefAtSourcePence: number;
+  pensionSelfAssessmentTaxReductionPence: number;
+  pensionTotalTaxReliefBenefitPence: number;
+  vatThresholdPence: number;
+  exceedsVatThreshold: boolean;
+  mtdApril2026ThresholdPence: number;
+  exceedsMtdApril2026Threshold: boolean;
+  exceedsMtdApril2027Threshold: boolean;
+  exceedsMtdApril2028Threshold: boolean;
   effectiveRateOnTotalIncome: number;
   effectiveRateOnProfit: number;
   marginalRateOnNextPound: number;
@@ -381,6 +395,12 @@ export function calculateSelfEmployedTax(input: SelfEmployedInput): SelfEmployed
   const monthlySetAsidePence = roundHalfUpPence(
     new Decimal(estimatedSelfAssessmentDuePence).div(12),
   );
+  const quarterlySetAsidePence = roundHalfUpPence(
+    new Decimal(estimatedSelfAssessmentDuePence).div(4),
+  );
+  const weeklySetAsidePence = roundHalfUpPence(
+    new Decimal(estimatedSelfAssessmentDuePence).div(52),
+  );
 
   const netSelfEmployedProfitAfterTaxPence = Math.max(
     0,
@@ -389,6 +409,38 @@ export function calculateSelfEmployedTax(input: SelfEmployedInput): SelfEmployed
   const monthlyNetSelfEmployedProfitAfterTaxPence = roundHalfUpPence(
     new Decimal(netSelfEmployedProfitAfterTaxPence).div(12),
   );
+  const quarterlyNetSelfEmployedProfitAfterTaxPence = roundHalfUpPence(
+    new Decimal(netSelfEmployedProfitAfterTaxPence).div(4),
+  );
+  const weeklyNetSelfEmployedProfitAfterTaxPence = roundHalfUpPence(
+    new Decimal(netSelfEmployedProfitAfterTaxPence).div(52),
+  );
+
+  const pensionBasicReliefAtSourcePence = Math.max(0, rasPensionGross - pensionNetPence);
+  let pensionSelfAssessmentTaxReductionPence = 0;
+  if (!input.skipMarginalProbe && rasPensionGross > 0) {
+    const noPensionBaseline = calculateSelfEmployedTax({
+      ...input,
+      pensionReliefAtSourceNetPence: undefined,
+      pensionReliefAtSourceGrossPence: 0,
+      skipMarginalProbe: true,
+    });
+    pensionSelfAssessmentTaxReductionPence = Math.max(
+      0,
+      noPensionBaseline.totalIncomeTaxPence - totalIncomeTaxPence,
+    );
+  }
+  const pensionTotalTaxReliefBenefitPence =
+    pensionBasicReliefAtSourcePence + pensionSelfAssessmentTaxReductionPence;
+
+  const grossThresholdBasisPence =
+    inputMode === 'turnover' ? turnover : taxableSelfEmployedProfitPence;
+  const vatThresholdPence = config.vat.registrationThresholdPence;
+  const exceedsVatThreshold = grossThresholdBasisPence > vatThresholdPence;
+  const mtdApril2026ThresholdPence = 50_000_00;
+  const exceedsMtdApril2026Threshold = grossThresholdBasisPence > mtdApril2026ThresholdPence;
+  const exceedsMtdApril2027Threshold = grossThresholdBasisPence > 30_000_00;
+  const exceedsMtdApril2028Threshold = grossThresholdBasisPence > 20_000_00;
 
   const effectiveRateOnTotalIncome =
     totalGrossIncome > 0
@@ -404,8 +456,7 @@ export function calculateSelfEmployedTax(input: SelfEmployedInput): SelfEmployed
       ? estimatedSelfAssessmentDuePence / taxableSelfEmployedProfitPence
       : 0;
 
-  // Exact next-£1 marginal rate on taxable self-employed profit via £10 (1,000p) probe
-  // Using £10 probe avoids 1p rounding jitter in student loan/taper while staying inside current band
+  // Exact next-£1 marginal rate on taxable self-employed profit via £1.00 probe
   let marginalIncomeTaxRate = 0;
   let marginalClass4NiRate = 0;
   let marginalStudentLoanRate = 0;
@@ -465,6 +516,7 @@ export function calculateSelfEmployedTax(input: SelfEmployedInput): SelfEmployed
     class4NiPence: seNi.class4NiPence,
     class2VoluntaryPence: seNi.class2VoluntaryAnnualPence,
     class2CreditProtected: seNi.class2CreditProtected,
+    totalSelfEmployedNiPence: seNi.totalSelfEmployedNiPence,
     payeClass1NiPence,
     studentLoanAnnualPence: studentLoan.totalAnnualPence,
     payeStudentLoanEstimatePence,
@@ -476,8 +528,21 @@ export function calculateSelfEmployedTax(input: SelfEmployedInput): SelfEmployed
     suggestedFirstPaymentOnAccountPence,
     firstJanuaryCashDemandPence,
     monthlySetAsidePence,
+    quarterlySetAsidePence,
+    weeklySetAsidePence,
     netSelfEmployedProfitAfterTaxPence,
     monthlyNetSelfEmployedProfitAfterTaxPence,
+    quarterlyNetSelfEmployedProfitAfterTaxPence,
+    weeklyNetSelfEmployedProfitAfterTaxPence,
+    pensionBasicReliefAtSourcePence,
+    pensionSelfAssessmentTaxReductionPence,
+    pensionTotalTaxReliefBenefitPence,
+    vatThresholdPence,
+    exceedsVatThreshold,
+    mtdApril2026ThresholdPence,
+    exceedsMtdApril2026Threshold,
+    exceedsMtdApril2027Threshold,
+    exceedsMtdApril2028Threshold,
     effectiveRateOnTotalIncome,
     effectiveRateOnProfit,
     marginalRateOnNextPound,

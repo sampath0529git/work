@@ -1,15 +1,32 @@
 'use client';
 
-import { AlertTriangle, Calendar, CheckCircle2, Info, Layers } from 'lucide-react';
+import Link from 'next/link';
+import {
+  AlertTriangle,
+  Calendar,
+  Check,
+  CheckCircle2,
+  Copy,
+  Info,
+  Layers,
+  Printer,
+} from 'lucide-react';
+import { useState } from 'react';
 import type { SelfEmployedResult } from '@/lib/calculations/selfEmployedEngine';
 import { SELF_EMPLOYED_TAX_YEAR_2026_27 } from '@/lib/calculations/selfEmployedRates2026_27';
 import { formatPenceAsGbp, formatPercent } from '@/lib/formatting/money';
 
 interface SelfEmployedResultsProps {
   result: SelfEmployedResult | null;
+  isVatRegistered?: boolean;
 }
 
-export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
+export function SelfEmployedResults({
+  result,
+  isVatRegistered = false,
+}: SelfEmployedResultsProps) {
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
   if (!result) {
     return (
       <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
@@ -23,6 +40,7 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
   const rules = SELF_EMPLOYED_TAX_YEAR_2026_27;
   const hasPaye = result.payeSalaryPence > 0;
   const hasPension = result.pensionNetPence > 0;
+  const hasClass2Voluntary = result.class2VoluntaryPence > 0;
   const hasStudentLoan = result.saStudentLoanDuePence > 0 || result.studentLoanAnnualPence > 0;
   const paTapered = result.personalAllowancePence < rules.personalAllowance.standardPence;
 
@@ -41,40 +59,108 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
       `Tax relief on personal pension contributions is normally capped at 100% of relevant UK earnings (or £3,600 gross). Check your available relief before contributing more than ${formatPenceAsGbp(result.totalNonSavingsIncomePence)}.`,
     );
   }
+  if (
+    result.inputMode === 'turnover' &&
+    result.tradingAllowanceBetterThanActual &&
+    !result.tradingAllowanceApplied
+  ) {
+    warnings.push(
+      `Your actual allowable expenses (${formatPenceAsGbp(result.actualExpensesEnteredPence)}) are below £1,000. Selecting Automatic or the £1,000 Trading Allowance would reduce your taxable profit.`,
+    );
+  }
+
+  async function handleCopySummary() {
+    if (!result || typeof navigator === 'undefined') return;
+    const lines = [
+      `2026/27 UK Self-Employed Tax Estimate (${result.region === 'scotland' ? 'Scotland' : 'England, Wales & NI'})`,
+      `Taxable profit: ${formatPenceAsGbp(result.taxableSelfEmployedProfitPence)}`,
+      `Income Tax (SA): ${formatPenceAsGbp(result.saIncomeTaxDuePence)}`,
+      `Class 4 NI: ${formatPenceAsGbp(result.class4NiPence)}`,
+      ...(hasClass2Voluntary
+        ? [`Voluntary Class 2 NI: ${formatPenceAsGbp(result.class2VoluntaryPence)}`]
+        : []),
+      ...(hasStudentLoan
+        ? [`Student Loan (SA): ${formatPenceAsGbp(result.saStudentLoanDuePence)}`]
+        : []),
+      `Total Self Assessment bill: ${formatPenceAsGbp(result.estimatedSelfAssessmentDuePence)} (${formatPenceAsGbp(result.monthlySetAsidePence)}/mo · ${formatPenceAsGbp(result.weeklySetAsidePence)}/wk)`,
+      `Take-home self-employed profit: ${formatPenceAsGbp(result.netSelfEmployedProfitAfterTaxPence)} (${formatPenceAsGbp(result.monthlyNetSelfEmployedProfitAfterTaxPence)}/mo)`,
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2500);
+    } catch {
+      // Clipboard blocked in restricted context
+    }
+  }
 
   return (
     <div aria-live="polite" className="space-y-6">
       {/* Main KPI Card & Breakdown */}
       <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
-        <div>
-          <h2 className="text-xl font-bold text-[#172033]">
-            Estimated 2026/27 Self-Employed Tax &amp; Class 4 NI
-          </h2>
-          <p className="mt-1 text-sm text-[#475569]">
-            Taxable profit:{' '}
-            <span className="font-mono font-semibold tabular-nums text-[#172033]">
-              {formatPenceAsGbp(result.taxableSelfEmployedProfitPence)}
-            </span>{' '}
-            · Region:{' '}
-            <span className="font-semibold text-[#172033]">
-              {result.region === 'scotland' ? 'Scotland' : 'England, Wales & NI'}
-            </span>
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-[#172033]">
+              Estimated 2026/27 Self-Employed Tax &amp; Class 4 NI
+            </h2>
+            <p className="mt-1 text-sm text-[#475569]">
+              Taxable profit:{' '}
+              <span className="font-mono font-semibold tabular-nums text-[#172033]">
+                {formatPenceAsGbp(result.taxableSelfEmployedProfitPence)}
+              </span>{' '}
+              · Region:{' '}
+              <span className="font-semibold text-[#172033]">
+                {result.region === 'scotland' ? 'Scotland' : 'England, Wales & NI'}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 print:hidden">
+            <button
+              type="button"
+              onClick={handleCopySummary}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+            >
+              {copiedSummary ? (
+                <>
+                  <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Copy summary</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => typeof window !== 'undefined' && window.print()}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+            >
+              <Printer aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Print</span>
+            </button>
+          </div>
         </div>
 
         {/* Primary Headlines */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-white/25 bg-[#007958]/92 p-4 text-white backdrop-blur-md shadow-[0_12px_28px_-12px_rgba(0,89,65,0.45),inset_0_1px_0_0_rgba(255,255,255,0.22)]">
             <p className="text-xs font-medium text-white/90">
-              {hasPaye ? 'Estimated Self Assessment Bill' : 'Total Tax, Class 4 NI & Student Loan'}
+              {hasPaye ? 'Estimated Self Assessment Bill' : 'Total Tax, NI & Student Loan'}
             </p>
             <p className="mt-1 break-words font-mono text-2xl font-bold tabular-nums sm:text-3xl">
               {formatPenceAsGbp(result.estimatedSelfAssessmentDuePence)}
             </p>
             <p className="mt-1.5 text-xs text-white/90 tabular-nums">
-              Recommended monthly set-aside:{' '}
+              Set aside:{' '}
               <strong className="font-mono text-white">
                 {formatPenceAsGbp(result.monthlySetAsidePence)}/mo
+              </strong>{' '}
+              ·{' '}
+              <strong className="font-mono text-white">
+                {formatPenceAsGbp(result.weeklySetAsidePence)}/wk
               </strong>
             </p>
           </div>
@@ -118,7 +204,25 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
           </div>
         )}
 
-        {/* Marginal Rate Pill Row */}
+        {/* Pension Tax Relief Benefit Highlight */}
+        {hasPension && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#007958]/30 bg-[#ECFDF5]/65 px-4 py-3 text-xs text-[#006B4E]">
+            <span>
+              <strong>Pension tax relief benefit:</strong>{' '}
+              {formatPenceAsGbp(result.pensionBasicReliefAtSourcePence)} basic-rate relief added by
+              provider
+              {result.pensionSelfAssessmentTaxReductionPence > 0
+                ? ` + ${formatPenceAsGbp(result.pensionSelfAssessmentTaxReductionPence)} extra Self Assessment Income Tax saved`
+                : ' (higher/taper relief applies if taxable income exceeds basic-rate band)'}
+              .
+            </span>
+            <span className="font-mono font-bold tabular-nums">
+              Total relief: {formatPenceAsGbp(result.pensionTotalTaxReliefBenefitPence)}
+            </span>
+          </div>
+        )}
+
+        {/* Marginal Rate Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/80 bg-[#F4F7FA]/75 px-4 py-3 text-xs text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
           <div>
             <strong className="text-[#172033]">Marginal rate on next £1 of profit:</strong>{' '}
@@ -153,8 +257,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                 <th scope="col" className="whitespace-nowrap py-2.5 px-3 text-right">
                   Annual
                 </th>
-                <th scope="col" className="whitespace-nowrap py-2.5 pl-3 text-right">
+                <th scope="col" className="whitespace-nowrap py-2.5 px-3 text-right">
                   Monthly (÷ 12)
+                </th>
+                <th scope="col" className="whitespace-nowrap py-2.5 pl-3 text-right">
+                  Weekly (÷ 52)
                 </th>
               </tr>
             </thead>
@@ -166,8 +273,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                     <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       {formatPenceAsGbp(result.turnoverPence)}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                       {formatPenceAsGbp(Math.round(result.turnoverPence / 12))}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                      {formatPenceAsGbp(Math.round(result.turnoverPence / 52))}
                     </td>
                   </tr>
                   <tr className="text-[#172033]">
@@ -179,8 +289,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                     <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       −{formatPenceAsGbp(result.deductionAppliedPence)}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                       −{formatPenceAsGbp(Math.round(result.deductionAppliedPence / 12))}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                      −{formatPenceAsGbp(Math.round(result.deductionAppliedPence / 52))}
                     </td>
                   </tr>
                 </>
@@ -191,8 +304,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                 <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(result.taxableSelfEmployedProfitPence)}
                 </td>
-                <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums">
+                <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(Math.round(result.taxableSelfEmployedProfitPence / 12))}
+                </td>
+                <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums">
+                  {formatPenceAsGbp(Math.round(result.taxableSelfEmployedProfitPence / 52))}
                 </td>
               </tr>
 
@@ -203,8 +319,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                     <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       {formatPenceAsGbp(result.payeSalaryPence)}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                       {formatPenceAsGbp(Math.round(result.payeSalaryPence / 12))}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                      {formatPenceAsGbp(Math.round(result.payeSalaryPence / 52))}
                     </td>
                   </tr>
                   <tr className="text-[#172033]">
@@ -212,8 +331,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                     <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       {formatPenceAsGbp(result.totalNonSavingsIncomePence)}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                       {formatPenceAsGbp(Math.round(result.totalNonSavingsIncomePence / 12))}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                      {formatPenceAsGbp(Math.round(result.totalNonSavingsIncomePence / 52))}
                     </td>
                   </tr>
                 </>
@@ -228,8 +350,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                   <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(result.pensionGrossPence)}
                   </td>
-                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                  <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                     {formatPenceAsGbp(Math.round(result.pensionGrossPence / 12))}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    {formatPenceAsGbp(Math.round(result.pensionGrossPence / 52))}
                   </td>
                 </tr>
               )}
@@ -241,8 +366,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                 <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(result.personalAllowancePence)}
                 </td>
-                <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                   {formatPenceAsGbp(Math.round(result.personalAllowancePence / 12))}
+                </td>
+                <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                  {formatPenceAsGbp(Math.round(result.personalAllowancePence / 52))}
                 </td>
               </tr>
 
@@ -253,8 +381,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                     <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       {formatPenceAsGbp(result.totalIncomeTaxPence)}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                       {formatPenceAsGbp(Math.round(result.totalIncomeTaxPence / 12))}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                      {formatPenceAsGbp(Math.round(result.totalIncomeTaxPence / 52))}
                     </td>
                   </tr>
                   <tr className="text-[#475569]">
@@ -264,8 +395,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                     <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       −{formatPenceAsGbp(result.payeIncomeTaxEstimatePence)}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums">
+                    <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       −{formatPenceAsGbp(Math.round(result.payeIncomeTaxEstimatePence / 12))}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums">
+                      −{formatPenceAsGbp(Math.round(result.payeIncomeTaxEstimatePence / 52))}
                     </td>
                   </tr>
                   <tr className="text-[#172033]">
@@ -275,8 +409,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                     <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                       {formatPenceAsGbp(result.saIncomeTaxDuePence)}
                     </td>
-                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                       {formatPenceAsGbp(Math.round(result.saIncomeTaxDuePence / 12))}
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                      {formatPenceAsGbp(Math.round(result.saIncomeTaxDuePence / 52))}
                     </td>
                   </tr>
                 </>
@@ -286,8 +423,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                   <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(result.saIncomeTaxDuePence)}
                   </td>
-                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                  <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                     {formatPenceAsGbp(Math.round(result.saIncomeTaxDuePence / 12))}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    {formatPenceAsGbp(Math.round(result.saIncomeTaxDuePence / 52))}
                   </td>
                 </tr>
               )}
@@ -297,10 +437,28 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                 <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(result.class4NiPence)}
                 </td>
-                <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                   {formatPenceAsGbp(Math.round(result.class4NiPence / 12))}
                 </td>
+                <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                  {formatPenceAsGbp(Math.round(result.class4NiPence / 52))}
+                </td>
               </tr>
+
+              {hasClass2Voluntary && (
+                <tr className="text-[#172033]">
+                  <td className="py-2.5 pr-4">Voluntary Class 2 NI (£3.65/wk × 52)</td>
+                  <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
+                    {formatPenceAsGbp(result.class2VoluntaryPence)}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
+                    {formatPenceAsGbp(Math.round(result.class2VoluntaryPence / 12))}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    {formatPenceAsGbp(Math.round(result.class2VoluntaryPence / 52))}
+                  </td>
+                </tr>
+              )}
 
               {hasStudentLoan && (
                 <tr className="text-[#172033]">
@@ -310,8 +468,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                   <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(result.saStudentLoanDuePence)}
                   </td>
-                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                  <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums text-[#475569]">
                     {formatPenceAsGbp(Math.round(result.saStudentLoanDuePence / 12))}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums text-[#475569]">
+                    {formatPenceAsGbp(Math.round(result.saStudentLoanDuePence / 52))}
                   </td>
                 </tr>
               )}
@@ -321,8 +482,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                 <td className="whitespace-nowrap py-3 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(result.estimatedSelfAssessmentDuePence)}
                 </td>
-                <td className="whitespace-nowrap py-3 pl-3 text-right font-mono tabular-nums">
+                <td className="whitespace-nowrap py-3 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(result.monthlySetAsidePence)}
+                </td>
+                <td className="whitespace-nowrap py-3 pl-3 text-right font-mono tabular-nums">
+                  {formatPenceAsGbp(result.weeklySetAsidePence)}
                 </td>
               </tr>
 
@@ -331,8 +495,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                 <td className="whitespace-nowrap py-3 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(result.netSelfEmployedProfitAfterTaxPence)}
                 </td>
-                <td className="whitespace-nowrap py-3 pl-3 text-right font-mono tabular-nums">
+                <td className="whitespace-nowrap py-3 px-3 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(result.monthlyNetSelfEmployedProfitAfterTaxPence)}
+                </td>
+                <td className="whitespace-nowrap py-3 pl-3 text-right font-mono tabular-nums">
+                  {formatPenceAsGbp(result.weeklyNetSelfEmployedProfitAfterTaxPence)}
                 </td>
               </tr>
 
@@ -344,8 +511,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                   <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(result.payeClass1NiPence)}
                   </td>
-                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums">
+                  <td className="whitespace-nowrap py-2.5 px-3 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(Math.round(result.payeClass1NiPence / 12))}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 pl-3 text-right font-mono tabular-nums">
+                    {formatPenceAsGbp(Math.round(result.payeClass1NiPence / 52))}
                   </td>
                 </tr>
               )}
@@ -523,12 +693,11 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
             )}
 
             <p className="text-xs leading-relaxed text-[#475569]">
-              <strong className="text-[#172033]">2026/27 deadlines:</strong> Your 2026/27 online Self Assessment return and balancing payment are due by{' '}
-              <strong className="text-[#172033]">{rules.selfAssessment.balancingPaymentDueFor2026_27}</strong> (with any first payment on account for 2027/28 also due{' '}
-              <strong className="text-[#172033]">{rules.selfAssessment.nextCyclePoa1Date}</strong> and second due{' '}
-              <strong className="text-[#172033]">{rules.selfAssessment.nextCyclePoa2Date}</strong>). If you are already in Self Assessment for 2025/26, the{' '}
-              <strong className="text-[#172033]">{rules.selfAssessment.ongoingCyclePoa1Date}</strong> and{' '}
-              <strong className="text-[#172033]">{rules.selfAssessment.ongoingCyclePoa2Date}</strong> instalments are payments on account toward 2026/27.
+              <strong className="text-[#172033]">2026/27 deadlines:</strong> Register for Self Assessment by{' '}
+              <strong className="text-[#172033]">{rules.selfAssessment.registerByDateFor2026_27}</strong> (if newly self-employed). Your 2026/27 online return and balancing payment are due by{' '}
+              <strong className="text-[#172033]">{rules.selfAssessment.balancingPaymentDueFor2026_27}</strong> (with any 1st Payment on Account due{' '}
+              <strong className="text-[#172033]">{rules.selfAssessment.nextCyclePoa1Date}</strong> and 2nd due{' '}
+              <strong className="text-[#172033]">{rules.selfAssessment.nextCyclePoa2Date}</strong>).
             </p>
           </div>
         </div>
@@ -572,9 +741,12 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                   : '.'}
               </li>
               <li>
-                <strong className="text-[#172033]">4. Class 4 National Insurance:</strong>{' '}
+                <strong className="text-[#172033]">4. Class 4 &amp; Class 2 National Insurance:</strong>{' '}
                 6% on profit between £12,570 and £50,270, plus 2% over £50,270 ={' '}
-                {formatPenceAsGbp(result.class4NiPence)} (calculated on self-employed profit only).
+                {formatPenceAsGbp(result.class4NiPence)} (on self-employed profit only)
+                {hasClass2Voluntary
+                  ? `, plus ${formatPenceAsGbp(result.class2VoluntaryPence)} voluntary Class 2 NI (£3.65/week × 52).`
+                  : '.'}
               </li>
               <li>
                 <strong className="text-[#172033]">5. Student loan &amp; totals:</strong>{' '}
@@ -588,6 +760,10 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
                 (set aside{' '}
                 <strong className="font-mono text-[#172033]">
                   {formatPenceAsGbp(result.monthlySetAsidePence)}/month
+                </strong>{' '}
+                or{' '}
+                <strong className="font-mono text-[#172033]">
+                  {formatPenceAsGbp(result.weeklySetAsidePence)}/week
                 </strong>
                 ).
               </li>
@@ -596,15 +772,68 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
         </div>
       </div>
 
-      {/* Informational Notes (Class 2, NI Annual Max, MTD, Out of Scope) */}
+      {/* Informational Notes (Class 2, VAT £90k, MTD £50k, NI Annual Max, Not Tax Advice) */}
       <div className="space-y-3 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
         <div className="flex items-start gap-2">
           <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#007958]" />
           <p>
-            <strong className="text-[#172033]">Class 2 National Insurance (informational only):</strong>{' '}
+            <strong className="text-[#172033]">Class 2 National Insurance status:</strong>{' '}
             {result.class2CreditProtected
               ? `Your profit is at or above the £7,105 Small Profits Threshold, so Class 2 NI is treated as paid (£0 charge) and your State Pension qualifying year is protected.`
-              : `Your profit is below the £7,105 Small Profits Threshold, so Class 2 NI is not due. You may pay voluntary Class 2 at £3.65/week (£189.80/year for 52 weeks) to protect your NI record — this optional cost is excluded from the totals above.`}
+              : hasClass2Voluntary
+                ? `Voluntary Class 2 NI (${formatPenceAsGbp(result.class2VoluntaryPence)} = £3.65/week × 52) is included in your Self Assessment total above because your profit is below £7,105.`
+                : `Your profit is below the £7,105 Small Profits Threshold, so Class 2 NI is not due. Tick the voluntary Class 2 option (£3.65/week = £189.80/year) if you want to protect your State Pension record.`}
+          </p>
+        </div>
+
+        <div className="flex items-start gap-2">
+          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#005EB8]" />
+          <p>
+            <strong className="text-[#172033]">VAT registration check (£90,000 threshold):</strong>{' '}
+            {isVatRegistered ? (
+              <>
+                Marked as <strong className="text-[#172033]">VAT-registered</strong> — ensure your turnover and expense figures exclude VAT. Use our{' '}
+                <Link href="/vat-calculator/" className="font-semibold text-[#005EB8] underline underline-offset-2">
+                  UK VAT Calculator
+                </Link>{' '}
+                for invoice VAT checks.
+              </>
+            ) : result.exceedsVatThreshold ? (
+              <>
+                <strong className="text-[#92400E]">Above £90,000 VAT threshold:</strong> Your {result.inputMode === 'turnover' ? 'turnover' : 'profit'} exceeds the £90,000 rolling 12-month taxable turnover limit. Check whether mandatory VAT registration applies and model 20% VAT with our{' '}
+                <Link href="/vat-calculator/" className="font-semibold text-[#005EB8] underline underline-offset-2">
+                  UK VAT Calculator
+                </Link>
+                .
+              </>
+            ) : (
+              <>
+                Within the £90,000 mandatory UK VAT registration threshold for rolling 12-month taxable turnover.
+              </>
+            )}
+          </p>
+        </div>
+
+        <div className="flex items-start gap-2">
+          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#005EB8]" />
+          <p>
+            <strong className="text-[#172033]">Making Tax Digital (MTD) status:</strong>{' '}
+            {result.exceedsMtdApril2026Threshold ? (
+              <strong className="text-[#92400E]">
+                Exceeds £50,000 threshold (mandatory MTD from 6 April 2026 based on qualifying gross income).{' '}
+              </strong>
+            ) : result.exceedsMtdApril2027Threshold ? (
+              <strong className="text-[#172033]">
+                Between £30,000 and £50,000 (enters mandatory MTD from 6 April 2027).{' '}
+              </strong>
+            ) : result.exceedsMtdApril2028Threshold ? (
+              <strong className="text-[#172033]">
+                Between £20,000 and £30,000 (enters mandatory MTD from 6 April 2028).{' '}
+              </strong>
+            ) : (
+              'Currently below the £20,000–£50,000 phased MTD thresholds. '
+            )}
+            Qualifying income is gross self-employment plus property turnover across 6 April 2026 (£50k+), 6 April 2027 (£30k+), and 6 April 2028 (£20k+).
           </p>
         </div>
 
@@ -618,18 +847,9 @@ export function SelfEmployedResults({ result }: SelfEmployedResultsProps) {
           </div>
         )}
 
-        <div className="flex items-start gap-2">
-          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#005EB8]" />
-          <p>
-            <strong className="text-[#172033]">Making Tax Digital for Income Tax:</strong>{' '}
-            Required from <strong className="text-[#172033]">6 April 2026</strong> if qualifying gross income (self-employment turnover plus property income) exceeded £50,000 in 2024/25; from{' '}
-            <strong className="text-[#172033]">6 April 2027</strong> if over £30,000 in 2025/26; and from{' '}
-            <strong className="text-[#172033]">6 April 2028</strong> if over £20,000 in 2026/27.
-          </p>
-        </div>
-
         <p className="border-t border-[#E2E8F0] pt-2.5 text-[11px] text-[#475569]">
-          <strong className="text-[#172033]">Not included in this estimate:</strong> Savings interest, dividend income, High Income Child Benefit Charge, Marriage Allowance, Blind Person&apos;s Allowance, capital allowances, trading loss relief, partnerships, VAT, voluntary Class 2 payments, annual NI maximum refunds, and non-standard PAYE tax codes (assumes 1257L / S1257L).
+          <strong className="text-[#172033]">Not tax advice — Assumptions &amp; exclusions:</strong>{' '}
+          These 2026/27 figures are illustrative planning estimates and do not constitute tax, financial, or legal advice. Assumes sole trader basis and standard 1257L / S1257L PAYE code where applicable; excludes savings interest, dividends, High Income Child Benefit Charge, Marriage Allowance, capital allowances, trading loss relief, partnerships, VAT accounting, and annual NI maximum refunds.
         </p>
       </div>
     </div>

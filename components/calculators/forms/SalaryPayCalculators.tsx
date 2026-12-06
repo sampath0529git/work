@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { OvertimePayCalculator } from '@/components/OvertimePayCalculator';
 import {
   calculateHourlyWage,
-  calculateOvertimePay,
   calculatePartTimeSalary,
   calculateRatePerHourToSalary,
   calculateSalaryToHourly,
@@ -24,7 +24,6 @@ import { getTaxYearConfig } from '@/lib/tax/registry';
 import type { TaxYearId, UkTaxRegion } from '@/lib/tax/types';
 import {
   hourlyWageSchema,
-  overtimePaySchema,
   partTimeSalarySchema,
   ratePerHourToSalarySchema,
   salaryToHourlySchema,
@@ -1113,155 +1112,7 @@ export function PartTimeSalaryCalculatorForm() {
 }
 
 export function OvertimePayCalculatorForm() {
-  const [baseHourlyRate, setBaseHourlyRate] = useState('18.00');
-  const [overtimeHours, setOvertimeHours] = useState('12');
-  const [multiplier, setMultiplier] = useState('1.5');
-  const [regularSalary, setRegularSalary] = useState('32000');
-  const [includeTaxImpact, setIncludeTaxImpact] = useState(true);
-  const [region, setRegion] = useState<UkTaxRegion>('rUK');
-
-  const parsed = useMemo(
-    () =>
-      overtimePaySchema.safeParse({
-        baseHourlyRate,
-        overtimeHours,
-        multiplier,
-        regularAnnualSalary: regularSalary,
-        includeTaxImpact,
-        region,
-      }),
-    [baseHourlyRate, overtimeHours, multiplier, regularSalary, includeTaxImpact, region],
-  );
-
-  const result = useMemo(() => {
-    if (!parsed.success) return null;
-    const d = parsed.data;
-    return calculateOvertimePay({
-      baseHourlyRatePence: poundsToPence(d.baseHourlyRate),
-      overtimeHours: d.overtimeHours,
-      multiplier: d.multiplier,
-      regularAnnualSalaryPence: poundsToPence(d.regularAnnualSalary),
-      includeEstimatedTaxImpact: d.includeTaxImpact,
-      region: d.region,
-    });
-  }, [parsed]);
-
-  function handleReset() {
-    setBaseHourlyRate('18.00');
-    setOvertimeHours('12');
-    setMultiplier('1.5');
-    setRegularSalary('32000');
-    setIncludeTaxImpact(true);
-    setRegion('rUK');
-  }
-
-  const fieldErrors = parsed.success ? {} : parsed.error.flatten().fieldErrors;
-
-  return (
-    <TwoColumnCalculatorGrid
-      form={
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
-          <FormHeaderBar onReset={handleReset} />
-          <NumberInputField
-            id="ot-rate"
-            label="Standard hourly pay rate"
-            prefix="£"
-            value={baseHourlyRate}
-            onChange={setBaseHourlyRate}
-            error={fieldErrors.baseHourlyRate?.[0]}
-          />
-          <NumberInputField
-            id="ot-hours"
-            label="Overtime hours worked"
-            value={overtimeHours}
-            onChange={setOvertimeHours}
-            error={fieldErrors.overtimeHours?.[0]}
-          />
-          <SelectField
-            id="ot-mult"
-            label="Overtime multiplier"
-            value={multiplier}
-            onChange={setMultiplier}
-            options={[
-              { value: '1', label: '1.0x (Flat time)' },
-              { value: '1.25', label: '1.25x (Time and a quarter)' },
-              { value: '1.5', label: '1.5x (Time and a half)' },
-              { value: '2', label: '2.0x (Double time)' },
-            ]}
-          />
-          <CheckboxField
-            id="ot-tax-toggle"
-            label="Estimate marginal Income Tax & NI on overtime"
-            checked={includeTaxImpact}
-            onChange={setIncludeTaxImpact}
-          />
-          {includeTaxImpact && (
-            <>
-              <NumberInputField
-                id="ot-base-salary"
-                label="Regular annual salary (for marginal band)"
-                prefix="£"
-                value={regularSalary}
-                onChange={setRegularSalary}
-                error={fieldErrors.regularAnnualSalary?.[0]}
-              />
-              <SegmentedToggle
-                label="Tax region"
-                value={region}
-                onChange={setRegion}
-                options={[
-                  { value: 'rUK', label: 'England, Wales & NI' },
-                  { value: 'scotland', label: 'Scotland' },
-                ]}
-              />
-            </>
-          )}
-        </form>
-      }
-      results={
-        result ? (
-          <ResultPanel
-            title="Overtime Pay Estimate"
-            subtitle={`Overtime hourly rate: ${formatPenceAsGbp(result.overtimeHourlyRatePence)}/hr`}
-            headlines={[
-              {
-                label: 'Gross Overtime Pay',
-                value: formatPenceAsGbp(result.grossOvertimePayPence),
-                sublabel: `${overtimeHours} hrs at ${multiplier}x`,
-                highlight: true,
-              },
-              {
-                label: includeTaxImpact ? 'Estimated Net Overtime' : 'Overtime Hourly Rate',
-                value: includeTaxImpact
-                  ? formatPenceAsGbp(result.estimatedNetOvertimePayPence)
-                  : formatPenceAsGbp(result.overtimeHourlyRatePence),
-                sublabel: includeTaxImpact
-                  ? 'After marginal Income Tax & NI'
-                  : 'Per overtime hour',
-              },
-            ]}
-            rows={[
-              { label: 'Overtime hourly rate', value: formatPenceAsGbp(result.overtimeHourlyRatePence) },
-              { label: 'Gross overtime pay', value: formatPenceAsGbp(result.grossOvertimePayPence) },
-              ...(includeTaxImpact
-                ? [
-                    { label: 'Estimated extra Income Tax', value: `-${formatPenceAsGbp(result.estimatedExtraTaxPence)}` },
-                    { label: 'Estimated extra Employee NI', value: `-${formatPenceAsGbp(result.estimatedExtraNiPence)}` },
-                    {
-                      label: 'Estimated net overtime pay',
-                      value: formatPenceAsGbp(result.estimatedNetOvertimePayPence),
-                      emphasis: 'total' as const,
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        ) : (
-          <ResultPanel title="Overtime Pay" headlines={[]} emptyMessage="Check your overtime inputs." />
-        )
-      }
-    />
-  );
+  return <OvertimePayCalculator />;
 }
 
 export function StudentLoanCalculatorForm() {

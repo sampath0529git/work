@@ -110,6 +110,13 @@ export const SELF_EMPLOYED_TAX_YEAR_2026_27 = {
     { startDate: '6 April 2028', qualifyingGrossIncome: 'Over £20,000 (in 2026/27)' },
   ] as const,
 
+  /** https://www.gov.uk/register-for-vat */
+  vat: {
+    registrationThresholdPence: 90_000_00,
+    registrationThresholdPounds: 90_000,
+    deregistrationThresholdPounds: 88_000,
+  },
+
   officialSources: [
     { label: 'GOV.UK: Income Tax rates and Personal Allowances', url: 'https://www.gov.uk/income-tax-rates' },
     { label: 'GOV.UK: Scottish Income Tax rates and bands', url: 'https://www.gov.uk/scottish-income-tax' },
@@ -130,12 +137,20 @@ export const SELF_EMPLOYED_TAX_YEAR_2026_27 = {
       url: 'https://www.gov.uk/defer-national-insurance',
     },
     {
+      label: 'GOV.UK: Expenses if you’re self-employed',
+      url: 'https://www.gov.uk/expenses-if-youre-self-employed',
+    },
+    {
       label: 'GOV.UK: Tax-free £1,000 trading allowance',
       url: 'https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income',
     },
     {
       label: 'GOV.UK: Repaying your student loan — thresholds and rates',
       url: 'https://www.gov.uk/repaying-your-student-loan/when-you-start-repaying',
+    },
+    {
+      label: 'GOV.UK: Register for Self Assessment',
+      url: 'https://www.gov.uk/register-for-self-assessment',
     },
     {
       label: 'GOV.UK: Self Assessment tax return deadlines',
@@ -148,6 +163,10 @@ export const SELF_EMPLOYED_TAX_YEAR_2026_27 = {
     {
       label: 'GOV.UK: Using Making Tax Digital for Income Tax',
       url: 'https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/using-making-tax-digital-for-income-tax-for-the-first-time',
+    },
+    {
+      label: 'GOV.UK: How to register for VAT (£90,000 threshold)',
+      url: 'https://www.gov.uk/register-for-vat',
     },
     {
       label: 'GOV.UK: Tax relief on private pension contributions',

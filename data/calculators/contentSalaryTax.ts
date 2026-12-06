@@ -346,19 +346,20 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     'overtime-pay': {
       id: 'overtime-pay',
       intro:
-        'Calculate your UK overtime pay rate and gross overtime earnings using 1.25x, 1.5x, or 2x multipliers, plus optional marginal Income Tax and National Insurance impact.',
+        'Use our free UK overtime pay calculator for the 2026/27 tax year to calculate gross and net overtime across single or multiple shift multipliers (1.25x, 1.33x, 1.5x, 2x, or custom), check National Minimum Wage compliance, and estimate marginal Income Tax, Class 1 National Insurance, pension, and student loan deductions.',
       assumptions: [
-        'Tax impact compares your annual payroll with and without the overtime amount on a standard 1257L code.',
-        'Employers are not legally required to pay higher multipliers unless stated in your contract.',
+        'Uses 2026/27 UK PAYE rules (Personal Allowance £12,570, Class 1 NI 8% / 2% on £12,570–£50,270, Student Loan Plans 1/2/4/5 and Postgraduate Loan).',
+        'Checks average hourly pay (normal pay + overtime ÷ total hours) against 2026/27 statutory minimum wage rates (21+ £12.71/hr, 18–20 £10.85/hr, Under 18 & Apprentice £8.00/hr).',
+        'Employers are not legally required to pay enhanced overtime multipliers unless agreed in your employment contract.',
       ],
       methodology:
-        'Overtime hourly rate multiplies standard hourly rate by the selected multiplier. When tax impact is enabled, our payroll engine computes the marginal difference in Income Tax and Class 1 NI above your regular annual salary.',
-      roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
+        'Each overtime row multiplies your base hourly rate (or annual salary ÷ contracted hours ÷ 52) by the chosen multiplier and hours. When PAYE tax impact is enabled, our engine compares annualised payroll before and after overtime to isolate marginal Income Tax, Class 1 NI, student loan, and pension deductions.',
+      roundingPolicy: 'All currency outputs round half-up to the nearest penny (£0.01).',
       extraSections: [
         {
           heading: 'Overtime and UK Holiday Pay Rules',
           paragraphs: [
-            'Under UK employment case law and the Working Time Regulations, regular non-guaranteed or guaranteed overtime must generally be included when calculating a worker’s normal remuneration for the first 4 weeks of statutory annual leave.',
+            'Under the Working Time Regulations and UK employment law, regular guaranteed or non-guaranteed overtime should generally be factored into normal remuneration for the first 4 weeks of statutory annual leave. For irregular-hours and part-year workers, rolled-up holiday pay can be calculated at 12.07% of qualifying earnings.',
           ],
         },
       ],
@@ -366,20 +367,22 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
         {
           question: 'How do you calculate overtime pay?',
           answer:
-            'Multiply your standard hourly rate by the overtime multiplier (such as 1.5 for time-and-a-half), then multiply by the overtime hours worked. Remember that overtime is subject to Income Tax and National Insurance at your marginal rate.',
+            'To calculate overtime pay in the UK, multiply your base hourly rate by your contractual multiplier (such as 1.5 for time-and-a-half or 2.0 for double-time) and by the overtime hours worked. UK law sets no statutory minimum overtime multiplier, so enhanced rates depend on your contract, while your average hourly pay across all hours must still meet the 2026/27 National Minimum Wage (£12.71/hr for age 21+).',
         },
         {
-          question: 'Is overtime taxed at a higher rate in the UK?',
+          question: 'How do I calculate overtime pay?',
           answer:
-            'Overtime is taxed at the exact same Income Tax and National Insurance bands as your normal pay, not a special overtime tax rate. However, extra earnings can push the top slice into the 40% higher band or trigger extra student loan deductions.',
+            'Enter your standard hourly rate (or annual salary and contracted weekly hours), add one or more overtime rows with hours and multipliers, and enable 2026/27 deductions to see your net take-home overtime pay after Income Tax, National Insurance, pension, and student loan repayments.',
         },
       ],
       officialSources: [
-        { label: 'GOV.UK: Overtime rights', url: 'https://www.gov.uk/overtime-your-rights' },
+        { label: 'GOV.UK: Overtime — your rights', url: 'https://www.gov.uk/overtime-your-rights' },
+        { label: 'GOV.UK: National Minimum Wage rates', url: 'https://www.gov.uk/national-minimum-wage-rates' },
+        { label: 'GOV.UK: Income Tax rates and Personal Allowances', url: 'https://www.gov.uk/income-tax-rates' },
       ],
       workedExample: {
         title: 'Worked Example: 10 Overtime Hours at 1.5x on £18.00/hr (£35k Base)',
-        scenario: 'Base rate £18.00/hr, 10 hours at 1.5x, regular rUK salary £35,000.',
+        scenario: 'Base rate £18.00/hr, 10 hours at 1.5x, regular rUK salary £35,000 on 1257L.',
         rows: [
           { label: 'Overtime hourly rate (1.5x)', value: formatPenceAsGbp(overtimeEx.overtimeHourlyRatePence) },
           { label: 'Gross overtime pay', value: formatPenceAsGbp(overtimeEx.grossOvertimePayPence) },
@@ -387,7 +390,7 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
           { label: 'Marginal Employee NI (8%)', value: `-${formatPenceAsGbp(overtimeEx.estimatedExtraNiPence)}` },
           { label: 'Estimated net overtime pay', value: formatPenceAsGbp(overtimeEx.estimatedNetOvertimePayPence) },
         ],
-        conclusion: `You keep an estimated ${formatPenceAsGbp(overtimeEx.estimatedNetOvertimePayPence)} after marginal tax and NI.`,
+        conclusion: `You keep an estimated ${formatPenceAsGbp(overtimeEx.estimatedNetOvertimePayPence)} after marginal 2026/27 Income Tax and NI.`,
       },
     },
 
@@ -438,7 +441,8 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
       assumptions: [
         'Self-employed profits are never subject to Class 1 employee National Insurance.',
         'Class 4 NI applies at 6% between £12,570 and £50,270, and 2% above £50,270.',
-        'Compulsory Class 2 NI is abolished; profits at or above £7,105 receive automatic NI credit.',
+        'Compulsory Class 2 NI is abolished; profits at or above £7,105 receive automatic NI credit, while optional voluntary Class 2 is £3.65/week (£189.80/year).',
+        'Checks rolling turnover against the £90,000 VAT registration threshold and 6 April 2026 (£50,000) Making Tax Digital threshold.',
       ],
       methodology:
         'Taxable profit equals turnover minus allowable expenses (or £1,000 Trading Allowance if selected). Taxable profit is stacked on top of any PAYE salary to apply regional Income Tax bands, while Class 4 NI applies strictly to self-employed profits.',
@@ -454,14 +458,19 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
       ],
       faqs: [
         {
-          question: 'How to calculate self employment tax in the UK?',
+          question: 'How to calculate self employment tax?',
           answer:
-            'Subtract allowable business expenses (or the £1,000 trading allowance) from turnover to find taxable profit. Calculate Income Tax on profit above the £12,570 Personal Allowance, then add Class 4 National Insurance at 6% on profits between £12,570 and £50,270 (2% above).',
+            'Subtract allowable business expenses (or the £1,000 trading allowance) from turnover to find taxable profit. Deduct your £12,570 Personal Allowance, apply regional Income Tax bands, add 6%/2% Class 4 National Insurance on profit, and include any Student Loan repayments due via Self Assessment.',
         },
         {
-          question: 'How to calculate tax for freelancers who also have a PAYE job?',
+          question: 'How do I calculate self employment tax?',
           answer:
-            'Your PAYE salary uses your Personal Allowance and basic tax band first, so freelance profits are taxed at your combined marginal Income Tax rate. However, Class 4 NI only applies to your freelance profit, separate from Class 1 NI already deducted from your PAYE payslip.',
+            'Work out your taxable profit first, then apply Income Tax (20% basic, 40% higher, 45% additional in rUK) and Class 4 NI (6% from £12,570 to £50,270 and 2% above). On £30,000 profit in England for 2026/27, that equals £3,486.00 Income Tax plus £1,045.80 Class 4 NI (£4,531.80 total).',
+        },
+        {
+          question: 'How do you calculate self employment tax?',
+          answer:
+            'If you also have a PAYE job, add your salary and self-employed profit together for Income Tax and Student Loans, then subtract PAYE tax already paid. Class 4 NI is assessed separately on self-employed profit only, and 50% Payments on Account apply if the Self Assessment tax and Class 4 bill exceeds £1,000.',
         },
       ],
       officialSources: [
@@ -484,38 +493,49 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     'sole-trader-tax': {
       id: 'sole-trader-tax',
       intro:
-        'Calculate UK sole trader taxable profit from business turnover and allowable expenses, plus your 2026/27 Income Tax, Class 4 NI, and net take-home profit.',
+        'Calculate UK sole trader taxable profit from annual turnover and allowable expenses, plus 2026/27 Income Tax, Class 4 and voluntary Class 2 NI, student loans, pension relief, quarterly/monthly set-aside, and Limited Company comparison.',
       assumptions: [
-        'Assumes sole trader / unincorporated business basis rather than Limited Company Corporation Tax.',
-        'Includes Payments on Account indicator for bills exceeding £1,000.',
+        'Uses verified 2026/27 UK (1257L) and Scottish (S1257L) Income Tax bands, £12,570 Personal Allowance, and Class 4 NI (6% / 2%).',
+        'Compulsory Class 2 NI is abolished; profits of £7,105+ earn an automatic £0 NI credit, with optional £3.65/week (£189.80/year) voluntary Class 2 below £7,105.',
+        'Limited Company comparison models 19%–25% Corporation Tax, 15% Employer NI above £5,000, and 10.75%/35.75%/39.35% dividend tax rates above the £500 allowance.',
+        'Includes Payments on Account indicator for Income Tax plus Class 4 NI bills exceeding £1,000, plus £90,000 VAT and £50,000 MTD checks.',
       ],
       methodology:
-        'Deducts allowable expenses (or £1,000 Trading Allowance) from gross turnover to determine taxable profit, then runs our shared UK Self-Employed Tax Engine for Income Tax and Class 4/Class 2 NI.',
+        'Deducts allowable expenses (or £1,000 Trading Allowance) from gross turnover to determine taxable profit, then runs our shared UK Self-Employed Tax Engine for Income Tax, Class 4/Class 2 NI, student loans, and Payments on Account alongside a live 2026/27 Limited Company extraction model.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
       extraSections: [
         {
           heading: 'Limited Company vs Sole Trader Tax (Explanatory Overview)',
           paragraphs: [
             'As a sole trader, you and your business are legally the same entity: you pay Income Tax and Class 4 National Insurance on all taxable business profits, whether you leave cash in the business bank account or spend it personally.',
-            'By contrast, a Limited Company pays Corporation Tax on profits, and directors extract personal income via a mix of PAYE salary and dividends (which carry 2026/27 dividend tax rates of 10.75%, 35.75%, and 39.35% above the £500 allowance). Higher-profit businesses should consult a qualified accountant before incorporating.',
+            'By contrast, a Limited Company pays 19% to 25% Corporation Tax on profits, 15% Employer NI on director salary above £5,000, and 2026/27 dividend tax of 10.75%, 35.75%, or 39.35% above the £500 Dividend Allowance when profits are extracted. Higher-profit businesses should consult a qualified accountant before incorporating.',
           ],
         },
       ],
       faqs: [
         {
-          question: 'How much tax will I pay as a sole trader?',
+          question: 'How much tax will I pay sole trader calculator?',
           answer:
-            'In 2026/27, sole traders pay 0% up to £12,570 profit, then 20% Income Tax plus 6% Class 4 NI (26% combined in rUK) up to £50,270, rising to 40% Income Tax plus 2% Class 4 NI (42% combined) above £50,270.',
+            'In 2026/27, sole traders pay 0% on profits up to £12,570, then 20% Income Tax plus 6% Class 4 NI (26% combined in England, Wales and NI) up to £50,270, and 40% Income Tax plus 2% Class 4 NI (42% combined) from £50,271 to £100,000. On £50,000 taxable profit in England, Wales or NI, total tax and NI is £9,731.80, leaving £40,268.20 take-home profit.',
         },
         {
-          question: 'Should a sole trader claim actual expenses or the £1,000 trading allowance?',
+          question: 'How to calculate sole trader tax?',
           answer:
-            'Claim whichever is higher. If your allowable business costs are below £1,000 in the tax year, claiming the £1,000 trading allowance reduces your taxable profit further; if actual expenses exceed £1,000, deducting actual costs saves more tax.',
+            'Subtract allowable business expenses (or the £1,000 Trading Allowance if higher) from your annual turnover to find taxable profit. Deduct your £12,570 Personal Allowance, apply UK or Scottish Income Tax bands, add 6% Class 4 NI between £12,570 and £50,270 (2% above £50,270), plus any Student Loan repayments on combined income.',
+        },
+        {
+          question: 'How to calculate tax as a sole trader?',
+          answer:
+            'Start with gross business sales for 6 April 2026 to 5 April 2027, deduct wholly and exclusively business costs, apply your personal tax bands and Class 4 National Insurance, and deduct any PAYE tax already paid if you also have employment. Where your Self Assessment Income Tax plus Class 4 NI exceeds £1,000, budget an extra 50% on 31 January for your first Payment on Account.',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: Set up as a sole trader', url: 'https://www.gov.uk/set-up-sole-trader' },
+        { label: 'GOV.UK: Expenses if you’re self-employed', url: 'https://www.gov.uk/expenses-if-youre-self-employed' },
         { label: 'GOV.UK: Self-employed National Insurance rates', url: 'https://www.gov.uk/self-employed-national-insurance-rates' },
+        { label: 'GOV.UK: Income Tax rates and Personal Allowances', url: 'https://www.gov.uk/income-tax-rates' },
+        { label: 'GOV.UK: Corporation Tax rates and reliefs', url: 'https://www.gov.uk/corporation-tax-rates' },
+        { label: 'GOV.UK: VAT registration threshold', url: 'https://www.gov.uk/register-for-vat' },
       ],
       workedExample: {
         title: 'Worked Example: £70,000 Turnover & £15,000 Expenses (rUK)',
@@ -526,38 +546,56 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
           { label: 'Class 4 NI (6% + 2% above £50,270)', value: formatPenceAsGbp(stEx.class4NiPence) },
           { label: 'Estimated annual tax bill', value: formatPenceAsGbp(stEx.estimatedSelfAssessmentDuePence) },
         ],
-        conclusion: `Total estimated bill is ${formatPenceAsGbp(stEx.estimatedSelfAssessmentDuePence)} (first Payment on Account estimate: ${formatPenceAsGbp(stEx.suggestedFirstPaymentOnAccountPence)}).`,
+        conclusion: `Total estimated bill is ${formatPenceAsGbp(stEx.estimatedSelfAssessmentDuePence)} (quarterly set-aside ${formatPenceAsGbp(stEx.quarterlySetAsidePence)}; first Payment on Account estimate: ${formatPenceAsGbp(stEx.suggestedFirstPaymentOnAccountPence)}).`,
       },
     },
 
     'self-assessment-tax': {
       id: 'self-assessment-tax',
       intro:
-        'Estimate your 2026/27 UK Self Assessment tax return bill across PAYE salary, self-employed profits, dividends, savings interest, and pension relief, plus Payments on Account.',
+        'Estimate your 2026/27 UK Self Assessment tax return bill across PAYE salary, P11D benefits, self-employment profits, rental property income, pensions, dividends, savings interest, Gift Aid, and CIS deductions, plus Balancing Payment and Payments on Account.',
       assumptions: [
-        'Outputs are planning estimates and may differ from your final HMRC Self Assessment calculation.',
-        '2026/27 dividend rates (10.75% / 35.75% / 39.35%) and £500 allowance applied to taxable dividends.',
-        'PAYE tax already deducted is estimated automatically from entered PAYE salary on a 1257L basis.',
+        'Uses verified 2026/27 UK (1257L) and Scottish (S1257L) tax bands, £12,570 Personal Allowance with £100,000 taper, and Class 4 NI (6% / 2%).',
+        'Applies £1,000 Trading Allowance and £1,000 Property Allowance automatically where advantageous, plus £500 Dividend Allowance (10.75% / 35.75% / 39.35%) and Personal Savings Allowance.',
+        'Gift Aid donations and Relief at Source personal pensions gross up ÷ 0.8 to extend basic-rate bands and reduce Adjusted Net Income.',
+        'PAYE tax already paid is auto-estimated from entered salary/tax code unless you enter an exact P60/payslip override, with CIS and prior Payments on Account deducted to reach your Balancing Payment.',
       ],
       methodology:
-        'Combines PAYE income and self-employed profits for non-savings Income Tax, then taxes savings interest (after Starting Rate & Personal Savings Allowance) and dividends in the upper slice. Subtracts estimated PAYE tax paid at source and adds Class 4 NI and any additional student loan balance.',
+        'Aggregates non-savings income (PAYE, P11D, self-employed profit, rental profit, taxable pension/other) for Income Tax in UK or Scottish bands, then taxes savings interest (Starting Rate & PSA) and dividends in the upper slice. Adds Class 4 / voluntary Class 2 NI on trading profit and Student Loans, then subtracts PAYE, CIS, and prior Payments on Account.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
-      extraSections: [],
+      extraSections: [
+        {
+          heading: 'Balancing Payment vs Payments on Account Explained',
+          paragraphs: [
+            'Your Balancing Payment is your final 2026/27 liability after deducting PAYE tax, CIS deductions, and any prior Payments on Account already paid toward 2026/27, due on 31 January 2028.',
+            'If your Self Assessment Income Tax plus Class 4 NI exceeds £1,000 (and under 80% was deducted at source), HMRC also collects two 50% advance Payments on Account toward 2027/28 on 31 January 2028 and 31 July 2028.',
+          ],
+        },
+      ],
       faqs: [
         {
-          question: 'How is Self Assessment tax calculated?',
+          question: 'How to calculate self assessment tax?',
           answer:
-            'HMRC adds up your taxable income from employment, self-employment profits, dividends, savings, and property, deducts allowable reliefs such as pension contributions, applies your Personal Allowance and tax bands, adds Class 4 NI, and subtracts tax already paid via PAYE.',
+            'Total all taxable income (employment, self-employment profit, rental profit, dividends, savings interest, and pensions), subtract allowable expenses or the £1,000 Trading and Property Allowances, and deduct your £12,570 Personal Allowance. Apply 2026/27 Income Tax bands, add 6% / 2% Class 4 NI on self-employment profits and any Student Loan repayments due, then deduct PAYE, CIS, and prior Payments on Account.',
         },
         {
-          question: 'When do Self Assessment Payments on Account apply?',
+          question: 'How is self assessment tax calculated?',
           answer:
-            'If your Self Assessment bill is over £1,000 (and less than 80% was collected at source via PAYE), HMRC requires two advance instalments toward next year’s bill—50% by 31 January and 50% by 31 July.',
+            'HMRC calculates your liability in a strict statutory order: aggregating non-savings, savings, and dividend income, extending your basic-rate band for Gift Aid and Relief at Source pensions, taxing savings and dividends in the upper bands above the £500 Dividend Allowance and Personal Savings Allowance, adding Class 4 NI on trading profit only, and crediting tax already deducted at source.',
+        },
+        {
+          question: 'How to calculate self assessment tax return?',
+          answer:
+            'Gather your P60, business turnover and expense records, property statements, dividend vouchers, and interest summaries for 6 April 2026 to 5 April 2027. Subtract PAYE/CIS credits and any prior-year Payments on Account from your total Income Tax, Class 4 NI, and Student Loan liability to determine your 31 January 2028 Balancing Payment or overpayment refund.',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: Self Assessment tax returns', url: 'https://www.gov.uk/self-assessment-tax-returns' },
+        { label: 'GOV.UK: Income Tax rates and Personal Allowances', url: 'https://www.gov.uk/income-tax-rates' },
+        { label: 'GOV.UK: Self-employed National Insurance rates', url: 'https://www.gov.uk/self-employed-national-insurance-rates' },
         { label: 'GOV.UK: Tax on dividends', url: 'https://www.gov.uk/tax-on-dividends' },
+        { label: 'GOV.UK: Understand Payments on Account', url: 'https://www.gov.uk/understand-self-assessment-bill/payments-on-account' },
+        { label: 'GOV.UK: Making Tax Digital for Income Tax', url: 'https://www.gov.uk/guidance/using-making-tax-digital-for-income-tax' },
       ],
       workedExample: {
         title: 'Worked Example: £35,000 PAYE + £25,000 Self-Employed Profit (rUK)',
@@ -568,7 +606,7 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
           { label: 'Class 4 NI (on £25k profit only)', value: formatPenceAsGbp(saEx.class4NiPence) },
           { label: 'Estimated balance due via SA', value: formatPenceAsGbp(saEx.estimatedSelfAssessmentDuePence) },
         ],
-        conclusion: `Estimated Self Assessment bill after estimated PAYE credit is ${formatPenceAsGbp(saEx.estimatedSelfAssessmentDuePence)}.`,
+        conclusion: `Estimated Self Assessment bill after estimated PAYE credit is ${formatPenceAsGbp(saEx.estimatedSelfAssessmentDuePence)} (1st Payment on Account: ${formatPenceAsGbp(saEx.suggestedFirstPaymentOnAccountPence)}).`,
       },
     },
 

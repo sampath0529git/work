@@ -61,13 +61,53 @@ export const partTimeSalarySchema = z.object({
   region: regionSchema.default('rUK'),
 });
 
+export const overtimeEntrySchema = z.object({
+  label: z.string().trim().max(40).default('Overtime'),
+  hours: z.coerce
+    .number({ message: 'Enter valid overtime hours' })
+    .min(0, 'Hours cannot be negative')
+    .max(500, 'Overtime hours must be 500 or less'),
+  multiplier: z.coerce
+    .number({ message: 'Enter a valid multiplier' })
+    .min(0.1, 'Multiplier must be greater than 0')
+    .max(5, 'Multiplier must be 5x or less'),
+});
+
 export const overtimePaySchema = z.object({
-  baseHourlyRate: z.coerce.number().min(0).max(5_000),
-  overtimeHours: z.coerce.number().min(0).max(500),
-  multiplier: z.coerce.number().min(0.5).max(5).default(1.5),
+  basePayMode: z.enum(['hourly', 'salary']).default('hourly'),
+  baseHourlyRate: z.coerce
+    .number({ message: 'Enter a valid hourly rate' })
+    .min(0, 'Hourly rate cannot be negative')
+    .max(5_000, 'Hourly rate must be £5,000 or less'),
+  overtimeHours: z.coerce
+    .number({ message: 'Enter valid overtime hours' })
+    .min(0, 'Overtime hours cannot be negative')
+    .max(500, 'Overtime hours must be 500 or less'),
+  multiplier: z.coerce
+    .number({ message: 'Enter a valid multiplier' })
+    .min(0.1, 'Multiplier must be greater than 0')
+    .max(5, 'Multiplier must be 5x or less')
+    .default(1.5),
+  normalHoursPerWeek: z.coerce
+    .number({ message: 'Enter valid contracted hours' })
+    .min(0, 'Hours cannot be negative')
+    .max(168, 'Weekly hours cannot exceed 168')
+    .default(37.5),
+  daysPerWeek: z.coerce
+    .number({ message: 'Enter valid working days' })
+    .min(1, 'Working days must be between 1 and 7')
+    .max(7, 'Working days must be between 1 and 7')
+    .default(5),
+  period: z.enum(['one-off', 'weekly', 'monthly']).default('one-off'),
   regularAnnualSalary: nonNegativeMoney.default(0),
   includeTaxImpact: z.boolean().default(false),
   region: regionSchema.default('rUK'),
+  taxCode: z.string().trim().max(12).default('1257L'),
+  pensionMethod: pensionMethodSchema.default('none'),
+  employeePensionPercent: z.coerce.number().min(0).max(100).default(5),
+  undergradPlan: undergradPlanSchema.default('none'),
+  hasPostgradLoan: z.boolean().default(false),
+  ageBand: z.enum(['21plus', '18to20', 'under18', 'apprentice']).default('21plus'),
 });
 
 export const selfEmployedSchema = z.object({

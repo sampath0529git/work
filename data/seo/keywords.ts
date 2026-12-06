@@ -233,8 +233,8 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
     questionKeywords: ['how to calculate part time salary'],
     seoTitle: 'Part Time Salary Calculator UK 2026/27 | Pro Rata Salary',
     metaDescription:
-      'Free part time salary calculator for the UK. Work out your pro rata salary from a full-time salary and your hours or days, plus holiday entitlement.',
-    h1: 'Part Time Salary Calculator UK',
+      'Calculate part time salary UK after tax, NI & student loans with our free 2026/27 part time salary calculator. Pro rata pay, FTE & holiday entitlement.',
+    h1: 'Part Time Salary Calculator UK (2026/27)',
   },
 
   // 5. Overtime Pay Calculator
@@ -255,10 +255,10 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how do you calculate overtime pay',
       'how do i calculate overtime pay',
     ],
-    seoTitle: 'Overtime Pay Calculator UK (2026/27) | Rate & Tax Impact',
+    seoTitle: 'Overtime Pay Calculator UK 2026/27 | Rate & Tax Impact',
     metaDescription:
-      'Calculate UK overtime pay with custom multipliers (1.25x, 1.5x, 2x), optional tax and NI impact, and holiday pay guidance.',
-    h1: 'Overtime Pay Calculator UK',
+      'Free UK 2026/27 overtime pay calculator with taxes, NI & student loans. Use our overtime pay rate calculator for holiday accrual & minimum wage checks.',
+    h1: 'Overtime Pay Calculator UK (2026/27)',
   },
 
   // 6. Student Loan Repayment Calculator
@@ -303,9 +303,9 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how do i calculate self employment tax',
       'how do you calculate self employment tax',
     ],
-    seoTitle: 'Self Employed Tax Calculator UK 2026/27 | Tax & NI',
+    seoTitle: 'Self Employed Tax Calculator UK 2026/27 | Tax & NI Guide',
     metaDescription:
-      'Free self employed tax calculator for the UK, 2026/27. Estimate Income Tax, Class 4 NI, student loan, payments on account and take-home profit.',
+      'Use our free self employed tax calculator UK for 2026/27. Tax calculator for self employed workers estimating Income Tax, Class 4 NI, loans and take-home pay.',
     h1: 'Self Employed Tax Calculator UK 2026/27',
     notes: 'Covers UK Income Tax, Class 4 NI, student loans, and employed + self-employed calculations without targeting sole trader or freelancer calculator keywords.',
   },
@@ -329,11 +329,11 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate sole trader tax',
       'how to calculate tax as a sole trader',
     ],
-    seoTitle: 'Sole Trader Tax Calculator UK (2026/27) | Turnover to Tax Bill',
+    seoTitle: 'Sole Trader Tax Calculator UK 2026/27 | Tax & Ltd Guide',
     metaDescription:
-      'Work out UK sole trader taxable profit from turnover and allowable expenses, plus Income Tax and Class 4 NI for 2026/27.',
-    h1: 'Sole Trader Tax Calculator UK',
-    notes: 'Includes explanatory comparison section on sole trader vs limited company.',
+      'Free sole trader tax calculator UK for 2026/27. Calculate sole trader tax, Class 4 NI, student loans, and ltd company vs sole trader tax calculator results.',
+    h1: 'Sole Trader Tax Calculator UK 2026/27',
+    notes: 'Covers UK sole trader turnover, allowable expenses, £1,000 Trading Allowance, Income Tax, Class 4/Class 2 NI, Student Loans, VAT/MTD checks, and Ltd company comparison.',
   },
 
   // 9. Self Assessment Tax Calculator
@@ -355,10 +355,11 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how is self assessment tax calculated',
       'how to calculate self assessment tax return',
     ],
-    seoTitle: 'Self Assessment Tax Calculator UK (2026/27) | Return & PoA Estimate',
+    seoTitle: 'Self Assessment Tax Calculator UK 2026/27 | Return Guide',
     metaDescription:
-      'Estimate your 2026/27 UK Self Assessment tax return bill across PAYE, self-employed, and other income, with Payments on Account notes.',
-    h1: 'Self Assessment Tax Calculator UK',
+      'Free self assessment tax calculator UK for 2026/27. Use our self assessment tax return calculator to calculate self assessment tax, NI and Payments on Account.',
+    h1: 'Self Assessment Tax Calculator UK 2026/27',
+    notes: 'Covers PAYE, P11D, CIS, Self-Employment (£1k Trading Allowance), Property (£1k Property Allowance), Dividends (£500), Savings, Gift Aid, Pensions, Balancing Payment & Payments on Account.',
   },
 
   // 10. VAT Calculator

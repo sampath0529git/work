@@ -164,11 +164,14 @@ export interface ProRataSalaryInput {
   partTimeDays?: number;
   weeksWorked?: number;
   partYearSchedule?: PartYearPaySchedule;
+  bonusAnnual?: number;
   ageBand?: AgeBand;
 }
 
 export interface ProRataSalaryResult {
   fullTimeAnnualSalary: number;
+  baseAnnualSalary: number;
+  bonusAnnual: number;
   basis: PartTimeBasis;
   fullTimeHours: number;
   partTimeHours: number;
@@ -179,11 +182,13 @@ export interface ProRataSalaryResult {
   fteFraction: number;
   ftePercentage: number;
   isAboveFullTime: boolean;
+  annualPaidHours: number;
   annualSalary: number;
   monthlyPay: number;
   weeklyPay: number;
   weeklyPayDuringWorkedWeeks: number;
   dailyPay: number;
+  dailyPay253: number;
   hourlyRate: number;
   holidayEntitlement: ProRataHolidayResult;
   minimumWage: MinimumWageCheck;
@@ -197,10 +202,13 @@ export interface FteFromPartTimeInput {
   partTimeHours?: number;
   fullTimeDays?: number;
   partTimeDays?: number;
+  bonusAnnual?: number;
   ageBand?: AgeBand;
 }
 
 export interface FteFromPartTimeResult {
+  basePartTimeAnnualSalary: number;
+  bonusAnnual: number;
   partTimeAnnualSalary: number;
   basis: PartTimeBasis;
   partTimeHours: number;
@@ -210,9 +218,11 @@ export interface FteFromPartTimeResult {
   fteFraction: number;
   ftePercentage: number;
   isAboveFullTime: boolean;
+  annualPaidHours: number;
   fteAnnualSalary: number;
   fteMonthlyPay: number;
   fteWeeklyPay: number;
+  dailyPay253: number;
   hourlyRate: number;
   holidayEntitlement: ProRataHolidayResult;
   minimumWage: MinimumWageCheck;
@@ -224,6 +234,7 @@ export interface PartTimeFromHourlyInput {
   daysPerWeek?: number;
   weeksPerYear?: number;
   fullTimeHours?: number;
+  bonusAnnual?: number;
   ageBand?: AgeBand;
 }
 
@@ -234,10 +245,14 @@ export interface PartTimeFromHourlyResult {
   weeksPerYear: number;
   fteFraction: number;
   ftePercentage: number;
+  annualPaidHours: number;
+  baseAnnualSalary: number;
+  bonusAnnual: number;
   annualSalary: number;
   monthlyPay: number;
   weeklyPay: number;
   dailyPay: number;
+  dailyPay253: number;
   holidayEntitlement: ProRataHolidayResult;
   minimumWage: MinimumWageCheck;
 }
@@ -418,15 +433,19 @@ export function proRataSalary(input: ProRataSalaryInput): ProRataSalaryResult {
   const partYearSchedule: PartYearPaySchedule = input.partYearSchedule ?? 'spread';
 
   const yearFactor = weeksWorked / WEEKS_PER_YEAR;
-  const annualSalary = fullTimeAnnualSalary * fteFraction * yearFactor;
+  const baseAnnualSalary = fullTimeAnnualSalary * fteFraction * yearFactor;
+  const bonusAnnual = clampNonNeg(input.bonusAnnual ?? 0);
+  const annualSalary = baseAnnualSalary + bonusAnnual;
   const monthlyPay = annualSalary / 12;
   const weeklyPay = annualSalary / WEEKS_PER_YEAR;
   const weeklyPayDuringWorkedWeeks = weeksWorked > 0 ? annualSalary / weeksWorked : 0;
   const dailyPay =
     effectiveDaysPerWeek > 0 ? weeklyPayDuringWorkedWeeks / effectiveDaysPerWeek : 0;
+  const dailyPay253 = annualSalary / 253;
+  const annualPaidHours = effectiveHoursPerWeek * weeksWorked;
   const hourlyRate =
     effectiveHoursPerWeek > 0 && weeksWorked > 0
-      ? annualSalary / weeksWorked / effectiveHoursPerWeek
+      ? baseAnnualSalary / weeksWorked / effectiveHoursPerWeek
       : 0;
 
   const holidayEntitlement = proRataHoliday({
@@ -436,6 +455,8 @@ export function proRataSalary(input: ProRataSalaryInput): ProRataSalaryResult {
 
   return {
     fullTimeAnnualSalary,
+    baseAnnualSalary,
+    bonusAnnual,
     basis,
     fullTimeHours,
     partTimeHours: effectiveHoursPerWeek,
@@ -446,11 +467,13 @@ export function proRataSalary(input: ProRataSalaryInput): ProRataSalaryResult {
     fteFraction,
     ftePercentage: fteFraction * 100,
     isAboveFullTime: fteFraction > 1.0001,
+    annualPaidHours,
     annualSalary,
     monthlyPay,
     weeklyPay,
     weeklyPayDuringWorkedWeeks,
     dailyPay,
+    dailyPay253,
     hourlyRate,
     holidayEntitlement,
     minimumWage: checkMinimumWage(hourlyRate, input.ageBand ?? '21plus'),
@@ -458,10 +481,12 @@ export function proRataSalary(input: ProRataSalaryInput): ProRataSalaryResult {
 }
 
 export function fteFromPartTime(input: FteFromPartTimeInput): FteFromPartTimeResult {
-  const partTimeAnnualSalary = annualiseSalary(
+  const basePartTimeAnnualSalary = annualiseSalary(
     input.partTimeSalary,
     input.salaryPeriod ?? 'annual',
   );
+  const bonusAnnual = clampNonNeg(input.bonusAnnual ?? 0);
+  const partTimeAnnualSalary = basePartTimeAnnualSalary + bonusAnnual;
   const basis: PartTimeBasis = input.basis ?? 'hours';
 
   const fullTimeHours =
@@ -496,13 +521,17 @@ export function fteFromPartTime(input: FteFromPartTimeInput): FteFromPartTimeRes
   const effectiveDays =
     basis === 'days' ? rawPartTimeDays : Math.min(7, DEFAULT_FT_DAYS * fteFraction);
 
-  const fteAnnualSalary = fteFraction > 0 ? partTimeAnnualSalary / fteFraction : 0;
+  const fteAnnualSalary = fteFraction > 0 ? basePartTimeAnnualSalary / fteFraction : 0;
   const fteMonthlyPay = fteAnnualSalary / 12;
   const fteWeeklyPay = fteAnnualSalary / WEEKS_PER_YEAR;
+  const dailyPay253 = partTimeAnnualSalary / 253;
+  const annualPaidHours = effectiveHours * WEEKS_PER_YEAR;
   const hourlyRate =
-    effectiveHours > 0 ? partTimeAnnualSalary / WEEKS_PER_YEAR / effectiveHours : 0;
+    effectiveHours > 0 ? basePartTimeAnnualSalary / WEEKS_PER_YEAR / effectiveHours : 0;
 
   return {
+    basePartTimeAnnualSalary,
+    bonusAnnual,
     partTimeAnnualSalary,
     basis,
     partTimeHours: effectiveHours,
@@ -512,9 +541,11 @@ export function fteFromPartTime(input: FteFromPartTimeInput): FteFromPartTimeRes
     fteFraction,
     ftePercentage: fteFraction * 100,
     isAboveFullTime: fteFraction > 1.0001,
+    annualPaidHours,
     fteAnnualSalary,
     fteMonthlyPay,
     fteWeeklyPay,
+    dailyPay253,
     hourlyRate,
     holidayEntitlement: proRataHoliday({
       daysPerWeek: effectiveDays,
@@ -547,10 +578,16 @@ export function partTimeFromHourly(
       ? Math.min(7, clampNonNeg(input.daysPerWeek))
       : Math.min(7, DEFAULT_FT_DAYS * fteFraction);
 
-  const weeklyPay = hourlyRate * hoursPerWeek;
-  const annualSalary = weeklyPay * weeksPerYear;
+  const baseWeeklyPay = hourlyRate * hoursPerWeek;
+  const baseAnnualSalary = baseWeeklyPay * weeksPerYear;
+  const bonusAnnual = clampNonNeg(input.bonusAnnual ?? 0);
+  const annualSalary = baseAnnualSalary + bonusAnnual;
+  const weeklyPay =
+    bonusAnnual > 0 && weeksPerYear > 0 ? annualSalary / weeksPerYear : baseWeeklyPay;
   const monthlyPay = annualSalary / 12;
   const dailyPay = daysPerWeek > 0 ? weeklyPay / daysPerWeek : 0;
+  const dailyPay253 = annualSalary / 253;
+  const annualPaidHours = hoursPerWeek * weeksPerYear;
 
   const yearFactor = weeksPerYear / WEEKS_PER_YEAR;
   return {
@@ -560,10 +597,14 @@ export function partTimeFromHourly(
     weeksPerYear,
     fteFraction,
     ftePercentage: fteFraction * 100,
+    annualPaidHours,
+    baseAnnualSalary,
+    bonusAnnual,
     annualSalary,
     monthlyPay,
     weeklyPay,
     dailyPay,
+    dailyPay253,
     holidayEntitlement: proRataHoliday({
       daysPerWeek: daysPerWeek * yearFactor,
       hoursPerWeek: hoursPerWeek * yearFactor,

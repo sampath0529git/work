@@ -13,6 +13,7 @@ import {
   calculateStatutorySickPay,
 } from '@/lib/calculations/statutoryPay';
 import { calculatePensionDrawdown } from '@/lib/calculations/pensionDrawdown';
+import { overtimeEntrySchema, overtimePaySchema } from '@/lib/validation/calculators';
 
 describe('Phase 3 Hourly, Part-Time, Overtime & VAT Engines', () => {
   it('adds and removes UK VAT accurately without rounding drift', () => {
@@ -81,6 +82,187 @@ describe('Phase 3 Hourly, Part-Time, Overtime & VAT Engines', () => {
     expect(ot.estimatedExtraTaxPence).toBe(60_00);
     expect(ot.estimatedExtraNiPence).toBe(24_00);
     expect(ot.estimatedNetOvertimePayPence).toBe(216_00);
+  });
+
+  it('calculates multi-row overtime, salary mode, recurring periods, 2026/27 boundaries, and NMW compliance', () => {
+    // 1. Multi-row shift overtime in annual salary mode (£35,100 / 37.5h / 52 = £18.00/hr)
+    const mixed = calculateOvertimePay({
+      baseHourlyRatePence: 0,
+      basePayMode: 'salary',
+      regularAnnualSalaryPence: 35_100_00,
+      normalHoursPerWeek: 37.5,
+      overtimeHours: 0,
+      multiplier: 1.5,
+      entries: [
+        { label: 'Weekday 1.5x', hours: 8, multiplier: 1.5 }, // 8 * 27 = £216
+        { label: 'Sunday 2.0x', hours: 4, multiplier: 2.0 }, // 4 * 36 = £144
+        { label: 'Shift 1.33x', hours: 3, multiplier: 1.33 }, // 3 * 23.94 = £71.82
+      ],
+      period: 'monthly',
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+      undergradPlan: 'plan2',
+    });
+    expect(mixed.effectiveBaseHourlyRatePence).toBe(18_00);
+    expect(mixed.totalOvertimeHours).toBe(15);
+    expect(mixed.grossOvertimePayPence).toBe(431_82);
+    expect(mixed.annualised.grossOvertimePence).toBe(431_82 * 12);
+    // Basic rate 20% + 8% NI + 9% Plan 2 (above £29,385) = 37% marginal deduction slice
+    expect(mixed.estimatedExtraStudentLoanPence).toBeGreaterThan(0);
+    expect(mixed.estimatedNetOvertimePayPence).toBeLessThan(mixed.grossOvertimePayPence);
+    expect(mixed.belowAverageMinimumWage).toBe(false);
+    expect(mixed.holidayAccrualEstimatePence).toBe(Math.round(431_82 * 0.1207));
+
+    // 2. Zero values (zero hourly rate & zero overtime hours)
+    const zeroRate = calculateOvertimePay({
+      baseHourlyRatePence: 0,
+      overtimeHours: 10,
+      multiplier: 1.5,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+    });
+    expect(zeroRate.grossOvertimePayPence).toBe(0);
+    expect(zeroRate.estimatedNetOvertimePayPence).toBe(0);
+
+    const zeroHours = calculateOvertimePay({
+      baseHourlyRatePence: 18_00,
+      overtimeHours: 0,
+      multiplier: 1.5,
+      regularAnnualSalaryPence: 35_000_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+    });
+    expect(zeroHours.grossOvertimePayPence).toBe(0);
+    expect(zeroHours.estimatedExtraTaxPence).toBe(0);
+
+    // 3. Exact £12,570 PA/NI boundary and £50,270 Higher Rate boundary
+    const crossingPa = calculateOvertimePay({
+      baseHourlyRatePence: 15_00,
+      overtimeHours: 10,
+      multiplier: 1.5, // £225 over £12,570 -> 20% tax (£45) + 8% NI (£18)
+      regularAnnualSalaryPence: 12_570_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+    });
+    expect(crossingPa.estimatedExtraTaxPence).toBe(45_00);
+    expect(crossingPa.estimatedExtraNiPence).toBe(18_00);
+
+    const higherRate = calculateOvertimePay({
+      baseHourlyRatePence: 20_00,
+      overtimeHours: 10,
+      multiplier: 1.5, // £300 over £50,270 -> 40% tax (£120) + 2% NI (£6)
+      regularAnnualSalaryPence: 50_270_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+    });
+    expect(higherRate.estimatedExtraTaxPence).toBe(120_00);
+    expect(higherRate.estimatedExtraNiPence).toBe(6_00);
+    expect(higherRate.estimatedNetOvertimePayPence).toBe(174_00);
+
+    // 4. £100k PA taper (60% Income Tax + 2% NI)
+    const taper105k = calculateOvertimePay({
+      baseHourlyRatePence: 40_00,
+      overtimeHours: 10,
+      multiplier: 1.5, // £600 inside £100k-£125,140 taper
+      regularAnnualSalaryPence: 105_000_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+    });
+    expect(taper105k.estimatedExtraTaxPence).toBe(360_00); // 60% of £600
+    expect(taper105k.estimatedExtraNiPence).toBe(12_00); // 2% of £600
+
+    // 5. All 2026/27 Student Loan thresholds (Plan 1 £26,900, Plan 4 £33,795, Plan 5 £25,000, PG £21,000)
+    const plan5 = calculateOvertimePay({
+      baseHourlyRatePence: 20_00,
+      overtimeHours: 10,
+      multiplier: 1.5, // £300 above Plan 5 £25,000 -> £27 repayment
+      regularAnnualSalaryPence: 25_000_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+      undergradPlan: 'plan5',
+    });
+    expect(plan5.estimatedExtraStudentLoanPence).toBe(27_00);
+
+    const postgrad = calculateOvertimePay({
+      baseHourlyRatePence: 20_00,
+      overtimeHours: 10,
+      multiplier: 1.5, // £300 above PG £21,000 -> £18 repayment (6%)
+      regularAnnualSalaryPence: 21_000_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+      undergradPlan: 'none',
+      hasPostgradLoan: true,
+    });
+    expect(postgrad.estimatedExtraStudentLoanPence).toBe(18_00);
+
+    // 6. Pension salary sacrifice reduces marginal deductions on overtime
+    const noPension = calculateOvertimePay({
+      baseHourlyRatePence: 20_00,
+      overtimeHours: 10,
+      multiplier: 1.5,
+      regularAnnualSalaryPence: 30_000_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+    });
+    const withSacrifice = calculateOvertimePay({
+      baseHourlyRatePence: 20_00,
+      overtimeHours: 10,
+      multiplier: 1.5,
+      regularAnnualSalaryPence: 30_000_00,
+      includeEstimatedTaxImpact: true,
+      region: 'rUK',
+      pensionMethod: 'salary-sacrifice',
+      employeePensionPercent: 5,
+    });
+    expect(withSacrifice.estimatedExtraTaxPence).toBeLessThan(noPension.estimatedExtraTaxPence);
+    expect(withSacrifice.estimatedExtraNiPence).toBeLessThan(noPension.estimatedExtraNiPence);
+
+    // 7. 2026/27 NMW compliance check across age bands
+    const nmwBreach21 = calculateOvertimePay({
+      baseHourlyRatePence: 12_00, // below £12.71 for 21+
+      overtimeHours: 5,
+      multiplier: 1.0,
+      includeEstimatedTaxImpact: false,
+      region: 'rUK',
+      ageBand: '21plus',
+    });
+    expect(nmwBreach21.statutoryMinimumRatePence).toBe(12_71);
+    expect(nmwBreach21.belowBaseMinimumWage).toBe(true);
+    expect(nmwBreach21.belowAverageMinimumWage).toBe(true);
+
+    const nmwOk18 = calculateOvertimePay({
+      baseHourlyRatePence: 12_00, // above £10.85 for 18-20
+      overtimeHours: 5,
+      multiplier: 1.0,
+      includeEstimatedTaxImpact: false,
+      region: 'rUK',
+      ageBand: '18to20',
+    });
+    expect(nmwOk18.statutoryMinimumRatePence).toBe(10_85);
+    expect(nmwOk18.belowAverageMinimumWage).toBe(false);
+
+    // 8. Validation rejection for negative, non-numeric, and out-of-range inputs
+    expect(
+      overtimePaySchema.safeParse({
+        baseHourlyRate: -5,
+        overtimeHours: 10,
+        multiplier: 1.5,
+      }).success,
+    ).toBe(false);
+    expect(
+      overtimePaySchema.safeParse({
+        baseHourlyRate: 'abc',
+        overtimeHours: 10,
+        multiplier: 1.5,
+      }).success,
+    ).toBe(false);
+    expect(
+      overtimeEntrySchema.safeParse({
+        label: 'Invalid',
+        hours: 600,
+        multiplier: 0,
+      }).success,
+    ).toBe(false);
   });
 });
 

@@ -445,5 +445,237 @@ describe('UK Part-Time Salary & Pro-Rata Engine (2026/27)', () => {
       partTimeDays: 3,
     });
     expect(round2(large.annualSalary)).toBe(1_200_000);
+
+    const zeroSalary = proRataSalary({
+      fullTimeSalary: 0,
+      basis: 'hours',
+      fullTimeHours: 37.5,
+      partTimeHours: 22.5,
+    });
+    expect(zeroSalary.annualSalary).toBe(0);
+    expect(zeroSalary.hourlyRate).toBe(0);
+
+    const zeroDays = proRataSalary({
+      fullTimeSalary: 32000,
+      basis: 'days',
+      fullTimeDays: 5,
+      partTimeDays: 0,
+    });
+    expect(zeroDays.annualSalary).toBe(0);
+    expect(zeroDays.fteFraction).toBe(0);
+    expect(zeroDays.holidayEntitlement.days).toBe(0);
+
+    const minOneHour = proRataSalary({
+      fullTimeSalary: 37500,
+      basis: 'hours',
+      fullTimeHours: 37.5,
+      partTimeHours: 1,
+    });
+    expect(round2(minOneHour.annualSalary)).toBe(1000);
+    expect(round2(minOneHour.hourlyRate)).toBeCloseTo(19.23, 2);
+
+    const sixtyHours = proRataSalary({
+      fullTimeSalary: 30000,
+      basis: 'hours',
+      fullTimeHours: 37.5,
+      partTimeHours: 60,
+    });
+    expect(sixtyHours.isAboveFullTime).toBe(true);
+    expect(sixtyHours.fteFraction).toBeCloseTo(1.6, 6);
+    expect(round2(sixtyHours.annualSalary)).toBe(48000);
+    expect(sixtyHours.holidayEntitlement.cappedAt28Days).toBe(true);
+    expect(sixtyHours.holidayEntitlement.days).toBe(28);
+  });
+
+  it('supports 35h, 37.5h, 39h, and 40h full-time hour standards accurately', () => {
+    const h35 = proRataSalary({
+      fullTimeSalary: 35000,
+      basis: 'hours',
+      fullTimeHours: 35,
+      partTimeHours: 21,
+    });
+    expect(h35.fteFraction).toBeCloseTo(0.6, 6);
+    expect(round2(h35.annualSalary)).toBe(21000);
+
+    const h39 = proRataSalary({
+      fullTimeSalary: 30000,
+      basis: 'hours',
+      fullTimeHours: 39,
+      partTimeHours: 25,
+    });
+    expect(h39.fteFraction).toBeCloseTo(25 / 39, 6);
+    expect(round2(h39.annualSalary)).toBe(19230.77);
+
+    const h40 = proRataSalary({
+      fullTimeSalary: 40000,
+      basis: 'hours',
+      fullTimeHours: 40,
+      partTimeHours: 20,
+    });
+    expect(h40.fteFraction).toBeCloseTo(0.5, 6);
+    expect(round2(h40.annualSalary)).toBe(20000);
+  });
+
+  it('includes bonus in annual/monthly totals without inflating base hourly rate or masking NMW check', () => {
+    const lowBaseWithBonus = proRataSalary({
+      fullTimeSalary: 20000, // ~£10.26/hr at 37.5h/wk, below £12.71 21+ NLW
+      basis: 'hours',
+      fullTimeHours: 37.5,
+      partTimeHours: 22.5,
+      bonusAnnual: 6000,
+      ageBand: '21plus',
+    });
+    expect(round2(lowBaseWithBonus.baseAnnualSalary)).toBe(12000);
+    expect(round2(lowBaseWithBonus.annualSalary)).toBe(18000);
+    expect(round2(lowBaseWithBonus.monthlyPay)).toBe(1500);
+    expect(lowBaseWithBonus.hourlyRate).toBeCloseTo(12000 / (52 * 22.5), 6);
+    expect(lowBaseWithBonus.minimumWage.isCompliant).toBe(false);
+
+    const fteWithBonus = fteFromPartTime({
+      partTimeSalary: 18000,
+      basis: 'hours',
+      fullTimeHours: 37.5,
+      partTimeHours: 22.5,
+      bonusAnnual: 2000,
+    });
+    expect(round2(fteWithBonus.fteAnnualSalary)).toBe(30000);
+    expect(round2(fteWithBonus.partTimeAnnualSalary)).toBe(20000);
+    expect(fteWithBonus.hourlyRate).toBeCloseTo(18000 / (52 * 22.5), 6);
+
+    const hourlyWithBonus = partTimeFromHourly({
+      hourlyRate: 15,
+      hoursPerWeek: 20,
+      weeksPerYear: 52,
+      bonusAnnual: 1200,
+    });
+    expect(round2(hourlyWithBonus.baseAnnualSalary)).toBe(15600);
+    expect(round2(hourlyWithBonus.annualSalary)).toBe(16800);
+    expect(round2(hourlyWithBonus.monthlyPay)).toBe(1400);
+    expect(hourlyWithBonus.hourlyRate).toBe(15);
+  });
+
+  it('applies 2026/27 UK tax, Class 1 NI, student loan, Scotland & pension rules to pro-rata pay', () => {
+    // Zero earnings -> zero tax, zero NI
+    const zeroNet = calcWageNetBreakdown({
+      grossAnnual: 0,
+      annualPaidHours: 0,
+      daysPerWeek: 0,
+      weeksPerYear: 52,
+    });
+    expect(zeroNet.incomeTax).toBe(0);
+    expect(zeroNet.nationalInsurance).toBe(0);
+    expect(zeroNet.netAnnual).toBe(0);
+
+    // £12,570 Personal Allowance & NI Primary Threshold -> zero tax and zero Class 1 NI
+    const atThreshold = calcWageNetBreakdown({
+      grossAnnual: 12570,
+      annualPaidHours: 900,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+      region: 'rUK',
+      taxCode: '1257L',
+    });
+    expect(atThreshold.incomeTax).toBe(0);
+    expect(atThreshold.nationalInsurance).toBe(0);
+    expect(round2(atThreshold.netAnnual)).toBe(12570);
+
+    // £18,000 pro-rata (rUK 1257L): Tax = 20% * (18000 - 12570) = £1,086; NI = 8% * 5430 = £434.40
+    const proRata18k = calcWageNetBreakdown({
+      grossAnnual: 18000,
+      annualPaidHours: 1170,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+      region: 'rUK',
+      taxCode: '1257L',
+    });
+    expect(round2(proRata18k.incomeTax)).toBe(1086);
+    expect(round2(proRata18k.nationalInsurance)).toBe(434.4);
+    expect(round2(proRata18k.netAnnual)).toBe(16479.6);
+
+    // £60,000 part-time executive: crosses £50,270 UEL & Higher Rate threshold
+    const exec60k = calcWageNetBreakdown({
+      grossAnnual: 60000,
+      annualPaidHours: 1170,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+      region: 'rUK',
+      taxCode: '1257L',
+    });
+    // Tax: (50270-12570)*0.2 + (60000-50270)*0.4 = 7540 + 3892 = 11432
+    // NI: (50270-12570)*0.08 + (60000-50270)*0.02 = 3016 + 194.60 = 3210.60
+    expect(round2(exec60k.incomeTax)).toBe(11432);
+    expect(round2(exec60k.nationalInsurance)).toBe(3210.6);
+
+    // £110,000 & £125,140 Personal Allowance taper (60% marginal tax band)
+    const taper110k = calcWageNetBreakdown({
+      grossAnnual: 110000,
+      annualPaidHours: 1170,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+      region: 'rUK',
+      taxCode: '1257L',
+    });
+    const noPa125k = calcWageNetBreakdown({
+      grossAnnual: 125140,
+      annualPaidHours: 1170,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+      region: 'rUK',
+      taxCode: '1257L',
+    });
+    expect(taper110k.incomeTax).toBeGreaterThan(30000);
+    expect(noPa125k.incomeTax).toBeGreaterThan(taper110k.incomeTax);
+
+    // Student Loan 2026/27 thresholds on £35,000 pro-rata pay
+    const loansCheck = {
+      annualPaidHours: 1500,
+      daysPerWeek: 4,
+      weeksPerYear: 52,
+    };
+    const plan1 = calcWageNetBreakdown({ grossAnnual: 35000, ...loansCheck, studentLoanPlan: 'plan1' });
+    const plan2 = calcWageNetBreakdown({ grossAnnual: 35000, ...loansCheck, studentLoanPlan: 'plan2' });
+    const plan4 = calcWageNetBreakdown({ grossAnnual: 35000, ...loansCheck, studentLoanPlan: 'plan4' });
+    const plan5 = calcWageNetBreakdown({ grossAnnual: 35000, ...loansCheck, studentLoanPlan: 'plan5' });
+    const postgrad = calcWageNetBreakdown({
+      grossAnnual: 35000,
+      ...loansCheck,
+      studentLoanPlan: 'none',
+      postgradLoan: true,
+    });
+    expect(round2(plan1.studentLoan)).toBe(round2((35000 - 26900) * 0.09)); // £729.00
+    expect(round2(plan2.studentLoan)).toBe(round2((35000 - 29385) * 0.09)); // £505.35
+    expect(round2(plan4.studentLoan)).toBe(round2((35000 - 33795) * 0.09)); // £108.45
+    expect(round2(plan5.studentLoan)).toBe(round2((35000 - 25000) * 0.09)); // £900.00
+    expect(round2(postgrad.studentLoan)).toBe(round2((35000 - 21000) * 0.06)); // £840.00
+
+    // Scotland vs rUK income tax comparison
+    const scot60k = calcWageNetBreakdown({
+      grossAnnual: 60000,
+      annualPaidHours: 1170,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+      region: 'scotland',
+      taxCode: 'S1257L',
+    });
+    expect(scot60k.incomeTax).toBeGreaterThan(exec60k.incomeTax);
+    expect(round2(scot60k.nationalInsurance)).toBe(round2(exec60k.nationalInsurance));
+
+    // Pension salary sacrifice reduces both Income Tax and Class 1 NI
+    const baseline30k = calcWageNetBreakdown({
+      grossAnnual: 30000,
+      annualPaidHours: 1170,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+    });
+    const sacrifice30k = calcWageNetBreakdown({
+      grossAnnual: 30000,
+      annualPaidHours: 1170,
+      daysPerWeek: 3,
+      weeksPerYear: 52,
+      pension: { type: 'salary-sacrifice', mode: 'percent', value: 5 },
+    });
+    // 5% of 30,000 = £1,500 sacrifice -> saves £300 tax (20%) + £120 NI (8%) = £420
+    expect(round2(baseline30k.incomeTax - sacrifice30k.incomeTax)).toBe(300);
+    expect(round2(baseline30k.nationalInsurance - sacrifice30k.nationalInsurance)).toBe(120);
   });
 });

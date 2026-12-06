@@ -222,4 +222,94 @@ describe('Self-Employed Tax Calculator Engine (2026/27)', () => {
     );
     expect(scotThenRuk[1].saStudentLoanDuePence).toBe(Math.round((40_000 - 29_385) * 9));
   });
+
+  it('Test 15: Voluntary Class 2 NI (£3.65/wk = £189.80/yr) applies only below £7,105 Small Profits Threshold', () => {
+    const lowProfitVoluntary = calcProfit(6_500, { includeVoluntaryClass2: true });
+    expect(lowProfitVoluntary.class2CreditProtected).toBe(false);
+    expect(lowProfitVoluntary.class2VoluntaryPence).toBe(189_80);
+    expect(lowProfitVoluntary.totalSelfEmployedNiPence).toBe(189_80);
+    expect(lowProfitVoluntary.estimatedSelfAssessmentDuePence).toBe(189_80);
+    // Voluntary Class 2 does not count toward the £1,000 Payments on Account trigger
+    expect(lowProfitVoluntary.paymentsOnAccountBasePence).toBe(0);
+    expect(lowProfitVoluntary.paymentsOnAccountRequired).toBe(false);
+
+    const protectedProfit = calcProfit(7_105, { includeVoluntaryClass2: true });
+    expect(protectedProfit.class2CreditProtected).toBe(true);
+    expect(protectedProfit.class2VoluntaryPence).toBe(0);
+    expect(protectedProfit.estimatedSelfAssessmentDuePence).toBe(0);
+  });
+
+  it('Test 16: Weekly consistency, pension tax relief saved, VAT (£90,000), and MTD (£50,000) thresholds', () => {
+    const pension60k = calcProfit(60_000, { pensionReliefAtSourceNetPence: 8_000_00 });
+    expect(pension60k.pensionBasicReliefAtSourcePence).toBe(2_000_00);
+    expect(pension60k.pensionSelfAssessmentTaxReductionPence).toBe(1_946_00);
+    expect(pension60k.pensionTotalTaxReliefBenefitPence).toBe(3_946_00);
+    expect(pension60k.weeklySetAsidePence).toBe(
+      Math.round(pension60k.estimatedSelfAssessmentDuePence / 52),
+    );
+    expect(pension60k.quarterlySetAsidePence).toBe(
+      Math.round(pension60k.estimatedSelfAssessmentDuePence / 4),
+    );
+    expect(pension60k.weeklyNetSelfEmployedProfitAfterTaxPence).toBe(
+      Math.round(pension60k.netSelfEmployedProfitAfterTaxPence / 52),
+    );
+    expect(pension60k.quarterlyNetSelfEmployedProfitAfterTaxPence).toBe(
+      Math.round(pension60k.netSelfEmployedProfitAfterTaxPence / 4),
+    );
+
+    const atBoundaries = calculateSelfEmployedTax({
+      taxYearId: '2026-27',
+      inputMode: 'turnover',
+      annualTurnoverPence: 50_000_00,
+      allowableExpensesPence: 0,
+      region: 'rUK',
+    });
+    expect(atBoundaries.exceedsMtdApril2026Threshold).toBe(false);
+    expect(atBoundaries.exceedsVatThreshold).toBe(false);
+
+    const mtdOver = calculateSelfEmployedTax({
+      taxYearId: '2026-27',
+      inputMode: 'turnover',
+      annualTurnoverPence: 50_001_00,
+      allowableExpensesPence: 10_000_00,
+      region: 'rUK',
+    });
+    expect(mtdOver.exceedsMtdApril2026Threshold).toBe(true);
+    expect(mtdOver.exceedsVatThreshold).toBe(false);
+
+    const vatAt = calculateSelfEmployedTax({
+      taxYearId: '2026-27',
+      inputMode: 'turnover',
+      annualTurnoverPence: 90_000_00,
+      allowableExpensesPence: 5_000_00,
+      region: 'rUK',
+    });
+    expect(vatAt.exceedsVatThreshold).toBe(false);
+
+    const vatOver = calculateSelfEmployedTax({
+      taxYearId: '2026-27',
+      inputMode: 'turnover',
+      annualTurnoverPence: 90_001_00,
+      allowableExpensesPence: 5_000_00,
+      region: 'rUK',
+    });
+    expect(vatOver.exceedsVatThreshold).toBe(true);
+  });
+
+  it('Test 17: Verifies all 2026/27 Student Loan thresholds (Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000, PG £21,000)', () => {
+    expect(calcProfit(26_900, { undergradPlan: 'plan1' }).saStudentLoanDuePence).toBe(0);
+    expect(calcProfit(27_000, { undergradPlan: 'plan1' }).saStudentLoanDuePence).toBe(9_00);
+
+    expect(calcProfit(29_385, { undergradPlan: 'plan2' }).saStudentLoanDuePence).toBe(0);
+    expect(calcProfit(29_485, { undergradPlan: 'plan2' }).saStudentLoanDuePence).toBe(9_00);
+
+    expect(calcProfit(33_795, { undergradPlan: 'plan4' }).saStudentLoanDuePence).toBe(0);
+    expect(calcProfit(33_895, { undergradPlan: 'plan4' }).saStudentLoanDuePence).toBe(9_00);
+
+    expect(calcProfit(25_000, { undergradPlan: 'plan5' }).saStudentLoanDuePence).toBe(0);
+    expect(calcProfit(25_100, { undergradPlan: 'plan5' }).saStudentLoanDuePence).toBe(9_00);
+
+    expect(calcProfit(21_000, { hasPostgradLoan: true }).saStudentLoanDuePence).toBe(0);
+    expect(calcProfit(21_100, { hasPostgradLoan: true }).saStudentLoanDuePence).toBe(6_00);
+  });
 });

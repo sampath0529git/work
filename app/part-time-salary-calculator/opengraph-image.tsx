@@ -1,6 +1,5 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
 export const alt = 'Part Time Salary Calculator UK 2026/27 | My Work Calculators';
 export const size = {
   width: 1200,

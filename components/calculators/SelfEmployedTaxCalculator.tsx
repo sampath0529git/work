@@ -58,6 +58,8 @@ interface PresetScenario {
   region: UkTaxRegion;
   undergradPlan: UndergraduatePlan;
   hasPostgradLoan: boolean;
+  includeVoluntaryClass2: boolean;
+  isVatRegistered: boolean;
   pensionNet: string;
 }
 
@@ -73,6 +75,8 @@ const PRESETS: PresetScenario[] = [
     region: 'rUK',
     undergradPlan: 'none',
     hasPostgradLoan: false,
+    includeVoluntaryClass2: false,
+    isVatRegistered: false,
     pensionNet: '0',
   },
   {
@@ -86,6 +90,8 @@ const PRESETS: PresetScenario[] = [
     region: 'rUK',
     undergradPlan: 'none',
     hasPostgradLoan: false,
+    includeVoluntaryClass2: false,
+    isVatRegistered: false,
     pensionNet: '0',
   },
   {
@@ -99,6 +105,8 @@ const PRESETS: PresetScenario[] = [
     region: 'rUK',
     undergradPlan: 'none',
     hasPostgradLoan: false,
+    includeVoluntaryClass2: false,
+    isVatRegistered: false,
     pensionNet: '0',
   },
   {
@@ -112,8 +120,35 @@ const PRESETS: PresetScenario[] = [
     region: 'scotland',
     undergradPlan: 'none',
     hasPostgradLoan: false,
+    includeVoluntaryClass2: false,
+    isVatRegistered: false,
     pensionNet: '0',
   },
+  {
+    label: '£6.5k (Class 2)',
+    inputMode: 'profit',
+    turnover: '6500',
+    expenses: '0',
+    expenseMode: 'actual',
+    directProfit: '6500',
+    payeSalary: '0',
+    region: 'rUK',
+    undergradPlan: 'none',
+    hasPostgradLoan: false,
+    includeVoluntaryClass2: true,
+    isVatRegistered: false,
+    pensionNet: '0',
+  },
+];
+
+const EXPENSE_CATEGORIES = [
+  'Office supplies, postage, and business software subscriptions',
+  'Business travel, fuel, train fares, and business mileage',
+  'Tools, machinery, laptops, and work equipment',
+  'Home office costs (simplified flat rate or business room proportion)',
+  'Marketing, website hosting, and advertising',
+  'Accountancy, legal fees, and business insurance',
+  'Business phone and internet proportion',
 ];
 
 function sanitizeNonNegParam(val: string | null, fallback: string): string {
@@ -131,6 +166,8 @@ export function SelfEmployedTaxCalculator() {
   const initialRegion = searchParams.get('region');
   const initialSl = searchParams.get('sl');
   const initialPg = searchParams.get('pg');
+  const initialClass2 = searchParams.get('class2');
+  const initialVat = searchParams.get('vat');
 
   const [inputMode, setInputMode] = useState<SelfEmployedInputMode>(
     initialMode === 'profit' || initialMode === 'turnover' ? initialMode : 'turnover',
@@ -167,6 +204,12 @@ export function SelfEmployedTaxCalculator() {
   const [hasPostgradLoan, setHasPostgradLoan] = useState(
     initialPg === '1' || initialPg === 'true',
   );
+  const [includeVoluntaryClass2, setIncludeVoluntaryClass2] = useState(
+    initialClass2 === '1' || initialClass2 === 'true',
+  );
+  const [isVatRegistered, setIsVatRegistered] = useState(
+    initialVat === '1' || initialVat === 'true',
+  );
   const [pensionNet, setPensionNet] = useState(() =>
     sanitizeNonNegParam(searchParams.get('pension'), '0'),
   );
@@ -198,11 +241,12 @@ export function SelfEmployedTaxCalculator() {
       payeSalaryPence: poundsToPence(d.payeSalary),
       pensionReliefAtSourceNetPence: poundsToPence(d.pensionNet),
       region,
+      includeVoluntaryClass2,
       undergradPlan,
       hasPostgradLoan,
       studentLoanRoundToWholePounds: false,
     });
-  }, [parsed, expenseMode, region, undergradPlan, hasPostgradLoan]);
+  }, [parsed, expenseMode, region, includeVoluntaryClass2, undergradPlan, hasPostgradLoan]);
 
   function applyPreset(p: PresetScenario) {
     setInputMode(p.inputMode);
@@ -214,6 +258,8 @@ export function SelfEmployedTaxCalculator() {
     setRegion(p.region);
     setUndergradPlan(p.undergradPlan);
     setHasPostgradLoan(p.hasPostgradLoan);
+    setIncludeVoluntaryClass2(p.includeVoluntaryClass2);
+    setIsVatRegistered(p.isVatRegistered);
     setPensionNet(p.pensionNet);
   }
 
@@ -227,6 +273,8 @@ export function SelfEmployedTaxCalculator() {
     setRegion('rUK');
     setUndergradPlan('none');
     setHasPostgradLoan(false);
+    setIncludeVoluntaryClass2(false);
+    setIsVatRegistered(false);
     setPensionNet('0');
   }
 
@@ -245,6 +293,8 @@ export function SelfEmployedTaxCalculator() {
     if (region !== 'rUK') params.set('region', region);
     if (undergradPlan !== 'none') params.set('sl', undergradPlan);
     if (hasPostgradLoan) params.set('pg', '1');
+    if (includeVoluntaryClass2) params.set('class2', '1');
+    if (isVatRegistered) params.set('vat', '1');
     if (Number(pensionNet) > 0) params.set('pension', pensionNet);
 
     const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
@@ -261,12 +311,19 @@ export function SelfEmployedTaxCalculator() {
 
   const fieldErrors = parsed.success ? {} : parsed.error.flatten().fieldErrors;
   const rules = SELF_EMPLOYED_TAX_YEAR_2026_27;
+  const numericTurnover = Number(turnover || 0);
   const numericExpenses = Number(expenses || 0);
   const showTradingAllowanceHint =
     inputMode === 'turnover' &&
     expenseMode === 'auto' &&
     Number.isFinite(numericExpenses) &&
     numericExpenses < rules.tradingAllowance.amountPounds;
+  const expensesExceedTurnover =
+    inputMode === 'turnover' &&
+    expenseMode !== 'trading-allowance' &&
+    Number.isFinite(numericTurnover) &&
+    Number.isFinite(numericExpenses) &&
+    numericExpenses > numericTurnover;
 
   return (
     <div className="space-y-4">
@@ -337,7 +394,11 @@ export function SelfEmployedTaxCalculator() {
                   prefix="£"
                   value={turnover}
                   onChange={setTurnover}
-                  hint="Total gross self-employment receipts before deducting costs."
+                  hint={
+                    isVatRegistered
+                      ? 'Enter annual receipts excluding VAT (VAT-registered business).'
+                      : 'Total gross self-employment receipts before deducting costs.'
+                  }
                   error={fieldErrors.turnover?.[0]}
                 />
 
@@ -350,10 +411,23 @@ export function SelfEmployedTaxCalculator() {
                   hint={
                     expenseMode === 'trading-allowance'
                       ? 'Ignored while £1,000 Trading Allowance is selected.'
-                      : 'Wholly and exclusively business costs (software, equipment, travel, insurance).'
+                      : expensesExceedTurnover
+                        ? 'Expenses exceed turnover: taxable profit is floored at £0.00 (loss relief is separate).'
+                        : 'Wholly and exclusively business costs (software, equipment, travel, insurance).'
                   }
                   error={fieldErrors.expenses?.[0]}
                 />
+
+                <details className="rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2 text-xs text-[#475569]">
+                  <summary className="cursor-pointer font-semibold text-[#172033] focus-visible:outline-2 focus-visible:outline-[#005EB8]">
+                    What counts as allowable business expenses?
+                  </summary>
+                  <ul className="mt-2 list-disc space-y-1 pl-4">
+                    {EXPENSE_CATEGORIES.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </details>
 
                 <SelectField
                   id="se-expense-mode"
@@ -435,6 +509,26 @@ export function SelfEmployedTaxCalculator() {
               onChange={setHasPostgradLoan}
             />
 
+            <CheckboxField
+              id="se-voluntary-class2"
+              label="Include voluntary Class 2 NI if profit < £7,105 (£3.65/week)"
+              checked={includeVoluntaryClass2}
+              onChange={setIncludeVoluntaryClass2}
+              hint={
+                result?.class2CreditProtected
+                  ? 'Your profit is at least £7,105, so your NI credit is automatic at £0.'
+                  : 'Adds £189.80/year (52 × £3.65) when profit is under £7,105 to protect your State Pension record.'
+              }
+            />
+
+            <CheckboxField
+              id="se-vat-registered"
+              label="VAT registered business (rolling threshold £90,000)"
+              checked={isVatRegistered}
+              onChange={setIsVatRegistered}
+              hint="UK businesses must register for VAT once taxable turnover exceeds £90,000 in any 12-month period."
+            />
+
             <NumberInputField
               id="se-pension-net"
               label="Optional personal pension paid (net Relief at Source)"
@@ -450,7 +544,7 @@ export function SelfEmployedTaxCalculator() {
             />
           </form>
         }
-        results={<SelfEmployedResults result={result} />}
+        results={<SelfEmployedResults result={result} isVatRegistered={isVatRegistered} />}
       />
     </div>
   );

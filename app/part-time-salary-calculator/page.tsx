@@ -16,6 +16,7 @@ import {
   type FaqEntry,
 } from '@/lib/seo';
 import {
+  calcWageNetBreakdown,
   fteFromPartTime,
   partTimeFromHourly,
   proRataHoliday,
@@ -24,6 +25,7 @@ import {
 import {
   DEFAULT_FT_DAYS,
   DEFAULT_FT_HOURS,
+  MINIMUM_WAGE,
   PART_TIME_DAYS,
   STATUTORY_HOLIDAY_CAP_DAYS,
   STATUTORY_HOLIDAY_WEEKS,
@@ -41,7 +43,7 @@ import {
 const PAGE_PATH = '/part-time-salary-calculator/' as const;
 const PAGE_TITLE = 'Part Time Salary Calculator UK 2026/27 | Pro Rata Salary';
 const PAGE_DESCRIPTION =
-  'Free part time salary calculator for the UK. Work out your pro rata salary from a full-time salary and your hours or days, plus holiday entitlement.';
+  'Calculate part time salary UK after tax, NI & student loans with our free 2026/27 part time salary calculator. Pro rata pay, FTE & holiday entitlement.';
 
 export const metadata: Metadata = buildTakeHomeMetadata({
   title: PAGE_TITLE,
@@ -54,44 +56,61 @@ const PART_TIME_FAQS: readonly FaqEntry[] = [
   {
     question: 'How to calculate part time salary?',
     answer:
-      'Divide your part-time weekly hours by your company’s normal full-time weekly hours, then multiply that fraction by the full-time annual salary. For example, working 22.5 hours against a 37.5-hour full-time contract gives 0.6 FTE (60%), so a £30,000 full-time salary becomes £18,000 pro rata per year before tax.',
+      'Multiply your hourly rate by your weekly contracted hours and paid weeks per year (typically 52, or 39 for term-time roles), or multiply the full-time salary by your hours fraction (your hours divided by full-time hours such as 37.5 or 39). For example, 22.5 hours against a 37.5-hour £30,000 full-time salary gives 0.6 FTE (£18,000 gross/year), which after 2026/27 Income Tax and National Insurance leaves your net take-home pay.',
   },
   {
-    question: 'How do you calculate part time salary UK by days instead of hours?',
+    question: 'What is the minimum wage for my age if I work part-time in 2026/27?',
     answer:
-      'Divide the number of days you work each week by the standard full-time working week (usually 5 days) and multiply by the full-time salary. Working 3 days out of 5 equals 60% FTE: on a £30,000 full-time salary, your pro rata annual gross pay is £18,000 (£1,500 per month), assuming equal shift lengths.',
+      'From 1 April 2026, UK statutory minimum hourly pay is £12.71/hr for age 21+, £10.85/hr for age 18 to 20, £8.00/hr for under 18s, and £8.00/hr for eligible apprentices. Part-time employees qualify for the exact same hourly floor for their age bracket regardless of how few hours a week they work.',
   },
   {
-    question: 'What does FTE mean on a part time job advert?',
+    question: 'How do I calculate my FTE (Full-Time Equivalent)?',
     answer:
-      'FTE stands for Full-Time Equivalent and shows what a part-time role would pay if worked on full-time hours (1.0 FTE). A salary advertised as "£30,000 FTE (pro rata)" means you receive the share matching your hours — such as 0.6 FTE (£18,000) for 22.5 hours out of 37.5, or 0.8 FTE (£24,000) for 4 days.',
+      'Divide your contracted weekly hours by the organisation’s standard full-time hours (for instance, 35, 37.5, 39, or 40 hours per week). Working 25 hours on a 39-hour full-time contract gives an FTE ratio of 0.641 (64.1% FTE), or use our Part-time to FTE tab to scale part-time pay back to a 1.0 FTE salary.',
   },
   {
-    question: 'How much statutory holiday do part time workers get in the UK?',
+    question: 'Can I calculate part-time salary with a student loan?',
     answer:
-      'UK part-time employees receive the same 5.6 weeks of statutory paid annual leave as full-time staff, scaled pro rata to the days or hours they work. Someone working 3 days a week is entitled to 16.8 days (3 × 5.6) per year, while full-time 5-day workers are capped at 28 days.',
+      'Yes. Select Plan 1 (£26,900), Plan 2 (£29,385), Plan 4 Scotland (£33,795), or Plan 5 (£25,000) to deduct 9% on 2026/27 earnings above your threshold, plus 6% above £21,000 if you also have a Postgraduate Loan. If your part-time annual pay stays below your plan limit, regular repayments are £0.',
   },
   {
-    question: 'Do part time workers get paid bank holidays?',
+    question: 'How does my tax code affect a part-time salary calculation?',
     answer:
-      'Under UK Part-time Workers Regulations, you must not be treated less favourably than comparable full-time staff. If full-time workers get bank holidays paid on top of 20 days’ leave (or included inside 28 days), you receive a pro-rata share of the full bank holiday allowance regardless of which days you normally work.',
+      'Your PAYE tax code (standard 1257L in 2026/27, or S1257L in Scotland) tells your employer how much tax-free Personal Allowance (£12,570/year) to allocate across each payslip. If your part-time job is a second job, HMRC often allocates code BR (20% basic rate) to it because your main job already uses your £12,570 allowance.',
   },
   {
-    question: 'How does term-time only pro rata salary work?',
+    question: 'Do part-time workers pay Income Tax and National Insurance?',
     answer:
-      'Term-time workers multiply their pro-rata weekly pay by contracted working weeks (typically 38 or 39 school weeks plus rolled-in holiday weeks) and divide by 52 to express an annual salary. Employers usually spread that annual figure into 12 equal monthly instalments so your pay stays steady during school holidays.',
+      'Yes, using the exact same UK allowances as full-time staff. In 2026/27, you pay 0% Income Tax and 0% Class 1 Employee National Insurance up to £12,570 per year (£242/week), with 20% Income Tax (or Scottish 19%/20%/21% rates) and 8% NI applying only to earnings above those thresholds.',
   },
   {
-    question: 'Do part time workers pay Income Tax and National Insurance?',
+    question: 'Can I calculate part-time salary for term-time only work?',
     answer:
-      'Part-time workers use the exact same UK tax allowances as full-time staff. In 2026/27 you pay 0% Income Tax and Employee National Insurance on earnings up to £12,570 per year (£242/week), with 20% Income Tax and 8% NI applying only to earnings above those thresholds.',
+      'Yes. Expand Term-time & part-year weeks worked in the Full-time to part-time tab and select 39 weeks (or enter your contracted paid weeks), then choose between 12 equal monthly instalments or being paid only during worked weeks. Your gross annual total stays identical under both schedules.',
+  },
+  {
+    question: 'Does a workplace pension contribution affect my part-time take-home pay?',
+    answer:
+      'Yes. Under UK auto-enrolment rules (8% total minimum: 5% employee including relief plus 3% employer for eligible staff earning over £10,000/year), employee contributions lower your net pay but gain tax relief at your marginal rate — and salary sacrifice saves both Income Tax and Employee National Insurance.',
+  },
+  {
+    question: 'How much statutory holiday and bank holiday leave do part-time workers get?',
+    answer:
+      'UK part-time staff receive 5.6 weeks of statutory paid annual leave scaled pro rata to the days or hours they work (for example, 3 days/week = 16.8 days, capped at 28 days for full-time). Under Part-time Workers Regulations, you must receive a pro-rata share of paid bank holidays rather than being penalised by shift days.',
+  },
+  {
+    question: 'Can I include a bonus or commission in my part-time salary calculation?',
+    answer:
+      'Yes. Open Tax code, pension, student loan & bonus to enter an annual bonus or commission amount in pounds. The bonus is added to your pro-rata annual gross pay for 2026/27 Income Tax, National Insurance and student loan estimates without distorting your base hourly minimum wage check.',
   },
 ];
 
 function DefaultServerFallback({
   worked30k,
+  worked30kNet,
 }: {
   worked30k: ReturnType<typeof proRataSalary>;
+  worked30kNet: ReturnType<typeof calcWageNetBreakdown>;
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
@@ -101,21 +120,25 @@ function DefaultServerFallback({
           {formatHours(worked30k.fullTimeHours)} hrs)
         </p>
         <p className="mt-2 text-sm text-[#475569]">
-          Enter a full-time salary, switch between hours or days, convert part-time pay back to FTE, or calculate from an hourly rate once interactive controls load.
+          Enter a full-time salary or hourly rate, choose hours or days, pick your UK tax region and tax code, and add pension or student loan deductions once interactive controls load.
         </p>
       </div>
       <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-7">
         <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
-          2026/27 Pro Rata Gross Estimate ({formatFteFraction(worked30k.fteFraction)} FTE ·{' '}
+          2026/27 Pro Rata Gross &amp; Net Estimate ({formatFteFraction(worked30k.fteFraction)} FTE ·{' '}
           {formatFtePercent(worked30k.fteFraction)})
         </p>
         <p className="mt-1 text-2xl font-bold text-[#172033] tabular-nums sm:text-3xl">
           {formatCurrency(worked30k.annualSalary)}{' '}
-          <span className="text-base font-medium text-[#475569]">per year</span>
+          <span className="text-base font-medium text-[#475569]">gross per year</span>
         </p>
-        <p className="mt-2 text-sm text-[#475569] tabular-nums">
-          Monthly: {formatCurrency(worked30k.monthlyPay)} · Weekly:{' '}
-          {formatCurrency(worked30k.weeklyPay)} · Hourly: {formatHourlyRate(worked30k.hourlyRate)}/hr ·
+        <p className="mt-1 text-sm font-semibold text-[#006B4E] tabular-nums">
+          Net take-home: {formatCurrency(worked30kNet.netAnnual)}/yr ·{' '}
+          {formatCurrency(worked30kNet.netMonthly)}/mo · {formatHourlyRate(worked30kNet.netHourly)}/hr net
+        </p>
+        <p className="mt-2 text-xs text-[#475569] tabular-nums">
+          Monthly gross: {formatCurrency(worked30k.monthlyPay)} · Weekly gross:{' '}
+          {formatCurrency(worked30k.weeklyPay)} · Hourly gross: {formatHourlyRate(worked30k.hourlyRate)}/hr ·
           Holiday: {formatDays(worked30k.holidayEntitlement.days)} days
         </p>
       </div>
@@ -129,6 +152,26 @@ export default function PartTimeSalaryCalculatorPage() {
     basis: 'hours',
     fullTimeHours: DEFAULT_FT_HOURS,
     partTimeHours: 22.5,
+  });
+
+  const worked30kNet = calcWageNetBreakdown({
+    grossAnnual: worked30k.annualSalary,
+    annualPaidHours: worked30k.annualPaidHours,
+    daysPerWeek: worked30k.partTimeDays,
+    weeksPerYear: worked30k.weeksWorked,
+    employmentStatus: 'employed',
+    region: 'rUK',
+    taxCode: '1257L',
+  });
+
+  const worked30kNetScotland = calcWageNetBreakdown({
+    grossAnnual: worked30k.annualSalary,
+    annualPaidHours: worked30k.annualPaidHours,
+    daysPerWeek: worked30k.partTimeDays,
+    weeksPerYear: worked30k.weeksWorked,
+    employmentStatus: 'employed',
+    region: 'scotland',
+    taxCode: 'S1257L',
   });
 
   const worked30kThreeDays = proRataSalary({
@@ -196,25 +239,25 @@ export default function PartTimeSalaryCalculatorPage() {
       href: '/salary-to-hourly-rate-calculator/',
       title: 'Salary to Hourly Rate Calculator',
       summary:
-        'Convert an annual full-time or part-time salary back into an exact hourly rate.',
+        'Convert an annual full-time or part-time salary back into an exact gross and net hourly rate.',
+    },
+    {
+      href: '/student-loan-repayment-calculator/',
+      title: 'Student Loan Repayment Calculator',
+      summary:
+        'Model 2026/27 repayments across Plans 1, 2, 4, 5 and Postgraduate Loans on your pro-rata pay.',
+    },
+    {
+      href: '/salary-sacrifice-calculator/',
+      title: 'Salary Sacrifice Calculator UK',
+      summary:
+        'Compare pension salary sacrifice Income Tax and National Insurance savings on reduced hours.',
     },
     {
       href: '/annual-leave-calculator/',
       title: 'Annual Leave Calculator UK',
       summary:
         'Detailed 5.6-week statutory holiday calculator for part-year, leavers and irregular shifts.',
-    },
-    {
-      href: '/overtime-pay-calculator/',
-      title: 'Overtime Pay Calculator UK',
-      summary:
-        'Estimate additional pay at 1.25×, 1.5× or 2× when picking up extra shifts beyond contracted hours.',
-    },
-    {
-      href: '/redundancy-calculator/',
-      title: 'Redundancy Pay Calculator UK',
-      summary:
-        'Check statutory redundancy entitlement based on weekly part-time pay, age and length of service.',
     },
   ] as const;
 
@@ -250,15 +293,17 @@ export default function PartTimeSalaryCalculatorPage() {
       {/* 2. Single H1 + 3. Intro & Freshness Meta */}
       <header className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
-          Part Time Salary Calculator UK
+          Part Time Salary Calculator UK (2026/27)
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
-          Use our free part time salary calculator to convert any full-time annual salary into a pro rata part-time salary based on the hours or days you actually work. Built for UK payroll norms in 2026/27, this salary calculator part time tool also reverses part-time pay into its full-time equivalent (FTE), estimates term-time earnings, checks minimum wage compliance, and works out your 5.6-week statutory holiday entitlement.
+          Use our free part time salary calculator to convert any full-time annual salary or hourly rate into pro-rata annual, monthly, weekly, daily and hourly pay based on your contracted hours or days. Built for the <strong className="text-[#172033]">2026/27 UK tax year</strong>, this salary calculator part time tool works out gross and net take-home pay across England, Wales, NI and Scotland after Income Tax, Class 1 National Insurance, student loans and workplace pensions, while checking April 2026 minimum wage compliance and 5.6-week statutory holiday entitlement.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569]">
           <span>Last updated: 6 April 2026</span>
           <span aria-hidden="true">·</span>
-          <span>Rates from 1 April 2026</span>
+          <span>2026/27 UK Tax &amp; NI Rules</span>
+          <span aria-hidden="true">·</span>
+          <span>Minimum Wage from 1 April 2026</span>
         </div>
       </header>
 
@@ -266,10 +311,10 @@ export default function PartTimeSalaryCalculatorPage() {
       <section aria-label="Part time salary calculator" className="min-h-[600px]">
         <noscript>
           <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-[#92400E]">
-            JavaScript is disabled in your browser. Below is a server-rendered illustration for a £30,000 full-time salary at 22.5 hours per week (37.5h full-time), plus complete UK pro rata salary tables further down the page.
+            JavaScript is disabled in your browser. Below is a server-rendered illustration for a £30,000 full-time salary at 22.5 hours per week (37.5h full-time), plus complete UK pro rata salary and tax breakdowns further down the page.
           </div>
         </noscript>
-        <Suspense fallback={<DefaultServerFallback worked30k={worked30k} />}>
+        <Suspense fallback={<DefaultServerFallback worked30k={worked30k} worked30kNet={worked30kNet} />}>
           <PartTimeSalaryCalculator />
         </Suspense>
       </section>
@@ -287,10 +332,13 @@ export default function PartTimeSalaryCalculatorPage() {
             How to calculate part time salary
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            To calculate part time salary UK employers use a simple pro rata ratio comparing your contracted schedule against the full-time equivalent (FTE) role. Keep exact fractions during intermediate steps rather than rounding percentages early:
+            To calculate part time salary UK employers apply a pro rata ratio comparing your contracted schedule against the full-time equivalent (FTE) role. Enter your full-time salary (or hourly wage), weekly hours or days, full-time standard (35, 37.5, 39 or 40 hours), UK region, tax code and deductions above to see gross and net figures without rounding intermediate fractions early.
           </p>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <h3 className="mt-5 text-lg font-bold text-[#172033]">
+            Pro-rata hours and days formulas
+          </h3>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
                 Hours formula
@@ -309,11 +357,14 @@ export default function PartTimeSalaryCalculatorPage() {
             </div>
           </div>
 
-          <p className="mt-4 text-sm leading-relaxed text-[#475569]">
-            Worked example: suppose a UK job pays{' '}
+          <h3 className="mt-6 text-lg font-bold text-[#172033]">
+            Worked example: £30,000 FTE on 22.5 hours per week (2026/27)
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+            Suppose a UK job advertises{' '}
             <strong className="text-[#172033]">£30,000 FTE</strong> for a{' '}
             <strong className="text-[#172033]">37.5-hour</strong> week (5 days of 7.5 hours) and you work{' '}
-            <strong className="text-[#172033]">22.5 hours</strong> across 3 days:
+            <strong className="text-[#172033]">22.5 hours</strong> across 3 days on tax code 1257L:
           </p>
 
           <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -327,21 +378,21 @@ export default function PartTimeSalaryCalculatorPage() {
             <li className="rounded-lg border border-[#E2E8F0] bg-[#ECFDF5]/60 p-4">
               <p className="text-xs font-semibold text-[#006B4E]">Step 2 · Annual pro rata</p>
               <p className="mt-1 text-sm text-[#172033] tabular-nums">
-                £30,000 × 0.6 = <strong>{formatCurrency(worked30k.annualSalary)}/yr</strong>
+                £30,000 × 0.6 = <strong>{formatCurrency(worked30k.annualSalary)}/yr</strong> gross
               </p>
             </li>
             <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-              <p className="text-xs font-semibold text-[#006B4E]">Step 3 · Monthly &amp; weekly</p>
+              <p className="text-xs font-semibold text-[#006B4E]">Step 3 · 2026/27 tax &amp; NI</p>
               <p className="mt-1 text-sm text-[#172033] tabular-nums">
-                Monthly: <strong>{formatCurrency(worked30k.monthlyPay)}</strong> · Weekly:{' '}
-                <strong>{formatCurrency(worked30k.weeklyPay)}</strong>
+                Tax: <strong>{formatCurrency(worked30kNet.incomeTax)}</strong> · NI:{' '}
+                <strong>{formatCurrency(worked30kNet.nationalInsurance)}</strong>
               </p>
             </li>
-            <li className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-              <p className="text-xs font-semibold text-[#006B4E]">Step 4 · Holiday &amp; hourly</p>
+            <li className="rounded-lg border border-[#E2E8F0] bg-[#ECFDF5]/60 p-4">
+              <p className="text-xs font-semibold text-[#006B4E]">Step 4 · Net take-home</p>
               <p className="mt-1 text-sm text-[#172033] tabular-nums">
-                <strong>{formatHourlyRate(worked30k.hourlyRate)}/hr</strong> ·{' '}
-                <strong>{formatDays(worked30k.holidayEntitlement.days)} days</strong> leave
+                <strong>{formatCurrency(worked30kNet.netAnnual)}/yr</strong> (
+                {formatCurrency(worked30kNet.netMonthly)}/mo)
               </p>
             </li>
           </ol>
@@ -425,7 +476,7 @@ export default function PartTimeSalaryCalculatorPage() {
             </table>
           </div>
           <p className="mt-3 text-xs text-[#475569]">
-            Notice that working 3 days out of 5 on £30,000 FTE produces {formatCurrency(worked30kThreeDays.annualSalary)}/yr — identical to working 22.5 hours out of 37.5 hours whenever daily shift length stays the same.
+            Working 3 days out of 5 on £30,000 FTE produces {formatCurrency(worked30kThreeDays.annualSalary)}/yr — identical to working 22.5 hours out of 37.5 hours whenever daily shift lengths match.
           </p>
         </section>
 
@@ -445,7 +496,7 @@ export default function PartTimeSalaryCalculatorPage() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
             If your part-time job quotes an hourly wage instead of an annual FTE figure, switch to the{' '}
-            <strong className="text-[#172033]">Hourly to part-time</strong> tab above. Multiplying your hourly rate by contracted weekly hours and paid weeks turns hourly pay into a clear monthly and annual budget.
+            <strong className="text-[#172033]">Hourly to part-time</strong> tab above. Multiplying your hourly rate by contracted weekly hours and paid weeks turns hourly pay into an annual gross and net budget for 2026/27.
           </p>
           <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#475569] tabular-nums">
             <strong className="text-[#172033]">Example:</strong> Earning{' '}
@@ -468,14 +519,14 @@ export default function PartTimeSalaryCalculatorPage() {
             <Link href="/hourly-wage-calculator/" className="font-semibold text-[#005EB8] hover:underline">
               hourly wage calculator
             </Link>
-            , or use our{' '}
+            , or try our{' '}
             <Link
               href="/salary-to-hourly-rate-calculator/"
               className="font-semibold text-[#005EB8] hover:underline"
             >
               salary to hourly rate calculator
             </Link>{' '}
-            if you already have an annual offer.
+            to convert an annual contract into an hourly wage.
           </p>
         </section>
 
@@ -491,10 +542,10 @@ export default function PartTimeSalaryCalculatorPage() {
             Full-time equivalent (FTE) salary explained
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            UK job adverts routinely state the <strong className="text-[#172033]">full-time equivalent (FTE)</strong> salary rather than the cash you will receive on a part-time contract, so applicants can compare roles on a like-for-like basis (1.0 FTE = full-time hours).
+            UK job adverts routinely state the <strong className="text-[#172033]">full-time equivalent (FTE)</strong> salary rather than the cash you will receive on reduced hours, allowing applicants to benchmark pay scales consistently (1.0 FTE = full-time hours, commonly 35, 37.5, 39 or 40 hours per week).
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            To reverse a part-time offer back into its full-time equivalent, divide your actual part-time pay by your FTE fraction (for example, earning{' '}
+            To convert a part-time offer back into its full-time equivalent, divide your actual part-time pay by your FTE fraction (for example, earning{' '}
             <strong className="text-[#172033] tabular-nums">
               {formatCurrencyWhole(workedReverseFte.partTimeAnnualSalary)}
             </strong>{' '}
@@ -503,11 +554,134 @@ export default function PartTimeSalaryCalculatorPage() {
             <strong className="text-[#006B4E] tabular-nums">
               {formatCurrencyWhole(workedReverseFte.fteAnnualSalary)} FTE
             </strong>
-            ). Use the <strong className="text-[#172033]">Part-time to FTE</strong> tab above to run that check whenever benchmarking pay scales or internal promotions.
+            ). Switch to the <strong className="text-[#172033]">Part-time to FTE</strong> tab in our part time salary calculator above whenever comparing job offers or pay bands.
           </p>
         </section>
 
-        {/* 10. Part-time holiday entitlement */}
+        {/* 10. 2026/27 Tax, NI, Student Loan & Auto-Enrolment Pension Rules */}
+        <section
+          aria-labelledby="pt-tax-ni-loans-heading"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
+        >
+          <h2
+            id="pt-tax-ni-loans-heading"
+            className="text-2xl font-bold tracking-tight text-[#172033]"
+          >
+            2026/27 UK Income Tax, National Insurance &amp; student loans for part-time staff
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+            Part-time employees are not taxed at a separate rate — HMRC applies the full 2026/27 tax-free allowances and thresholds to your actual part-time earnings rather than the full-time equivalent figure. Dropping from full-time to part-time therefore reduces your effective tax rate and lets you keep a larger share of every pound earned.
+          </p>
+
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Income Tax bands &amp; £12,570 Personal Allowance
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                Your standard Personal Allowance is <strong className="text-[#172033]">£12,570</strong> (tapering by £1 for every £2 earned above £100,000, reaching £0 at £125,140). In England, Wales and Northern Ireland, taxable income is charged at 20% (£12,571–£50,270), 40% (£50,271–£125,140), and 45% (over £125,140). In Scotland, rates run from 19% Starter up to 48% Top (on £18,000/yr pro rata, net take-home is {formatCurrency(worked30kNet.netAnnual)} in rUK vs {formatCurrency(worked30kNetScotland.netAnnual)} in Scotland).
+              </p>
+              <p className="mt-2 text-[11px] text-[#475569]">
+                Source:{' '}
+                <a
+                  href="https://www.gov.uk/income-tax-rates"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  GOV.UK Income Tax rates
+                </a>
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Employee Class 1 National Insurance (8% / 2%)
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                For 2026/27, Class 1 Employee National Insurance (Category A) has a Primary Threshold of{' '}
+                <strong className="text-[#172033]">£12,570/year</strong> (£242/week, £1,048/month) and an Upper Earnings Limit of <strong className="text-[#172033]">£50,270/year</strong> (£967/week, £4,189/month). You pay 8% on earnings between £12,570 and £50,270, and 2% above £50,270 — or £0 if pro-rata weekly earnings stay at or below £242/week.
+              </p>
+              <p className="mt-2 text-[11px] text-[#475569]">
+                Source:{' '}
+                <a
+                  href="https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  HMRC NI rates and allowances
+                </a>
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Student Loan repayments (Plans 1, 2, 4, 5 &amp; Postgraduate)
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                In 2026/27, undergraduate plans deduct <strong className="text-[#172033]">9%</strong> above your plan limit: Plan 1 (£26,900), Plan 2 (£29,385), Plan 4 Scotland (£33,795), and Plan 5 (£25,000). Postgraduate Loans deduct <strong className="text-[#172033]">6%</strong> above £21,000 alongside any undergraduate plan. See our{' '}
+                <Link
+                  href="/student-loan-repayment-calculator/"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  student loan repayment calculator
+                </Link>{' '}
+                for monthly and weekly pay-period thresholds.
+              </p>
+              <p className="mt-2 text-[11px] text-[#475569]">
+                Source:{' '}
+                <a
+                  href="https://www.gov.uk/repaying-your-student-loan/what-you-pay"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  GOV.UK Student Loan thresholds
+                </a>
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Workplace pension &amp; auto-enrolment (8% minimum)
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                Part-time staff aged 22 to State Pension age earning over <strong className="text-[#172033]">£10,000/year</strong> (£192/week) are automatically enrolled into a workplace pension, with an <strong className="text-[#172033]">8% statutory minimum</strong> contribution (typically 5% employee including basic-rate tax relief and 3% employer). Compare net pay and NI savings with our{' '}
+                <Link
+                  href="/salary-sacrifice-calculator/"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  salary sacrifice calculator
+                </Link>
+                .
+              </p>
+              <p className="mt-2 text-[11px] text-[#475569]">
+                Source:{' '}
+                <a
+                  href="https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#005EB8] hover:underline"
+                >
+                  GOV.UK Workplace pensions
+                </a>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            {/* Query params ?pay=&period=annual match /components/Calculator.tsx */}
+            <Link
+              href={`/take-home-pay-calculator/?pay=${roundedDefaultForTax}&period=annual`}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#007958] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            >
+              Estimate full payslip take home pay on {formatCurrencyWhole(roundedDefaultForTax)}/year →
+            </Link>
+          </div>
+        </section>
+
+        {/* 11. Part-time holiday entitlement and term-time pay */}
         <section
           aria-labelledby="pt-holiday-heading"
           className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
@@ -516,20 +690,32 @@ export default function PartTimeSalaryCalculatorPage() {
             id="pt-holiday-heading"
             className="text-2xl font-bold tracking-tight text-[#172033]"
           >
-            Part-time holiday entitlement
+            Part-time holiday entitlement &amp; term-time contracts
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            Almost all UK workers are legally entitled to <strong className="text-[#172033]">5.6 weeks</strong> of paid annual leave per leave year under GOV.UK rules, capped at <strong className="text-[#172033]">{STATUTORY_HOLIDAY_CAP_DAYS} statutory days</strong> for full-time schedules. Under the Part-time Workers Regulations, your leave, pension eligibility, overtime thresholds and training rights are <strong className="text-[#172033]">pro rata — never reduced unfairly</strong> compared with full-time colleagues:
+            Almost all UK workers are legally entitled to <strong className="text-[#172033]">5.6 weeks</strong> of paid annual leave per leave year under{' '}
+            <a
+              href="https://www.gov.uk/holiday-entitlement-rights"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#005EB8] hover:underline"
+            >
+              GOV.UK holiday entitlement rights
+            </a>
+            , capped at <strong className="text-[#172033]">{STATUTORY_HOLIDAY_CAP_DAYS} statutory days</strong> for full-time schedules. Under the Part-time Workers Regulations, your leave, pension eligibility, overtime thresholds and training rights are pro rata and never reduced unfairly compared with full-time staff.
           </p>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <h3 className="mt-5 text-lg font-bold text-[#172033]">
+            5.6-week statutory annual leave examples
+          </h3>
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <p className="text-xs font-semibold text-[#006B4E]">3 days / week (22.5 hrs)</p>
               <p className="mt-1 text-lg font-bold text-[#172033] tabular-nums">
                 {formatDays(holiday3Days.days)} days ({formatHours(holiday3Days.hours)} hours)
               </p>
               <p className="mt-1 text-xs text-[#475569]">
-                3 days × {STATUTORY_HOLIDAY_WEEKS} weeks. If bank holidays are included in leave, any Monday closures you normally work count toward this total.
+                3 days × {STATUTORY_HOLIDAY_WEEKS} weeks. If bank holidays are included in leave, Monday closures you normally work count toward this pot.
               </p>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
@@ -538,7 +724,7 @@ export default function PartTimeSalaryCalculatorPage() {
                 {formatDays(holiday4Days.days)} days ({formatHours(holiday4Days.hours)} hours)
               </p>
               <p className="mt-1 text-xs text-[#475569]">
-                4 days × {STATUTORY_HOLIDAY_WEEKS} weeks. Employers often convert holiday to hours when shift lengths vary from day to day.
+                4 days × {STATUTORY_HOLIDAY_WEEKS} weeks. Employers often express leave in hours when shift lengths vary by day.
               </p>
             </div>
             <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
@@ -547,39 +733,23 @@ export default function PartTimeSalaryCalculatorPage() {
                 {formatDays(holiday6Days.days)} days max cap
               </p>
               <p className="mt-1 text-xs text-[#475569]">
-                Even if you work 6 days a week, statutory holiday in days is legally capped at {STATUTORY_HOLIDAY_CAP_DAYS} days unless your contract grants extra.
+                Statutory holiday in days is legally capped at {STATUTORY_HOLIDAY_CAP_DAYS} days even for 6-day rotas unless contracted higher.
               </p>
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#475569]">
-            Calculating leave part-way through a leave year or for irregular hours? Try our dedicated{' '}
+
+          <h3 id="term-time-heading" className="mt-6 text-lg font-bold text-[#172033]">
+            Term-time and part-year contracts (38 or 39 weeks)
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-[#475569] tabular-nums">
+            School support staff, teaching assistants and seasonal workers often work <strong className="text-[#172033]">38 or 39 weeks a year</strong> rather than 52. Working 22.5 hours a week on a £30,000 FTE salary for 39 weeks produces{' '}
+            <strong className="text-[#006B4E]">{formatCurrency(termTimeExample.annualSalary)}/year</strong>{' '}
+            ({formatCurrency(termTimeExample.monthlyPay)}/month spread across 12 months, or{' '}
+            {formatCurrency(termTimeExample.weeklyPayDuringWorkedWeeks)}/week during worked weeks — compared with {formatCurrency(worked30k.annualSalary)}/year over 52 weeks). Need leave pro-rated for a mid-year start date? Use our{' '}
             <Link href="/annual-leave-calculator/" className="font-semibold text-[#005EB8] hover:underline">
               annual leave calculator
             </Link>
             .
-          </p>
-        </section>
-
-        {/* 11. Term-time and part-year workers */}
-        <section
-          aria-labelledby="term-time-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
-        >
-          <h2
-            id="term-time-heading"
-            className="text-2xl font-bold tracking-tight text-[#172033]"
-          >
-            Term-time and part-year workers
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            Many school support staff, teaching assistants and seasonal workers work <strong className="text-[#172033]">38 or 39 weeks a year</strong> rather than 52. Your total annual salary scales by both your weekly hours fraction and your contracted paid weeks — and whether your employer pays you across 12 equal monthly instalments or only during weeks worked, the annual gross total is identical.
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-[#475569] tabular-nums">
-            For instance, working 22.5 hours a week on a £30,000 FTE salary for <strong className="text-[#172033]">39 weeks</strong> gives{' '}
-            <strong className="text-[#006B4E]">{formatCurrency(termTimeExample.annualSalary)}/year</strong>{' '}
-            ({formatCurrency(termTimeExample.monthlyPay)}/month spread over 12 months, or{' '}
-            {formatCurrency(termTimeExample.weeklyPayDuringWorkedWeeks)}/week during worked weeks — compared with {formatCurrency(worked30k.annualSalary)}/year over 52 weeks). Expand{' '}
-            <strong className="text-[#172033]">Term-time &amp; part-year weeks worked</strong> in the calculator above to model your exact weeks.
           </p>
         </section>
 
@@ -596,56 +766,40 @@ export default function PartTimeSalaryCalculatorPage() {
               Is your part time hourly rate above the National Minimum Wage?
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-              Every salaried part-time job still has an effective hourly rate that must stay at or above the UK statutory floor for every hour actually worked. Whenever you reduce your days or work extra unpaid minutes, our calculator automatically divides your pro rata salary by your real working hours and checks it against the 1 April 2026 National Living Wage (£12.71/hr for age 21+) and age-band rates below:
+              Every salaried part-time job has an effective base hourly rate that must meet or exceed the UK statutory floor for every hour actually worked. Our tool divides your base pro rata salary by your real contracted working hours and checks it automatically against the 1 April 2026{' '}
+              <a
+                href="https://www.gov.uk/national-minimum-wage-rates"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#005EB8] hover:underline"
+              >
+                GOV.UK National Minimum Wage rates
+              </a>{' '}
+              (£{MINIMUM_WAGE.current.nlw21Plus.toFixed(2)}/hr for age 21+, £{MINIMUM_WAGE.current.age18to20.toFixed(2)}/hr for 18–20, £{MINIMUM_WAGE.current.under18.toFixed(2)}/hr for under 18s and eligible apprentices):
             </p>
           </section>
           <MinimumWageTable />
         </div>
 
-        {/* 13. Part time pay vs take home pay */}
-        <section
-          aria-labelledby="pt-vs-take-home-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
-        >
-          <h2
-            id="pt-vs-take-home-heading"
-            className="text-2xl font-bold tracking-tight text-[#172033]"
-          >
-            Part time pay vs take home pay
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            Because your tax-free <strong className="text-[#172033]">£12,570 Personal Allowance</strong> and Employee National Insurance threshold remain full-sized when you work part-time, dropping from full-time to part-time almost always reduces your effective tax rate — meaning you keep a larger share of every pound earned. If your pro rata gross pay sits at or below £12,570 a year (and you have no second job using your allowance), you pay £0 Income Tax and £0 Class 1 National Insurance.
-          </p>
-          <div className="mt-4">
-            {/* Query params ?pay=&period=annual match /components/Calculator.tsx */}
-            <Link
-              href={`/take-home-pay-calculator/?pay=${roundedDefaultForTax}&period=annual`}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#007958] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
-            >
-              Estimate take home pay after tax on {formatCurrencyWhole(roundedDefaultForTax)}/year →
-            </Link>
-          </div>
-        </section>
-
-        {/* 14. FAQ Section (uses exact PART_TIME_FAQS array as FAQPage JSON-LD) */}
+        {/* 13. FAQ Section (uses exact PART_TIME_FAQS array as FAQPage JSON-LD) */}
         <FaqSection
           faqs={PART_TIME_FAQS}
           title="Frequently asked questions"
-          subtitle="Clear UK answers on calculating part time pro rata salary, FTE conversion, bank holidays and term-time pay."
+          subtitle="Clear 2026/27 UK answers on how to calculate part time salary, FTE conversion, Income Tax, NI, student loans, pensions and holiday entitlement."
         />
 
-        {/* 15. Related Calculators */}
+        {/* 14. Related Calculators */}
         <RelatedCalculatorsSection
           items={relatedLinks}
           heading="Related calculators"
           headingId="pt-related-heading"
-          subtitle="Explore more UK salary, tax and employment calculators built for the 2026/27 tax year:"
+          subtitle="Explore more UK salary, tax, pension and employment calculators built for the 2026/27 tax year:"
           columns={3}
         />
 
-        {/* 16. Footer Disclaimer */}
+        {/* 15. Footer Disclaimer */}
         <footer className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-xs text-[#475569]">
-          This calculator gives an estimate before tax and National Insurance. It is not financial or legal advice.
+          Estimate only based on 2026/27 UK Income Tax, National Insurance, student loan, workplace pension and April 2026 National Minimum Wage rules. This calculator does not provide tax, payroll, financial or legal advice.
         </footer>
       </div>
     </main>

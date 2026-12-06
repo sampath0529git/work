@@ -54,38 +54,53 @@ const WORKED_COMBINED = calculateSelfEmployedTax({
 
 const SELF_EMPLOYED_FAQS: FaqItem[] = [
   {
-    question: 'How to calculate self employment tax in the UK for 2026/27?',
+    question: 'How to calculate self employment tax?',
     answer:
-      'In the UK, "self employment tax" is not a separate federal charge as in the US; it refers to Income Tax and Class 4 National Insurance on your taxable self-employed profit (plus student loan repayments where applicable). For 2026/27 in England, Wales and Northern Ireland, profits above the £12,570 Personal Allowance and Lower Profits Limit are charged 20% Income Tax and 6% Class 4 NI up to £50,270 (26% combined marginal rate), then 40% Income Tax and 2% Class 4 NI up to £125,140 (42% combined marginal rate).',
+      'Start with taxable trading profit (annual turnover minus wholly and exclusively business expenses, or the £1,000 Trading Allowance if higher). Deduct your £12,570 Personal Allowance, apply 2026/27 Income Tax bands (20%/40%/45% in England, Wales and NI, or six Scottish bands), and add Class 4 National Insurance at 6% on profits between £12,570 and £50,270 (2% above). Include any Student Loan repayments due on combined income and optional voluntary Class 2 NI if profit is below £7,105.',
   },
   {
-    question: 'How do you calculate self employment tax on £30,000 profit?',
-    answer: `On ${formatPenceAsGbp(WORKED_30K.taxableSelfEmployedProfitPence)} of taxable profit in England, Wales or Northern Ireland for 2026/27, the £12,570 tax-free Personal Allowance leaves £17,430 taxable. Income Tax at 20% is ${formatPenceAsGbp(WORKED_30K.saIncomeTaxDuePence)} and Class 4 National Insurance at 6% is ${formatPenceAsGbp(WORKED_30K.class4NiPence)}, giving a total bill of ${formatPenceAsGbp(WORKED_30K.estimatedSelfAssessmentDuePence)} and take-home profit of ${formatPenceAsGbp(WORKED_30K.netSelfEmployedProfitAfterTaxPence)}.`,
+    question: 'How do I calculate self employment tax?',
+    answer: `Work through a live 2026/27 example on ${formatPenceAsGbp(WORKED_30K.taxableSelfEmployedProfitPence)} taxable profit in England, Wales or NI: the £12,570 tax-free Personal Allowance leaves £17,430 taxable. Income Tax at 20% equals ${formatPenceAsGbp(WORKED_30K.saIncomeTaxDuePence)} and Class 4 NI at 6% equals ${formatPenceAsGbp(WORKED_30K.class4NiPence)}, making a total Self Assessment bill of ${formatPenceAsGbp(WORKED_30K.estimatedSelfAssessmentDuePence)} (${formatPenceAsGbp(WORKED_30K.monthlySetAsidePence)}/month) and take-home profit of ${formatPenceAsGbp(WORKED_30K.netSelfEmployedProfitAfterTaxPence)}.`,
   },
   {
-    question: 'How do I calculate self employment tax if I also have a PAYE job?',
+    question: 'How do you calculate self employment tax?',
     answer:
-      'Add your PAYE salary and taxable self-employed profit together to find your total taxable income and tax bands, because your employer already uses your Personal Allowance under standard tax code 1257L (or S1257L in Scotland). Subtract the Income Tax already deducted via PAYE from the total Income Tax due, then add 6% / 2% Class 4 National Insurance on your self-employed profit only — Class 1 NI on salary and Class 4 NI on profit are calculated separately.',
+      'If you also hold a PAYE job, add your salary and self-employed profit together for Income Tax and Student Loans, then subtract PAYE tax already paid under your 1257L / S1257L code. Class 4 NI (6% and 2%) is calculated separately on self-employed profit only, and 50% Payments on Account apply when your Income Tax and Class 4 bill exceeds £1,000 with under 80% collected at source.',
+  },
+  {
+    question: 'What counts as allowable business expenses for self-employed workers?',
+    answer:
+      'Allowable expenses must be incurred wholly and exclusively for your business, such as office supplies, software subscriptions, equipment, business travel, marketing, business insurance, accountancy fees, and a fair business proportion of home-office or phone bills. Keep digital or paper receipts and records for at least 5 years after the 31 January submission deadline.',
+  },
+  {
+    question: 'Should I claim the £1,000 Trading Allowance or actual expenses?',
+    answer:
+      'You can deduct either actual allowable expenses or the £1,000 Trading Allowance, never both on the same trade. If gross turnover is £1,000 or less, full exemption applies; above £1,000, claiming the £1,000 Trading Allowance saves more tax whenever actual expenses are under £1,000.',
   },
   {
     question: 'Do I still have to pay Class 2 National Insurance in 2026/27?',
     answer:
-      'Compulsory Class 2 National Insurance no longer applies. If your 2026/27 self-employed profit is £7,105 or more (the Small Profits Threshold), Class 2 is treated as paid at £0 so your State Pension qualifying year is protected automatically; if profit is below £7,105, you can choose to pay voluntary Class 2 at £3.65 per week.',
+      'Compulsory Class 2 National Insurance is abolished. If 2026/27 profits are £7,105 or more (the Small Profits Threshold), Class 2 is treated as paid at £0 so your State Pension record is protected automatically; below £7,105, you can pay voluntary Class 2 at £3.65 per week (£189.80 for 52 weeks).',
   },
   {
-    question: 'When are my 2026/27 tax return and Payments on Account due?',
+    question: 'How much is Class 4 National Insurance on £50,000 profit?',
     answer:
-      'For the 2026/27 tax year (6 April 2026 to 5 April 2027), your online Self Assessment return and balancing payment are due by 31 January 2028. If your Income Tax and Class 4 NI due via Self Assessment exceed £1,000 (and less than 80% of your tax was collected at source via PAYE), you must also pay 50% Payments on Account toward the next year by 31 January and 31 July — meaning a first profitable year can require roughly 150% of one year’s bill on the first 31 January.',
+      'On £50,000 of taxable self-employed profit in 2026/27, the first £12,570 is exempt (0%) and the remaining £37,430 falls inside the 6% main band (£12,570 to £50,270). That gives £2,245.80 in Class 4 NI, with 2% applying only to profits exceeding £50,270.',
   },
   {
-    question: 'Should I claim the £1,000 Trading Allowance or actual business expenses?',
+    question: 'What student loan thresholds apply to self-employed taxpayers in 2026/27?',
     answer:
-      'You can claim whichever gives the lower taxable profit, but not both together. If your gross self-employment income is £1,000 or less, the Trading Allowance provides full relief; if turnover exceeds £1,000 and your allowable business expenses are under £1,000, deducting the £1,000 Trading Allowance saves more tax than deducting actual costs.',
+      'In 2026/27, Self Assessment charges 9% above £26,900 (Plan 1), £29,385 (Plan 2), £33,795 (Plan 4 Scotland), and £25,000 (Plan 5), plus 6% above £21,000 for Postgraduate Loans. Repayments are based on combined PAYE and self-employed income and are excluded from the £1,000 Payments on Account trigger.',
   },
   {
     question: 'Does a personal pension contribution reduce Class 4 National Insurance?',
     answer:
-      'No. Relief at Source personal pension contributions (grossed up by dividing your net payment by 0.8) reduce your adjusted net income for Personal Allowance tapering and extend your basic-rate Income Tax band, but they do not reduce taxable profit for Class 4 National Insurance.',
+      'No. Relief at Source personal pension contributions (grossed up ÷ 0.8) reduce adjusted net income for Personal Allowance tapering above £100,000 and extend your basic-rate Income Tax band up to the £60,000 Annual Allowance, but they never reduce taxable profit for Class 4 NI.',
+  },
+  {
+    question: 'When are 2026/27 Self Assessment deadlines, MTD, and VAT rules triggered?',
+    answer:
+      'Register by 5 October 2027 if newly self-employed, and file and pay your 2026/27 balancing bill by 31 January 2028 (with 50% Payments on Account on 31 January and 31 July if applicable). Making Tax Digital for Income Tax applies from 6 April 2026 where qualifying gross turnover exceeded £50,000, while mandatory UK VAT registration triggers above £90,000 rolling taxable turnover.',
   },
 ];
 
@@ -214,10 +229,11 @@ export default function SelfEmployedTaxCalculatorPage() {
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
           Use this free <strong className="font-semibold text-[#172033]">self employed tax calculator</strong>{' '}
-          to estimate your UK Income Tax, Class 4 National Insurance, student loan repayments, monthly
-          set-aside and Payments on Account for the {rules.taxYearLabel} tax year. While &ldquo;self
-          employment tax&rdquo; is a US (IRS) phrase, for UK workers it means Income Tax and Class 4
-          National Insurance charged on taxable self-employed profits through Self Assessment.
+          to estimate your UK Income Tax, Class 4 and voluntary Class 2 National Insurance, student
+          loan repayments, pension relief, weekly/monthly set-aside and Payments on Account for the{' '}
+          {rules.taxYearLabel} tax year. Enter your turnover and allowable expenses (or direct
+          profit), optional PAYE salary and tax region to check take-home profit plus £90,000 VAT
+          and Making Tax Digital thresholds.
         </p>
       </header>
 
@@ -298,13 +314,12 @@ export default function SelfEmployedTaxCalculatorPage() {
         className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
       >
         <h2 id="how-to-calculate-heading" className="text-xl font-bold text-[#172033] sm:text-2xl">
-          How to calculate self employment tax in the UK (step by step)
+          How to calculate self-employed tax in the UK (step by step)
         </h2>
         <p className="mt-2 max-w-4xl text-sm leading-relaxed text-[#475569]">
-          People searching for &ldquo;how do i calculate self employment tax&rdquo; or using a{' '}
-          <strong className="text-[#172033]">self employment tax calculator</strong> often expect one
-          flat percentage. In practice, HMRC calculates UK Income Tax and Class 4 National Insurance
-          in five clear stages:
+          When using a <strong className="text-[#172033]">self employment tax calculator</strong>,
+          many sole traders expect a single flat percentage. In practice, HMRC calculates UK Income
+          Tax and Class 4 National Insurance in five clear stages:
         </p>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-12">
@@ -551,7 +566,7 @@ export default function SelfEmployedTaxCalculatorPage() {
           className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
         >
           <h2 id="trading-allowance-heading" className="text-xl font-bold text-[#172033]">
-            The £1,000 Trading Allowance vs actual expenses
+            The £1,000 Trading Allowance vs allowable business expenses
           </h2>
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#475569]">
             <p>
@@ -561,12 +576,31 @@ export default function SelfEmployedTaxCalculatorPage() {
             </p>
             <p>
               When turnover exceeds £1,000, this{' '}
-              <strong className="text-[#172033]">self-employed tax calculator</strong> lets you
-              compare actual allowable business costs against the £1,000 Trading Allowance. For
-              example, on £2,500 turnover with £500 of expenses, claiming the £1,000 Trading
-              Allowance lowers taxable profit to £1,500 instead of £2,000. You cannot claim both
-              deductions on the same trade.
+              <strong className="text-[#172033]">self-employed tax calculator</strong> compares
+              actual allowable costs against the £1,000 Trading Allowance. You cannot claim both on
+              the same trade.
             </p>
+            <h3 className="pt-1 text-sm font-semibold text-[#172033]">
+              Common allowable business expense categories
+            </h3>
+            <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#475569]">
+              <li>
+                <strong className="text-[#172033]">Office, stationery &amp; software:</strong>{' '}
+                Subscriptions, postage, printing, and cloud tools used for work.
+              </li>
+              <li>
+                <strong className="text-[#172033]">Travel &amp; vehicle costs:</strong> Business
+                mileage, fuel, train fares, and parking (excluding normal commuting).
+              </li>
+              <li>
+                <strong className="text-[#172033]">Home office &amp; utilities:</strong> HMRC flat
+                rate or business proportion of heating, electricity, and broadband.
+              </li>
+              <li>
+                <strong className="text-[#172033]">Equipment, marketing &amp; fees:</strong>{' '}
+                Work laptops, tools, website hosting, advertising, accountancy, and business insurance.
+              </li>
+            </ul>
           </div>
         </section>
       </div>
@@ -769,11 +803,11 @@ export default function SelfEmployedTaxCalculatorPage() {
         className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
       >
         <p>
-          <strong className="text-[#172033]">Honest Estimate Disclaimer:</strong> This self employed
-          tax calculator provides illustrative estimates for general information only, based on
-          published {rules.taxYearLabel} GOV.UK and Scottish Government rates. Actual HMRC Self
-          Assessment liabilities depend on your full tax return, reliefs, tax codes and statutory
-          rounding rules. These figures do not constitute financial, tax or legal advice.
+          <strong className="text-[#172033]">Honest Estimate Disclaimer (Not Tax Advice):</strong>{' '}
+          These figures are illustrative estimates for general information only, based on published{' '}
+          {rules.taxYearLabel} GOV.UK and Scottish Government rates. Actual HMRC Self Assessment
+          liabilities depend on your full tax return, reliefs, tax codes, VAT registration status,
+          and statutory rounding rules, and do not constitute financial, tax, or legal advice.
         </p>
       </aside>
     </main>
