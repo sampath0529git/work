@@ -1,7 +1,7 @@
 import Decimal from 'decimal.js';
 import { getTaxYearConfig } from '@/lib/tax/registry';
 import type { TaxYearId, UkTaxRegion } from '@/lib/tax/types';
-import { roundHalfUpPence } from '@/lib/formatting/money';
+import { formatPenceAsGbp, roundHalfUpPence } from '@/lib/formatting/money';
 import { HOLIDAY_ACCRUAL, MINIMUM_WAGE } from '@/lib/wage/config';
 import {
   calculateEmployeePayroll,
@@ -139,13 +139,17 @@ export function calculateSalaryToHourly(input: SalaryToHourlyInput): SalaryToHou
   const bonus = Math.max(0, Math.round(input.annualBonusPence ?? 0));
   const totalAnnualGrossPence = salary + bonus;
 
-  const hoursPerWeek = Math.max(0.1, input.hoursPerWeek);
+  const hoursPerWeek =
+    Number.isFinite(input.hoursPerWeek) && input.hoursPerWeek > 0 ? input.hoursPerWeek : 0;
   const daysPerWeek =
     input.daysPerWeek !== undefined && Number.isFinite(input.daysPerWeek) && input.daysPerWeek > 0
       ? Math.min(7, input.daysPerWeek)
       : 5;
-  const paidWeeks = Math.max(1, input.paidWeeksPerYear);
-  const effectiveWorkedWeeks = Math.max(1, paidWeeks - Math.max(0, input.unpaidHolidayWeeks));
+  const paidWeeks = Number.isFinite(input.paidWeeksPerYear) ? Math.max(1, input.paidWeeksPerYear) : 52;
+  const effectiveWorkedWeeks = Math.max(
+    1,
+    paidWeeks - (Number.isFinite(input.unpaidHolidayWeeks) ? Math.max(0, input.unpaidHolidayWeeks) : 0),
+  );
 
   const totalAnnualPaidHours = new Decimal(hoursPerWeek).mul(effectiveWorkedWeeks).toNumber();
   const hourlyRatePence =
@@ -316,6 +320,23 @@ export function calculateSalaryToHourly(input: SalaryToHourlyInput): SalaryToHou
       : 0;
 
   const statutoryMinimumRatePence = getStatutoryMinPenceForAge(ageBand, config);
+  const filteredWarnings = warnings.filter(
+    (w) => !w.includes('National Living Wage limits for full-time hours'),
+  );
+  if (pensionSacrificeAnnualPence > 0 && totalAnnualPaidHours > 0) {
+    const postSacrificeAnnualPence = Math.max(0, totalAnnualGrossPence - pensionSacrificeAnnualPence);
+    const postSacrificeHourlyPence = roundHalfUpPence(
+      new Decimal(postSacrificeAnnualPence).div(totalAnnualPaidHours),
+    );
+    if (
+      hourlyRatePence >= statutoryMinimumRatePence &&
+      postSacrificeHourlyPence < statutoryMinimumRatePence
+    ) {
+      filteredWarnings.push(
+        `Salary sacrifice reduces effective post-sacrifice pay to ${formatPenceAsGbp(postSacrificeHourlyPence)}/hr, below the 2026/27 statutory minimum of ${formatPenceAsGbp(statutoryMinimumRatePence)}/hr for your selected age band.`,
+      );
+    }
+  }
   const nmwDifferencePence = hourlyRatePence - statutoryMinimumRatePence;
   const belowStatutoryMinimumForAge =
     hourlyRatePence > 0 && hourlyRatePence < statutoryMinimumRatePence;
@@ -358,7 +379,7 @@ export function calculateSalaryToHourly(input: SalaryToHourlyInput): SalaryToHou
     belowNationalLivingWage:
       hourlyRatePence > 0 && hourlyRatePence < config.minimumWage.nationalLivingWage21PlusPence,
     belowStatutoryMinimumForAge,
-    warnings,
+    warnings: filteredWarnings,
   };
 }
 

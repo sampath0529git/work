@@ -21,9 +21,9 @@ import { formatCurrency, formatHourlyRate } from '@/lib/wage/format';
 
 const PAGE_PATH = '/hourly-wage-calculator/' as const;
 const PAGE_TITLE =
-  'Hourly Wage Calculator UK 2026/27 | Gross & Net Hourly Pay';
+  'Hourly Wage Calculator UK 2026/27 | Hours & Wage Calculator';
 const PAGE_DESCRIPTION =
-  'Free UK hourly wage calculator for 2026/27. Convert hourly pay or salary into daily, weekly, monthly and annual gross & net take-home pay after tax and NI.';
+  'Free hourly wage calculator UK for 2026/27. Use our hours and wage calculator to convert hourly pay or salary into gross and net take-home pay after tax & NI.';
 
 export const metadata: Metadata = buildTakeHomeMetadata({
   title: PAGE_TITLE,
@@ -36,37 +36,22 @@ const HOURLY_WAGE_FAQS: readonly FaqEntry[] = [
   {
     question: 'How do you calculate hourly wage from annual salary?',
     answer:
-      'Divide your annual gross salary by your paid hours per year. Multiply weekly contracted hours by 52 (or 52.14 for 365 days divided by 7), then divide your annual salary by that total. On a £30,000 salary and 37.5 hours a week over 52 weeks (1,950 hours), your hourly wage is £15.38.',
+      'Divide your annual gross salary by your paid hours per year. Multiply weekly contracted hours by 52 (or 52.14 for 365 days divided by 7), then divide your annual salary by that total. On a £30,000 salary and 37.5 hours a week over 52 weeks (1,950 hours), your gross hourly wage is £15.38.',
   },
   {
     question: 'How to calculate annual salary to hourly wage?',
     answer:
-      'Take your annual salary, divide it by 52 to find your weekly gross pay, and divide that weekly amount by your normal contracted hours per week. If you want your effective rate per physically worked hour rather than paid weeks including annual leave, divide by 46.4 weeks (52 minus 5.6 statutory weeks) instead.',
+      'Take your annual salary, divide it by 52 to find your weekly gross pay, and divide that weekly figure by your normal contracted hours per week. If you want your effective rate per physically worked hour rather than paid weeks including statutory leave, divide by 46.4 weeks (52 minus 5.6 weeks) instead.',
   },
   {
     question: 'How to calculate hourly wage from yearly salary?',
     answer:
-      'First confirm whether your contract uses 35, 37.5 or 40 hours per week after deducting any unpaid lunch breaks. Multiply those weekly paid hours by 52 weeks to get annual paid hours, then divide your yearly salary by that figure. A £35,000 salary over 40 hours a week (2,080 hours) equals £16.83 per hour.',
+      'First confirm whether your contract uses 35, 37.5 or 40 paid hours per week after deducting any unpaid lunch breaks. Multiply those weekly paid hours by 52 weeks to get annual paid hours, then divide your yearly salary by that figure—for example, £35,000 over 40 hours a week (2,080 hours) equals £16.83 per hour.',
   },
   {
     question: 'How to calculate your hourly wage from salary?',
     answer:
-      'Use the Salary to hourly tab above by entering your yearly, monthly or weekly gross pay, your weekly working hours and your chosen weeks basis (52, 52.14 or excluding 5.6 weeks holiday). The tool immediately converts your salary into gross and estimated 2026/27 net take-home hourly, daily, weekly and monthly pay after Income Tax, NI, pensions and student loans, and checks UK National Minimum Wage compliance.',
-  },
-  {
-    question: 'What is the UK National Living Wage from April 2026?',
-    answer:
-      'From 1 April 2026, the UK National Living Wage for workers aged 21 and over is £12.71 per hour. Workers aged 18 to 20 are entitled to at least £10.85 per hour, while the under-18 rate and first-year apprentice rate are both £8.00 per hour. Working 37.5 hours a week at £12.71 equals £24,784.50 a year.',
-  },
-  {
-    question: 'Should I divide an annual salary by 52 or 52.14 weeks?',
-    answer:
-      'Most UK payroll departments and employment contracts divide annual salary by 52 weeks when estimating weekly or hourly equivalents. Dividing by 52.14 (365 divided by 7, or 366 ÷ 7 in a leap year) reflects the exact calendar year and lowers the derived hourly rate by around 0.27%.',
-  },
-  {
-    question: 'How does 12.07% rolled-up holiday pay work for hourly workers?',
-    answer:
-      'Full-time UK staff receive 5.6 weeks of statutory paid leave across 46.4 working weeks, and 5.6 divided by 46.4 equals 12.07%. For irregular-hours or part-year workers whose employers pay rolled-up holiday pay alongside wages, an extra 12.07% is added to each hour worked — turning £12.71/hr into £14.24/hr inclusive.',
+      'Select Salary to hourly above and enter your yearly, monthly or weekly gross pay, contracted hours per week and weeks basis (52, 52.14 or 46.4). The calculator divides your pay and applies 2026/27 UK Income Tax, Class 1 or Class 4 NI, pensions and student loan deductions to show both gross and net hourly take-home pay alongside National Minimum Wage compliance.',
   },
 ];
 
@@ -229,16 +214,26 @@ export default function HourlyWageCalculatorPage() {
         </ol>
       </nav>
 
-      {/* 2. Single H1 + 3. Intro & Freshness Meta */}
+      {/* 2. Single H1 + 3. Intro & Freshness Meta (>= 300 words) */}
       <header className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
-          Hourly Wage Calculator UK
+          Hourly Wage Calculator UK (2026/27)
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
-          Use our free hourly wage calculator UK to turn any wage per hour and shift pattern into daily, weekly, four-weekly, monthly and annual gross and estimated net take-home pay — or flip modes to convert a salary back into an hourly rate. Built as a complete hours and wage calculator for the 2026/27 tax year, this wage calculator hourly tool supports employed PAYE and self-employed deductions, deducts unpaid breaks, adds optional overtime or 12.07% holiday pay, and checks UK National Minimum Wage compliance.
-        </p>
+        <div className="mt-3 max-w-4xl space-y-3 text-base leading-relaxed text-[#475569]">
+          <p>
+            Use our free <strong className="font-semibold text-[#172033]">hourly wage calculator</strong> to convert any <strong className="font-semibold text-[#172033]">wage per hour</strong> and shift schedule into daily, weekly, four-weekly, monthly and annual gross pay alongside estimated net take-home earnings—or switch tabs to convert an annual, monthly or weekly salary back into an exact hourly rate. Built as a complete <strong className="font-semibold text-[#172033]">hours and wage calculator</strong> for the 2026/27 UK tax year (6 April 2026 to 5 April 2027), it applies verified HMRC PAYE Income Tax bands for England, Wales, Northern Ireland and Scotland, Class 1 Employee or Class 4 self-employed National Insurance, workplace pensions and student loan repayments.
+          </p>
+          <p>
+            Whether you are comparing a salaried job offer against shift work or verifying payslip accuracy with our <strong className="font-semibold text-[#172033]">hourly wage calculator UK</strong>, enter your hourly rate (or annual salary), paid hours and days per week, and select your age band. In <strong className="font-semibold text-[#172033]">wage calculator hourly</strong> mode, you can deduct unpaid daily meal breaks, specify unpaid weeks off, model overtime at 1.25×, 1.5× or 2× multipliers, and add statutory 12.07% rolled-up holiday pay for irregular-hours contracts. In salary-to-hourly mode, compare standard 52 paid weeks, exact 52.14 calendar weeks (365 ÷ 7), or 46.4 physically worked weeks excluding 5.6 weeks of paid annual leave.
+          </p>
+          <p>
+            Every calculation checks your base hourly rate against statutory April 2026 UK National Minimum Wage and National Living Wage floors (£12.71/hr for age 21+, £10.85/hr for ages 18–20, and £8.00/hr for under-18s and eligible first-year apprentices) and shows daily pay across both your shift pattern and the 253 UK working-day benchmark. Adjust your 2026/27 tax code (1257L or Scottish S1257L), workplace pension method (Net Pay, Relief at Source or salary sacrifice), annual bonuses and student loan plan to review gross and take-home hourly earnings instantly.
+          </p>
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569]">
           <span>Last updated: 6 April 2026</span>
+          <span aria-hidden="true">·</span>
+          <span>Rates for 6 April 2026 to 5 April 2027</span>
           <span aria-hidden="true">·</span>
           <span>Minimum wage rates from 1 April 2026</span>
         </div>
@@ -451,7 +446,42 @@ export default function HourlyWageCalculatorPage() {
             </Link>{' '}
             when comparing freelance billings against PAYE wages. Once annual earnings exceed the £12,570 Personal Allowance and Class 1/Class 4 National Insurance threshold in 2026/27, your take-home hourly rate reflects Income Tax (20% basic rate in England, Wales and Northern Ireland, or 19%–48% across Scottish bands), 8% Class 1 Employee NI (or 6% Class 4 NI if self-employed) up to £50,270, pension contributions and student loan repayments (Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, Plan 5 £25,000, Postgrad £21,000).
           </p>
-          <div className="mt-4">
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Employed PAYE vs self-employed hourly pay
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                Employed workers pay PAYE Income Tax via their tax code (standard 1257L or S1257L in Scotland) plus 8% Class 1 NI from £12,570 to £50,270 and 2% above. Self-employed contractors calculate annual profit after expenses and pay Income Tax alongside 6% Class 4 NI (£12,570–£50,270) and 2% above via Self Assessment.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Student loan plans (Plans 1, 2, 4, 5 &amp; Postgraduate)
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                In 2026/27, repayments deduct 9% above verified annual thresholds: Plan 1 (£26,900), Plan 2 (£29,385), Plan 4 Scotland (£33,795) and Plan 5 (£25,000). Postgraduate Loans deduct 6% above £21,000 concurrently if you hold both.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Workplace pensions, tax relief &amp; bonuses
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                UK auto-enrolment sets an 8% total minimum (5% employee, 3% employer paid on top of gross pay). Salary sacrifice saves both Income Tax and NI on your gross wage, while bonuses and commission are taxed at your marginal band alongside applicable NI and student loan deductions.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Part-time hours, 52 vs 52.14 weeks &amp; 253 working days
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                Part-time workers enter their actual weekly hours and days directly. Standard contracts divide by 52 weeks (52.143 for 365 ÷ 7 calendar accuracy; 46.4 excluding 5.6 weeks holiday), while the 253 UK working-day daily figure reflects annual pay ÷ 253 Monday–Friday workdays.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5">
             <Link
               href={`/take-home-pay-calculator/?salary=${Math.round(worked15.totalAnnual)}`}
               className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#007958] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
@@ -477,9 +507,83 @@ export default function HourlyWageCalculatorPage() {
           columns={3}
         />
 
-        {/* 14. Footer Disclaimer */}
+        {/* 14. Official 2026/27 Sources & Footer Disclaimer */}
+        <section
+          aria-labelledby="hourly-sources-heading"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
+        >
+          <h2 id="hourly-sources-heading" className="text-xl font-bold tracking-tight text-[#172033]">
+            Official 2026/27 UK wage, tax &amp; minimum wage sources
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+            All statutory wage floors, PAYE Income Tax bands, National Insurance thresholds and student loan repayment limits on this page are verified for 2026/27 (6 April 2026 – 5 April 2027) from official GOV.UK publications:
+          </p>
+          <ul className="mt-3 grid gap-2 text-xs text-[#005EB8] sm:grid-cols-2">
+            <li>
+              <a
+                href="https://www.gov.uk/national-minimum-wage-rates"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: National Minimum Wage and National Living Wage rates
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/understanding-your-pay/pay-calculations-if-you-work-shifts-or-get-bonuses"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Pay calculations if you work shifts or get bonuses
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/income-tax-rates"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Income Tax rates and Personal Allowances
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/scottish-income-tax"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Scottish Income Tax rates
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/national-insurance-rates-letters"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: National Insurance rates and letters
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/repaying-your-student-loan/what-you-pay"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Student loan repayment thresholds (Plans 1, 2, 4, 5 &amp; PG)
+              </a>
+            </li>
+          </ul>
+        </section>
+
         <footer className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-xs text-[#475569]">
-          This calculator gives an estimate only based on 2026/27 UK tax, National Insurance and April 2026 minimum wage rules and is not tax or financial advice.
+          <strong className="text-[#172033]">Not tax advice:</strong> This calculator gives an estimate only based on 2026/27 UK tax, National Insurance and April 2026 minimum wage rules and is not tax, legal or financial advice.
         </footer>
       </div>
     </main>

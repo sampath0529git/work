@@ -33,6 +33,7 @@ interface WageResultsProps {
   hourlyResult: HourlyToEarningsResult;
   salaryResult: SalaryToHourlyResult;
   netBreakdown: WageTaxNetBreakdown;
+  validationErrors?: string[];
   onReset: () => void;
 }
 
@@ -41,6 +42,7 @@ export function WageResults({
   hourlyResult,
   salaryResult,
   netBreakdown,
+  validationErrors = [],
   onReset,
 }: WageResultsProps) {
   const [copied, setCopied] = useState(false);
@@ -135,6 +137,42 @@ export function WageResults({
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
       window.print();
     }
+  }
+
+  if (validationErrors.length > 0) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-col gap-4 rounded-xl border border-[#DC2626]/30 bg-red-50/70 p-6 shadow-xs"
+      >
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#DC2626]" aria-hidden="true" />
+          <div>
+            <h2 className="text-base font-bold text-[#172033]">
+              Check your inputs to calculate hourly &amp; net pay
+            </h2>
+            <p className="mt-1 text-xs text-[#475569]">
+              Please fix the highlighted fields so we do not show an inaccurate estimate:
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs font-medium text-[#DC2626]">
+              {validationErrors.map((err) => (
+                <li key={err}>{err}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div>
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset to default values</span>
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -251,7 +289,17 @@ export function WageResults({
       ))}
 
       {/* Minimum Wage Compliance Check */}
-      {activeCheck.isCompliant ? (
+      {annualGross === 0 ? (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-[#475569]"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#475569]" aria-hidden="true" />
+          <p>
+            £0.00 pay entered — gross and net take-home figures are £0.00. Enter an hourly rate or salary above £0 to check {ageBandOption.label} compliance ({formatHourlyRate(activeCheck.statutoryRate)}/hr from 1 April 2026).
+          </p>
+        </div>
+      ) : activeCheck.isCompliant ? (
         <div
           role="status"
           className="flex items-start gap-2.5 rounded-lg border border-[#007958]/30 bg-[#ECFDF5]/60 p-3.5 text-xs leading-relaxed text-[#172033]"
@@ -626,10 +674,9 @@ export function WageResults({
         </div>
       </div>
 
-      <p className="text-[11px] text-[#475569]">
-        Estimate only based on 2026/27 UK tax, National Insurance and April 2026 minimum wage rules
-        — not tax or financial advice.
-      </p>
+      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-[11px] leading-relaxed text-[#475569]">
+        <strong className="text-[#172033]">Assumptions &amp; disclaimer (Not tax advice):</strong> Uses 2026/27 UK tax rules (6 April 2026 – 5 April 2027) and April 2026 minimum wage floors. Monthly pay = annual ÷ 12; 253 working-day daily pay = annual ÷ 253; weekly pay = hourly × paid weekly hours. Figures are an estimate only and not tax or financial advice.
+      </div>
     </div>
   );
 }

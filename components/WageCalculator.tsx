@@ -290,16 +290,18 @@ export function WageCalculator() {
   }, [state.mode, state.salary]);
 
   const hoursError = useMemo(() => {
+    if (state.hoursPerWeek.trim() === '') return 'Enter weekly working hours (0.5 to 168).';
     const val = Number(state.hoursPerWeek);
-    if (!Number.isFinite(val) || val <= 0 || val > 168) {
+    if (!Number.isFinite(val) || val < 0.5 || val > 168) {
       return 'Weekly hours must be between 0.5 and 168.';
     }
     return null;
   }, [state.hoursPerWeek]);
 
   const daysError = useMemo(() => {
+    if (state.daysPerWeek.trim() === '') return 'Enter working days per week (1 to 7).';
     const val = Number(state.daysPerWeek);
-    if (!Number.isFinite(val) || val <= 0 || val > 7) {
+    if (!Number.isFinite(val) || val < 1 || val > 7) {
       return 'Working days per week must be between 1 and 7.';
     }
     return null;
@@ -317,6 +319,7 @@ export function WageCalculator() {
 
   const unpaidWeeksError = useMemo(() => {
     if (state.mode !== 'hourly-to-earnings') return null;
+    if (state.unpaidWeeks.trim() === '') return null;
     const unpaid = Number(state.unpaidWeeks);
     if (!Number.isFinite(unpaid) || unpaid < 0 || unpaid > 52) {
       return 'Unpaid weeks off must be between 0 and 52.';
@@ -330,6 +333,7 @@ export function WageCalculator() {
 
   const breakError = useMemo(() => {
     if (state.mode !== 'hourly-to-earnings') return null;
+    if (state.unpaidBreakMinutesPerDay.trim() === '') return null;
     const mins = Number(state.unpaidBreakMinutesPerDay);
     if (!Number.isFinite(mins) || mins < 0 || mins > 240) {
       return 'Daily unpaid breaks must be between 0 and 240 minutes.';
@@ -347,6 +351,7 @@ export function WageCalculator() {
 
   const overtimeHoursError = useMemo(() => {
     if (state.mode !== 'hourly-to-earnings') return null;
+    if (state.overtimeHoursPerWeek.trim() === '') return null;
     const hrs = Number(state.overtimeHoursPerWeek);
     if (!Number.isFinite(hrs) || hrs < 0 || hrs > 80) {
       return 'Weekly overtime hours must be between 0 and 80.';
@@ -356,6 +361,7 @@ export function WageCalculator() {
 
   const overtimeMultError = useMemo(() => {
     if (state.mode !== 'hourly-to-earnings') return null;
+    if (state.overtimeMultiplier.trim() === '') return 'Overtime multiplier must be between 1 and 4.';
     const mult = Number(state.overtimeMultiplier);
     if (!Number.isFinite(mult) || mult < 1 || mult > 4) {
       return 'Overtime multiplier must be between 1 and 4.';
@@ -385,6 +391,36 @@ export function WageCalculator() {
     if (state.employmentStatus !== 'employed') return null;
     return getTaxCodeValidationError(state.taxCode, state.region, DEFAULT_TAX_YEAR);
   }, [state.employmentStatus, state.taxCode, state.region]);
+
+  const blockingErrors = useMemo(
+    () =>
+      [
+        hourlyRateError,
+        salaryError,
+        hoursError,
+        daysError,
+        weeksError,
+        unpaidWeeksError,
+        breakError,
+        overtimeHoursError,
+        overtimeMultError,
+        bonusError,
+        pensionError,
+      ].filter((e): e is string => Boolean(e)),
+    [
+      hourlyRateError,
+      salaryError,
+      hoursError,
+      daysError,
+      weeksError,
+      unpaidWeeksError,
+      breakError,
+      overtimeHoursError,
+      overtimeMultError,
+      bonusError,
+      pensionError,
+    ],
+  );
 
   const cleanBonus = bonusError ? 0 : parseSafeNumber(state.bonus, 0);
 
@@ -621,15 +657,19 @@ export function WageCalculator() {
                     inputMode="decimal"
                     min={0}
                     step="0.01"
+                    placeholder="15.00"
                     value={state.hourlyRate}
                     onChange={(e) =>
                       setState((prev) => ({ ...prev, hourlyRate: e.target.value }))
                     }
                     aria-invalid={Boolean(hourlyRateError)}
-                    aria-describedby={hourlyRateError ? 'hourly-rate-error' : undefined}
+                    aria-describedby={hourlyRateError ? 'hourly-rate-error' : 'hourly-rate-help'}
                     className="min-h-[44px] w-full rounded-r-lg px-3 py-2 text-base font-semibold text-[#172033] tabular-nums focus:outline-none"
                   />
                 </div>
+                <p id="hourly-rate-help" className="mt-1 text-[11px] text-[#475569]">
+                  Gross wage per hour before tax &amp; NI (enter £0 to clear).
+                </p>
                 {hourlyRateError && (
                   <p id="hourly-rate-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
                     {hourlyRateError}
@@ -725,15 +765,19 @@ export function WageCalculator() {
                       inputMode="decimal"
                       min={0}
                       step="any"
+                      placeholder="30000"
                       value={state.salary}
                       onChange={(e) =>
                         setState((prev) => ({ ...prev, salary: e.target.value }))
                       }
                       aria-invalid={Boolean(salaryError)}
-                      aria-describedby={salaryError ? 'salary-input-error' : undefined}
+                      aria-describedby={salaryError ? 'salary-input-error' : 'salary-input-help'}
                       className="min-h-[44px] w-full rounded-r-lg px-3 py-2 text-base font-semibold text-[#172033] tabular-nums focus:outline-none"
                     />
                   </div>
+                  <p id="salary-input-help" className="mt-1 text-[11px] text-[#475569]">
+                    Gross salary before tax &amp; NI deductions.
+                  </p>
                   {salaryError && (
                     <p id="salary-input-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
                       {salaryError}
@@ -1384,6 +1428,7 @@ export function WageCalculator() {
           hourlyResult={hourlyResult}
           salaryResult={salaryResult}
           netBreakdown={netBreakdown}
+          validationErrors={blockingErrors}
           onReset={handleReset}
         />
       </div>

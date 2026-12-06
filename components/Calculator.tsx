@@ -85,7 +85,7 @@ function validateNonNegMoney(raw: string, label: string): string | null {
   if (raw.trim() === '') return null;
   const val = Number(raw);
   if (!Number.isFinite(val) || val < 0) return `${label} must be £0 or higher.`;
-  if (val > 50_000_000) return `${label} must be below £50,000,000.`;
+  if (val > 10_000_000) return `${label} must be £10,000,000 or less.`;
   return null;
 }
 
@@ -178,7 +178,7 @@ export function Calculator() {
     if (state.salary.trim() === '') return 'Enter your gross salary or wage to calculate take-home pay.';
     const val = Number(state.salary);
     if (!Number.isFinite(val) || val < 0) return 'Salary must be £0 or higher.';
-    if (val > 50_000_000) return 'Please enter a salary below £50,000,000.';
+    if (val > 10_000_000) return 'Please enter a salary of £10,000,000 or less.';
     return null;
   }, [state.salary]);
 
@@ -205,8 +205,8 @@ export function Calculator() {
     if (state.pensionMode === 'percent' && val > 100) {
       return 'Percentage contribution cannot exceed 100%.';
     }
-    if (state.pensionMode === 'amount' && val > 50_000_000) {
-      return 'Annual pension contribution must be below £50,000,000.';
+    if (state.pensionMode === 'amount' && val > 10_000_000) {
+      return 'Annual pension contribution must be £10,000,000 or less.';
     }
     return null;
   }, [state.pensionType, state.pensionMode, state.pensionValue]);
@@ -225,7 +225,10 @@ export function Calculator() {
     [state.taxCode, state.region],
   );
 
-  const bonusError = useMemo(() => validateNonNegMoney(state.bonus, 'Annual bonus'), [state.bonus]);
+  const bonusError = useMemo(
+    () => validateNonNegMoney(state.bonus, 'Annual bonus / overtime'),
+    [state.bonus],
+  );
   const preTaxError = useMemo(
     () => validateNonNegMoney(state.otherPreTax, 'Pre-tax deductions'),
     [state.otherPreTax],
@@ -235,9 +238,29 @@ export function Calculator() {
     [state.taxableBenefits],
   );
 
-  const compareSalaryError = useMemo(
-    () => validateNonNegMoney(compareSalary, 'Comparison salary'),
-    [compareSalary],
+  const compareSalaryError = useMemo(() => {
+    if (compareSalary.trim() === '') return 'Enter a comparison annual salary (£0 or higher).';
+    return validateNonNegMoney(compareSalary, 'Comparison salary');
+  }, [compareSalary]);
+
+  const comparePensionError = useMemo(() => {
+    if (comparePensionType === 'none' || comparePensionPercent.trim() === '') return null;
+    const val = Number(comparePensionPercent);
+    if (!Number.isFinite(val) || val < 0 || val > 100) {
+      return 'Offer B pension % must be between 0 and 100.';
+    }
+    return null;
+  }, [comparePensionType, comparePensionPercent]);
+
+  const hasBlockingError = Boolean(
+    salaryError ||
+      hoursError ||
+      daysError ||
+      pensionError ||
+      employerPensionError ||
+      bonusError ||
+      preTaxError ||
+      bikError,
   );
 
   const result = useMemo(
@@ -267,7 +290,7 @@ export function Calculator() {
   );
 
   const comparisonResult = useMemo(() => {
-    if (!compareEnabled) return null;
+    if (!compareEnabled || compareSalaryError || comparePensionError) return null;
     return calcTakeHome({
       taxYear: DEFAULT_TAX_YEAR,
       grossPay: parseNonNegNumber(compareSalary, 0),
@@ -285,7 +308,17 @@ export function Calculator() {
       postgradLoan: state.postgradLoan,
       noNationalInsurance: state.noNi,
     });
-  }, [compareEnabled, compareSalary, comparePensionType, comparePensionPercent, state, hoursError, daysError]);
+  }, [
+    compareEnabled,
+    compareSalaryError,
+    comparePensionError,
+    compareSalary,
+    comparePensionType,
+    comparePensionPercent,
+    state,
+    hoursError,
+    daysError,
+  ]);
 
   const handleReset = useCallback(() => {
     setState(DEFAULT_STATE);
@@ -407,17 +440,23 @@ export function Calculator() {
                     type="number"
                     inputMode="decimal"
                     min={0}
+                    max={10000000}
                     step="any"
+                    placeholder="e.g. 30000"
                     value={state.salary}
                     onChange={(e) => setState((prev) => ({ ...prev, salary: e.target.value }))}
                     aria-invalid={Boolean(salaryError)}
-                    aria-describedby={salaryError ? 'gross-pay-error' : undefined}
+                    aria-describedby={salaryError ? 'gross-pay-error' : 'gross-pay-help'}
                     className="min-h-[44px] w-full rounded-r-lg px-3 py-2 text-base font-semibold text-[#172033] tabular-nums focus:outline-none"
                   />
                 </div>
-                {salaryError && (
+                {salaryError ? (
                   <p id="gross-pay-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
                     {salaryError}
+                  </p>
+                ) : (
+                  <p id="gross-pay-help" className="mt-1 text-[11px] text-[#475569]">
+                    Gross pay before Income Tax, NI, pensions or student loans (£0 – £10,000,000).
                   </p>
                 )}
               </div>
@@ -744,22 +783,29 @@ export function Calculator() {
                         }
                         placeholder="1257L"
                         aria-invalid={Boolean(taxCodeWarning)}
-                        aria-describedby={taxCodeWarning ? 'tax-code-error' : undefined}
+                        aria-describedby={taxCodeWarning ? 'tax-code-error' : 'tax-code-help'}
                         className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
                       />
+                      {!taxCodeWarning && (
+                        <p id="tax-code-help" className="mt-1 text-[11px] text-[#475569]">
+                          2026/27 standard: 1257L (or S1257L in Scotland).
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label
                         htmlFor="annual-bonus-input"
                         className="block text-xs font-semibold text-[#172033]"
                       >
-                        Annual bonus (£)
+                        Annual bonus / overtime (£)
                       </label>
                       <input
                         id="annual-bonus-input"
                         type="number"
                         min={0}
+                        max={10000000}
                         step="any"
+                        placeholder="0"
                         value={state.bonus}
                         onChange={(e) =>
                           setState((prev) => ({ ...prev, bonus: e.target.value }))
@@ -870,12 +916,40 @@ export function Calculator() {
 
         {/* Output Panel */}
         <div className="lg:col-span-7">
-          <ResultsBreakdown result={result} onReset={handleReset} />
+          {hasBlockingError ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50/90 p-6 text-sm text-[#991B1B] shadow-xs"
+            >
+              <p className="text-base font-bold text-[#7F1D1D]">
+                Please fix the highlighted input before calculating
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
+                {salaryError && <li>{salaryError}</li>}
+                {hoursError && <li>{hoursError}</li>}
+                {daysError && <li>{daysError}</li>}
+                {pensionError && <li>{pensionError}</li>}
+                {employerPensionError && <li>{employerPensionError}</li>}
+                {bonusError && <li>{bonusError}</li>}
+                {preTaxError && <li>{preTaxError}</li>}
+                {bikError && <li>{bikError}</li>}
+              </ul>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="mt-4 inline-flex min-h-[40px] items-center rounded-lg border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-[#7F1D1D] transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+              >
+                Reset to £30,000 default
+              </button>
+            </div>
+          ) : (
+            <ResultsBreakdown result={result} onReset={handleReset} />
+          )}
         </div>
       </div>
 
       {/* Optional Side-by-Side Salary Comparison */}
-      {compareEnabled && comparisonResult && (
+      {compareEnabled && !hasBlockingError && (
         <section
           aria-labelledby="compare-salaries-heading"
           className="rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
@@ -954,12 +1028,20 @@ export function Calculator() {
                 disabled={comparePensionType === 'none'}
                 value={comparePensionPercent}
                 onChange={(e) => setComparePensionPercent(e.target.value)}
+                aria-invalid={Boolean(comparePensionError)}
                 className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none disabled:bg-[#F4F7FA] disabled:text-[#475569]"
               />
+              {comparePensionError && (
+                <p role="alert" className="mt-1 text-xs text-[#DC2626]">
+                  {comparePensionError}
+                </p>
+              )}
             </div>
           </div>
 
-          <div className="mt-4 overflow-x-auto rounded-lg border border-[#E2E8F0]">
+          {comparisonResult && (
+            <>
+              <div className="mt-4 overflow-x-auto rounded-lg border border-[#E2E8F0]">
             <table className="w-full min-w-[480px] border-collapse text-left text-sm">
               <thead className="bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
                 <tr>
@@ -1044,6 +1126,8 @@ export function Calculator() {
             </strong>
             .
           </p>
+          </>
+          )}
         </section>
       )}
     </div>

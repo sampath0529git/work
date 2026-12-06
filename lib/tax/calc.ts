@@ -295,10 +295,10 @@ export function parseTaxCode(
     };
   }
 
-  const lMatch = /^(\d{1,5})L$/.exec(body);
+  const lMatch = /^(\d{1,5})([LMTN])$/.exec(body);
   if (lMatch) {
     const numericPart = Number.parseInt(lMatch[1], 10);
-    // Standard UK HMRC rule: 1257L -> 1257 * 10 = £12,570
+    // Standard UK HMRC rule: 1257L -> 1257 * 10 = £12,570 (T, M, N use numeric * 10 as issued)
     const allowance = numericPart === 1257 ? config.personalAllowance.standard : numericPart * 10;
     return {
       normalized: cleaned,
@@ -354,7 +354,9 @@ export function calcPension(
   const cleanGross = clampNonNegative(grossSalaryAnnual);
   const employerPct = Math.min(clampNonNegative(pensionInput?.employerPercent ?? 0), 100);
   const employerContribution =
-    pensionInput && pensionInput.type !== 'none' ? cleanGross * (employerPct / 100) : 0;
+    pensionInput && pensionInput.type !== 'none'
+      ? roundPence(cleanGross * (employerPct / 100))
+      : 0;
 
   if (!pensionInput || pensionInput.type === 'none' || pensionInput.value <= 0) {
     return {
@@ -376,7 +378,7 @@ export function calcPension(
       ? cleanGross * (Math.min(cleanValue, 100) / 100)
       : cleanValue;
 
-  const grossContribution = Math.min(rawGrossContribution, cleanGross);
+  const grossContribution = roundPence(Math.min(rawGrossContribution, cleanGross));
 
   switch (pensionInput.type) {
     case 'salary-sacrifice':
@@ -386,7 +388,7 @@ export function calcPension(
         employeeCashDeduction: grossContribution,
         reliefAtSourceTopUp: 0,
         employerContribution,
-        totalPotContribution: grossContribution + employerContribution,
+        totalPotContribution: roundPence(grossContribution + employerContribution),
         reducesTaxablePayBy: grossContribution,
         reducesNiablePayBy: grossContribution,
         basicBandExtension: 0,
@@ -398,7 +400,7 @@ export function calcPension(
         employeeCashDeduction: grossContribution,
         reliefAtSourceTopUp: 0,
         employerContribution,
-        totalPotContribution: grossContribution + employerContribution,
+        totalPotContribution: roundPence(grossContribution + employerContribution),
         reducesTaxablePayBy: grossContribution,
         reducesNiablePayBy: 0,
         basicBandExtension: 0,
@@ -406,15 +408,15 @@ export function calcPension(
     case 'relief-at-source': {
       // Employee pays 80% net of basic-rate tax from payslip; HMRC adds 20% at source.
       // Gross contribution reduces Adjusted Net Income and extends the basic-rate limit.
-      const employeeCashDeduction = grossContribution * 0.8;
-      const reliefAtSourceTopUp = grossContribution * 0.2;
+      const employeeCashDeduction = roundPence(grossContribution * 0.8);
+      const reliefAtSourceTopUp = roundPence(grossContribution - employeeCashDeduction);
       return {
         type: 'relief-at-source',
         grossContribution,
         employeeCashDeduction,
         reliefAtSourceTopUp,
         employerContribution,
-        totalPotContribution: grossContribution + employerContribution,
+        totalPotContribution: roundPence(grossContribution + employerContribution),
         reducesTaxablePayBy: 0,
         reducesNiablePayBy: 0,
         basicBandExtension: grossContribution,
@@ -472,8 +474,10 @@ export function calcIncomeTax(params: {
 
   if (parsedCode.mode === 'standard' && adjustedNetIncome > config.personalAllowance.taperThreshold) {
     const excess = adjustedNetIncome - config.personalAllowance.taperThreshold;
-    taperedAllowanceLost = Math.min(personalAllowance, excess * config.personalAllowance.taperRatio);
-    personalAllowance = Math.max(0, personalAllowance - taperedAllowanceLost);
+    taperedAllowanceLost = roundPence(
+      Math.min(personalAllowance, excess * config.personalAllowance.taperRatio),
+    );
+    personalAllowance = roundPence(Math.max(0, personalAllowance - taperedAllowanceLost));
   }
 
   const inTaperZone =
@@ -481,10 +485,10 @@ export function calcIncomeTax(params: {
     adjustedNetIncome > config.personalAllowance.taperThreshold &&
     personalAllowance > 0;
 
-  const taxableIncome = Math.max(0, gross - personalAllowance);
+  const taxableIncome = roundPence(Math.max(0, gross - personalAllowance));
 
   if (parsedCode.mode === 'flat' && parsedCode.flatRate !== null) {
-    const tax = taxableIncome * parsedCode.flatRate;
+    const tax = roundPence(taxableIncome * parsedCode.flatRate);
     return {
       personalAllowance: 0,
       adjustedNetIncome,
@@ -538,18 +542,18 @@ export function calcIncomeTax(params: {
       adjustedWidth === null
         ? remainingTaxable
         : Math.min(remainingTaxable, adjustedWidth);
-    const bandTax = slice * band.rate;
+    const bandTax = roundPence(slice * band.rate);
 
     bands.push({
       id: band.id,
       name: band.name,
       rate: band.rate,
-      taxableAmount: slice,
+      taxableAmount: roundPence(slice),
       taxAmount: bandTax,
     });
 
-    totalTax += bandTax;
-    remainingTaxable -= slice;
+    totalTax = roundPence(totalTax + bandTax);
+    remainingTaxable = roundPence(remainingTaxable - slice);
   }
 
   return {
@@ -584,14 +588,16 @@ export function calcNI(
   }
 
   const niConfig = TAX_YEARS[taxYear].nationalInsurance;
-  const mainBandEarnings = Math.max(
-    0,
-    Math.min(cleanIncome, niConfig.upperEarningsLimitAnnual) - niConfig.primaryThresholdAnnual,
+  const mainBandEarnings = roundPence(
+    Math.max(
+      0,
+      Math.min(cleanIncome, niConfig.upperEarningsLimitAnnual) - niConfig.primaryThresholdAnnual,
+    ),
   );
-  const upperBandEarnings = Math.max(0, cleanIncome - niConfig.upperEarningsLimitAnnual);
+  const upperBandEarnings = roundPence(Math.max(0, cleanIncome - niConfig.upperEarningsLimitAnnual));
 
-  const mainBandNi = mainBandEarnings * niConfig.mainRate;
-  const upperBandNi = upperBandEarnings * niConfig.upperRate;
+  const mainBandNi = roundPence(mainBandEarnings * niConfig.mainRate);
+  const upperBandNi = roundPence(upperBandEarnings * niConfig.upperRate);
 
   return {
     niableIncome: cleanIncome,
@@ -599,7 +605,7 @@ export function calcNI(
     upperBandEarnings,
     mainBandNi,
     upperBandNi,
-    totalNi: mainBandNi + upperBandNi,
+    totalNi: roundPence(mainBandNi + upperBandNi),
   };
 }
 
@@ -616,7 +622,7 @@ export function calcStudentLoan(
   if (plan !== 'none') {
     const planCfg = config[plan];
     if (cleanEarnings > planCfg.annualThreshold) {
-      planRepayment = (cleanEarnings - planCfg.annualThreshold) * planCfg.rate;
+      planRepayment = roundPence((cleanEarnings - planCfg.annualThreshold) * planCfg.rate);
     }
   }
 
@@ -624,7 +630,7 @@ export function calcStudentLoan(
   if (hasPostgrad) {
     const pgCfg = config.postgrad;
     if (cleanEarnings > pgCfg.annualThreshold) {
-      postgradRepayment = (cleanEarnings - pgCfg.annualThreshold) * pgCfg.rate;
+      postgradRepayment = roundPence((cleanEarnings - pgCfg.annualThreshold) * pgCfg.rate);
     }
   }
 
@@ -632,7 +638,7 @@ export function calcStudentLoan(
     plan,
     planRepayment,
     postgradRepayment,
-    totalRepayment: planRepayment + postgradRepayment,
+    totalRepayment: roundPence(planRepayment + postgradRepayment),
   };
 }
 
@@ -645,30 +651,32 @@ export function calcTakeHome(input: TakeHomeInput): TakeHomeResult {
   const daysPerWeek =
     input.daysPerWeek && input.daysPerWeek > 0 ? input.daysPerWeek : config.defaults.daysPerWeek;
 
-  const grossSalaryAnnual = annualisePay(
-    input.grossPay,
-    input.payPeriod ?? 'annual',
-    hoursPerWeek,
-    daysPerWeek,
+  const grossSalaryAnnual = roundPence(
+    annualisePay(
+      input.grossPay,
+      input.payPeriod ?? 'annual',
+      hoursPerWeek,
+      daysPerWeek,
+    ),
   );
-  const bonusAnnual = clampNonNegative(input.bonusAnnual ?? 0);
-  const totalGrossPay = grossSalaryAnnual + bonusAnnual;
+  const bonusAnnual = roundPence(clampNonNegative(input.bonusAnnual ?? 0));
+  const totalGrossPay = roundPence(grossSalaryAnnual + bonusAnnual);
 
-  const otherPreTaxDeductionsAnnual = Math.min(
-    totalGrossPay,
-    clampNonNegative(input.otherPreTaxDeductionsAnnual ?? 0),
+  const otherPreTaxDeductionsAnnual = roundPence(
+    Math.min(totalGrossPay, clampNonNegative(input.otherPreTaxDeductionsAnnual ?? 0)),
   );
-  const taxableBenefitsAnnual = clampNonNegative(input.taxableBenefitsAnnual ?? 0);
+  const taxableBenefitsAnnual = roundPence(clampNonNegative(input.taxableBenefitsAnnual ?? 0));
 
   // Percentage pensions follow standard UK workplace practice on basic annual salary (excluding irregular bonus unless fixed amount)
   const pensionBase = grossSalaryAnnual > 0 ? grossSalaryAnnual : totalGrossPay;
   const pension = calcPension(pensionBase, input.pension);
 
-  const earningsAfterOtherPreTax = Math.max(0, totalGrossPay - otherPreTaxDeductionsAnnual);
-  const niableIncome = Math.max(0, earningsAfterOtherPreTax - pension.reducesNiablePayBy);
-  const taxableGrossBeforeAllowance = Math.max(
-    0,
-    earningsAfterOtherPreTax - pension.reducesTaxablePayBy + taxableBenefitsAnnual,
+  const earningsAfterOtherPreTax = roundPence(
+    Math.max(0, totalGrossPay - otherPreTaxDeductionsAnnual),
+  );
+  const niableIncome = roundPence(Math.max(0, earningsAfterOtherPreTax - pension.reducesNiablePayBy));
+  const taxableGrossBeforeAllowance = roundPence(
+    Math.max(0, earningsAfterOtherPreTax - pension.reducesTaxablePayBy + taxableBenefitsAnnual),
   );
 
   const taxResult = calcIncomeTax({
@@ -689,18 +697,37 @@ export function calcTakeHome(input: TakeHomeInput): TakeHomeResult {
   );
 
   // Cash take-home = gross cash pay - other pre-tax salary sacrifice/deductions - employee pension cash deduction - Income Tax - NI - Student Loans
-  const takeHomePay = Math.max(
-    0,
-    totalGrossPay -
-      otherPreTaxDeductionsAnnual -
-      pension.employeeCashDeduction -
-      taxResult.totalTax -
-      niResult.totalNi -
-      loanResult.totalRepayment,
+  const takeHomePay = roundPence(
+    Math.max(
+      0,
+      totalGrossPay -
+        otherPreTaxDeductionsAnnual -
+        pension.employeeCashDeduction -
+        taxResult.totalTax -
+        niResult.totalNi -
+        loanResult.totalRepayment,
+    ),
   );
 
   const warnings: string[] = [];
   if (taxResult.warning) warnings.push(taxResult.warning);
+
+  // National Living Wage compliance check for Salary Sacrifice (2026/27 NLW age 21+: £12.71/hr)
+  if (pension.type === 'salary-sacrifice' && pension.grossContribution > 0) {
+    const nlwAnnualFloor = roundPence(12.71 * hoursPerWeek * 52);
+    if (totalGrossPay >= nlwAnnualFloor && niableIncome < nlwAnnualFloor) {
+      warnings.push(
+        `National Living Wage check: Salary sacrifice cannot lawfully reduce contractual pay below £12.71/hr (£${nlwAnnualFloor.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/yr for ${hoursPerWeek} hrs/week).`,
+      );
+    }
+  }
+
+  // Pension Annual Allowance notice (£60,000 standard limit)
+  if (pension.totalPotContribution > 60_000) {
+    warnings.push(
+      'Total annual pension contributions exceed the standard £60,000 Annual Allowance (check unused carry-forward or tapered allowance rules).',
+    );
+  }
 
   // Compute exact marginal rate by comparing a £1 gross pay increment (keeping fixed pension/deductions constant)
   const effectiveTaxCodeRegion: TaxRegion =

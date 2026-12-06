@@ -61,7 +61,7 @@ export default function SalaryToHourlyRateCalculatorPage() {
           .
         </p>
         <p className="text-xs text-[#64748B]">
-          Figures reflect 2026/27 HMRC thresholds for estimation only and do not constitute tax or financial advice.
+          <strong className="text-[#172033]">Not tax advice:</strong> Figures reflect 2026/27 HMRC thresholds for estimation only and do not constitute tax, payroll or financial advice.
         </p>
       </div>
     </CalculatorPageLayout>

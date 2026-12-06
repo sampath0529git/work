@@ -392,6 +392,10 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
         </table>
       </div>
 
+      <p className="text-[11px] text-[#475569]">
+        Period conversions: Monthly = annual ÷ 12 · Four-weekly = annual ÷ 13 · Weekly = annual ÷ 52.
+      </p>
+
       {/* Effective & Marginal Rates */}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-3 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
@@ -623,10 +627,11 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
         )}
       </div>
 
-      <p className="text-[11px] text-[#475569]">
-        Estimate only based on 2026/27 HMRC &amp; Scottish Income Tax thresholds — not tax or
-        financial advice.
-      </p>
+      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/85 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#475569]">
+        <strong className="text-[#172033]">Disclaimer &amp; assumptions:</strong> Estimate only for
+        the 2026/27 UK tax year (6 April 2026 – 5 April 2027) using HMRC &amp; Scottish Income Tax
+        rates, Category A Employee NI, and cumulative PAYE rules — not tax or financial advice.
+      </div>
     </div>
   );
 }

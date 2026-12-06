@@ -19,9 +19,9 @@ import { DEFAULT_TAX_YEAR, TAX_YEARS } from '@/lib/tax/config';
 import { formatGBP, formatGBPWhole, formatPercent } from '@/lib/tax/format';
 
 const PAGE_PATH = '/take-home-pay-calculator/' as const;
-const PAGE_TITLE = 'Take Home Pay Calculator UK 2026/27 | Pay After Tax';
+const PAGE_TITLE = 'Take Home Pay Calculator UK 2026/27 | Pay After Tax Tool';
 const PAGE_DESCRIPTION =
-  'Free take home pay calculator UK (2026/27). Use our pay after tax calculator to estimate Income Tax, NI, pensions and student loans—monthly, weekly or yearly.';
+  'Free take home pay calculator UK 2026/27. Calculate take home pay with our pay after tax calculator: Income Tax, NI, pensions and student loans—try it free.';
 
 export const metadata: Metadata = buildTakeHomeMetadata({
   title: PAGE_TITLE,
@@ -152,20 +152,30 @@ export default function TakeHomePayCalculatorPage() {
         </ol>
       </nav>
 
-      {/* 2. Single H1 + 3. Intro & Freshness Meta */}
+      {/* 2. Single H1 + 3. Intro & Freshness Meta (>= 300 words) */}
       <header className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
           Take Home Pay Calculator UK (2026/27)
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
-          Use our free take home pay calculator UK to see exactly what lands in your bank account each month, week or year. Built as an accurate pay after tax calculator for the 2026/27 tax year, it accounts for PAYE Income Tax across England, Wales, Northern Ireland and Scotland alongside National Insurance, workplace pensions and student loan deductions.
-        </p>
+        <div className="mt-3 max-w-4xl space-y-3 text-base leading-relaxed text-[#475569]">
+          <p>
+            Use our free <strong className="font-semibold text-[#172033]">take home pay calculator UK</strong> to work out exactly what lands in your bank account each month, four weeks, week, day or hour. Built as a comprehensive <strong className="font-semibold text-[#172033]">pay after tax calculator</strong> for the 2026/27 tax year (6 April 2026 to 5 April 2027), it applies verified HMRC PAYE Income Tax bands across England, Wales, Northern Ireland and Scotland alongside Class 1 Employee National Insurance (8% main rate and 2% upper rate), workplace pension contributions and student loan deductions.
+          </p>
+          <p>
+            In the UK, take-home pay—often called net salary—is what remains from your gross pay after statutory payroll deductions. Enter your annual salary, monthly wage or hourly rate, choose your UK tax region, add any annual bonus or overtime, select your pension arrangement (Salary Sacrifice, Net Pay or Relief at Source) including any employer pension match, and pick your student loan plan (Plan 1, Plan 2, Plan 4, Plan 5 or Postgraduate Loan). You can also enter a custom PAYE tax code such as 1257L, S1257L, BR, D0, NT or 0T, model taxable Benefits in Kind, apply the State Pension age NI exemption, or compare two job offers side by side.
+          </p>
+          <p>
+            Unlike a basic uk pay after tax calculator that only estimates flat percentages, our uk take home pay calculator automatically models the £100,000 Personal Allowance taper (where the tax-free £12,570 allowance shrinks by £1 for every £2 earned up to £125,140), highlights your exact marginal deduction rate and effective tax rate, checks National Living Wage compliance (£12.71/hr) on salary sacrifice, and separates employee cash deductions from employer pension contributions so you can calculate take home pay accurately before accepting a job offer, pay rise or pension change.
+          </p>
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569]">
           <span>Last updated: {cfg.lastUpdated}</span>
           <span aria-hidden="true">·</span>
           <span>
             Rates for {cfg.effectiveFrom} to {cfg.effectiveTo}
           </span>
+          <span aria-hidden="true">·</span>
+          <span>2026/27 HMRC &amp; Scottish Income Tax</span>
         </div>
       </header>
 
@@ -212,8 +222,43 @@ export default function TakeHomePayCalculatorPage() {
               >
                 student loan repayments
               </Link>{' '}
-              affect your monthly wage, our UK take home pay calculator calculates every deduction with full precision before displaying yearly, monthly, four-weekly, weekly, daily and hourly pay. You can also treat this tool as a dedicated after tax pay calculator when weighing up a pay rise, bonus or pension increase near the £50,270 higher-rate threshold or the £100,000 Personal Allowance taper.
+              affect your monthly wage, this tool calculates every deduction with full precision before displaying yearly, monthly, four-weekly, weekly, daily and hourly pay. You can also treat this tool as a dedicated after tax pay calculator when weighing up a pay rise, bonus or pension increase near the £50,270 higher-rate threshold or the £100,000 Personal Allowance taper.
             </p>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Personal Allowance, tax codes (1257L) and the £100k taper
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                For 2026/27, the standard Personal Allowance is £12,570—shown on your payslip, P45, P60 or HMRC online account as tax code 1257L (or S1257L in Scotland). Above £100,000 adjusted net income, you lose £1 of allowance for every £2 earned, reaching £0 at £125,140 and creating a 60% marginal Income Tax rate (62% with 2% NI).
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Student loan repayment plans (Plans 1, 2, 4, 5 and Postgraduate)
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                In 2026/27, undergraduate plans deduct 9% above verified annual thresholds: Plan 1 (£26,900), Plan 2 (£29,385), Plan 4 Scotland (£33,795) and Plan 5 (£25,000). Postgraduate Loans deduct 6% above £21,000 and run concurrently alongside an undergraduate plan if you hold both.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Workplace pensions, salary sacrifice and tax relief
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                Under auto-enrolment rules, minimum total pension contributions are 8% (5% employee, 3% employer). Employer contributions are paid on top of your salary, never deducted from take-home pay. Salary sacrifice reduces gross pay before tax, Employee NI and student loans, whereas Net Pay reduces taxable income and Relief at Source claims 20% from HMRC.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-base font-bold text-[#172033]">
+                Bonuses, overtime and part-time earnings
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                Annual bonuses and overtime are added to your taxable pay and taxed at your marginal Income Tax rate, with Class 1 NI and student loan deductions assessed on earnings above each threshold. For part-time work, enter your actual pro-rata annual salary or hourly rate and weekly hours to calculate exact deductions.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -404,9 +449,83 @@ export default function TakeHomePayCalculatorPage() {
           footerNote={`Calculated using ${formatPercent(cfg.incomeTax.rUK.bands[0].rate, 0)}/${formatPercent(cfg.incomeTax.rUK.bands[1].rate, 0)}/${formatPercent(cfg.incomeTax.rUK.bands[2].rate, 0)} UK Income Tax and ${formatPercent(cfg.nationalInsurance.mainRate, 0)}/${formatPercent(cfg.nationalInsurance.upperRate, 0)} Employee Class 1 NI thresholds for 2026/27.`}
         />
 
-        {/* 14. Footer Disclaimer */}
+        {/* 14. Official Sources & Footer Disclaimer */}
+        <section
+          aria-labelledby="sources-heading"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
+        >
+          <h2 id="sources-heading" className="text-xl font-bold tracking-tight text-[#172033]">
+            Official 2026/27 UK tax sources &amp; assumptions
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+            All thresholds on this page are verified for the 2026/27 tax year (6 April 2026 – 5 April 2027) using official GOV.UK and HMRC publications. Calculations assume Category A Employee National Insurance unless you tick the State Pension age exemption, cumulative PAYE tax codes, and annualised conversions (monthly = annual ÷ 12, weekly = annual ÷ 52).
+          </p>
+          <ul className="mt-3 grid gap-2 text-xs text-[#005EB8] sm:grid-cols-2">
+            <li>
+              <a
+                href="https://www.gov.uk/income-tax-rates"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Income Tax rates and Personal Allowances
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/scottish-income-tax"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Scottish Income Tax rates
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/national-insurance-rates-letters"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: National Insurance rates and letters
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/repaying-your-student-loan/what-you-pay"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Student loan repayment thresholds (Plans 1, 2, 4, 5 &amp; PG)
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                GOV.UK: Workplace pension minimum contributions
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.tax.service.gov.uk/estimate-paye-take-home-pay/your-pay"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold hover:underline"
+              >
+                HMRC: Estimate your Pay As You Earn (PAYE) take-home pay
+              </a>
+            </li>
+          </ul>
+        </section>
+
         <footer className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-xs text-[#475569]">
-          This calculator gives an estimate only based on 2026/27 HMRC and Scottish Income Tax rules and is not tax or financial advice.
+          <strong className="text-[#172033]">Not tax advice:</strong> This calculator gives an estimate only based on 2026/27 HMRC and Scottish Income Tax rules and is not tax, legal or financial advice.
         </footer>
       </div>
     </main>

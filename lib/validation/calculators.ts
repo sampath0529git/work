@@ -227,43 +227,192 @@ export const employmentCostSchema = z.object({
 });
 
 export const takeHomePaySchema = z.object({
-  annualSalary: nonNegativeMoney,
-  annualBonus: nonNegativeMoney.default(0),
+  annualSalary: z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message: 'Enter a valid annual salary between £0 and £10,000,000' })
+      .refine((n) => Number.isFinite(n), 'Enter a valid annual salary between £0 and £10,000,000')
+      .min(0, 'Salary cannot be negative')
+      .max(10_000_000, 'Salary must be £10,000,000 or less'),
+  ),
+  annualBonus: strictRedundancyOptionalMoney(
+    10_000_000,
+    'Enter a valid bonus or overtime amount between £0 and £10,000,000',
+  ).default(0),
   region: regionSchema.default('rUK'),
-  taxCode: z.string().trim().max(12).default('1257L'),
+  taxCode: z
+    .string()
+    .trim()
+    .transform((s) => s.toUpperCase().replace(/\s+/g, ''))
+    .refine(
+      (s) => /^(S|C)?(\d{1,5}[LMTN]|BR|D0|D1|0T|NT)(W1|M1|X)?$/.test(s),
+      'Enter a valid UK tax code (e.g. 1257L, S1257L, BR, D0, 0T)',
+    )
+    .default('1257L'),
   pensionMethod: pensionMethodSchema.default('none'),
-  employeePensionPercent: z.coerce.number().min(0).max(100).default(5),
+  employeePensionPercent: z
+    .preprocess(
+      strictNumericPreprocess,
+      z
+        .number({ message: 'Enter a pension percentage between 0% and 100%' })
+        .refine((n) => Number.isFinite(n), 'Enter a pension percentage between 0% and 100%')
+        .min(0, 'Pension percentage cannot be negative')
+        .max(100, 'Pension percentage cannot exceed 100%'),
+    )
+    .default(5),
   undergradPlan: undergradPlanSchema.default('none'),
   hasPostgradLoan: z.boolean().default(false),
 });
 
 export const hourlyWageSchema = z.object({
-  hourlyRate: z.coerce.number().min(0).max(5_000),
-  hoursPerDay: z.coerce.number().min(0.5).max(24),
-  daysPerWeek: z.coerce.number().min(1).max(7),
-  weeksPerYear: z.coerce.number().min(1).max(52),
+  hourlyRate: z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message: 'Enter a valid hourly rate between £0 and £10,000' })
+      .refine((n) => Number.isFinite(n), 'Enter a valid hourly rate between £0 and £10,000')
+      .min(0, 'Hourly rate cannot be negative')
+      .max(10_000, 'Hourly rate must be £10,000 or less'),
+  ),
+  hoursPerDay: z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message: 'Daily hours must be between 0.5 and 24' })
+      .refine((n) => Number.isFinite(n), 'Daily hours must be between 0.5 and 24')
+      .min(0.5, 'Daily hours must be at least 0.5')
+      .max(24, 'Daily hours cannot exceed 24'),
+  ),
+  daysPerWeek: z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message: 'Working days must be between 1 and 7' })
+      .refine((n) => Number.isFinite(n), 'Working days must be between 1 and 7')
+      .min(1, 'Working days must be at least 1')
+      .max(7, 'Working days cannot exceed 7'),
+  ),
+  weeksPerYear: z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message: 'Weeks per year must be between 1 and 52.15' })
+      .refine((n) => Number.isFinite(n), 'Weeks per year must be between 1 and 52.15')
+      .min(1, 'Weeks per year must be at least 1')
+      .max(52.15, 'Weeks per year cannot exceed 52.15'),
+  ),
 });
 
-export const salaryToHourlySchema = z.object({
-  annualSalary: nonNegativeMoney,
-  annualBonus: nonNegativeMoney.default(0),
-  hoursPerWeek: z.coerce.number().min(0.5, 'Weekly hours must be at least 0.5').max(168, 'Weekly hours cannot exceed 168'),
-  daysPerWeek: z.coerce.number().min(1, 'Working days must be between 1 and 7').max(7, 'Working days must be between 1 and 7').default(5),
-  paidWeeksPerYear: z.coerce.number().min(1, 'Weeks must be between 1 and 52.143').max(52.15, 'Weeks cannot exceed 52.143').default(52),
-  unpaidHolidayWeeks: z.coerce.number().min(0, 'Unpaid weeks cannot be negative').max(51, 'Unpaid weeks cannot exceed 51').default(0),
+const salaryToHourlyBaseSchema = z.object({
+  annualSalary: z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message: 'Enter a valid annual salary between £0 and £10,000,000' })
+      .refine((n) => Number.isFinite(n), 'Enter a valid annual salary between £0 and £10,000,000')
+      .min(0, 'Salary cannot be negative')
+      .max(10_000_000, 'Salary must be £10,000,000 or less'),
+  ),
+  annualBonus: strictRedundancyOptionalMoney(
+    10_000_000,
+    'Enter a valid bonus amount between £0 and £10,000,000',
+  ).default(0),
+  hoursPerWeek: z.preprocess(
+    strictNumericPreprocess,
+    z
+      .number({ message: 'Weekly hours must be between 0.5 and 168' })
+      .refine((n) => Number.isFinite(n), 'Weekly hours must be between 0.5 and 168')
+      .min(0.5, 'Weekly hours must be at least 0.5')
+      .max(168, 'Weekly hours cannot exceed 168'),
+  ),
+  daysPerWeek: z
+    .preprocess(
+      strictNumericPreprocess,
+      z
+        .number({ message: 'Working days must be between 1 and 7' })
+        .refine((n) => Number.isFinite(n), 'Working days must be between 1 and 7')
+        .min(1, 'Working days must be at least 1')
+        .max(7, 'Working days cannot exceed 7'),
+    )
+    .default(5),
+  paidWeeksPerYear: z
+    .preprocess(
+      strictNumericPreprocess,
+      z
+        .number({ message: 'Weeks per year must be between 1 and 52.15' })
+        .refine((n) => Number.isFinite(n), 'Weeks per year must be between 1 and 52.15')
+        .min(1, 'Weeks per year must be at least 1')
+        .max(52.15, 'Weeks per year cannot exceed 52.15'),
+    )
+    .default(52),
+  unpaidHolidayWeeks: strictRedundancyOptionalMoney(
+    51,
+    'Unpaid weeks must be between 0 and 51',
+  ).default(0),
   employmentStatus: z.enum(['employed', 'self-employed']).default('employed'),
   region: regionSchema.default('rUK'),
-  taxCode: z.string().trim().max(12).default('1257L'),
+  taxCode: z
+    .string()
+    .trim()
+    .max(12, 'Tax code must be 12 characters or fewer')
+    .transform((s) => s.toUpperCase().replace(/\s+/g, ''))
+    .default('1257L'),
   pensionMethod: pensionMethodSchema.default('none'),
-  employeePensionPercent: z.coerce.number().min(0).max(100).default(5),
+  employeePensionPercent: z
+    .preprocess(
+      strictNumericPreprocess,
+      z
+        .number({ message: 'Enter a pension percentage between 0% and 100%' })
+        .refine((n) => Number.isFinite(n), 'Enter a pension percentage between 0% and 100%')
+        .min(0, 'Pension percentage cannot be negative')
+        .max(100, 'Pension percentage cannot exceed 100%'),
+    )
+    .default(5),
   undergradPlan: undergradPlanSchema.default('none'),
   hasPostgradLoan: z.boolean().default(false),
   ageBand: z.enum(['21plus', '18to20', 'under18', 'apprentice']).default('21plus'),
 });
 
-export const ratePerHourToSalarySchema = salaryToHourlySchema.omit({ annualSalary: true }).extend({
-  hourlyRate: z.coerce.number().min(0, 'Hourly rate cannot be negative').max(10_000, 'Hourly rate must be £10,000 or less'),
-});
+function validateSalaryToHourlyCrossFields(
+  data: {
+    paidWeeksPerYear: number;
+    unpaidHolidayWeeks: number;
+    employmentStatus: 'employed' | 'self-employed';
+    taxCode: string;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (data.paidWeeksPerYear - data.unpaidHolidayWeeks < 1) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['unpaidHolidayWeeks'],
+      message: 'Effective worked weeks (paid minus unpaid) must be at least 1 week',
+    });
+  }
+  if (
+    data.employmentStatus === 'employed' &&
+    !/^(S|C)?(\d{1,5}[LMTN]|BR|D0|D1|0T|NT)(W1|M1|X)?$/.test(data.taxCode)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['taxCode'],
+      message: 'Enter a valid UK tax code (e.g. 1257L, S1257L, BR, D0, 0T)',
+    });
+  }
+}
+
+export const salaryToHourlySchema = salaryToHourlyBaseSchema.superRefine(
+  validateSalaryToHourlyCrossFields,
+);
+
+export const ratePerHourToSalarySchema = salaryToHourlyBaseSchema
+  .omit({ annualSalary: true })
+  .extend({
+    hourlyRate: z.preprocess(
+      strictNumericPreprocess,
+      z
+        .number({ message: 'Enter a valid hourly rate between £0 and £10,000' })
+        .refine((n) => Number.isFinite(n), 'Enter a valid hourly rate between £0 and £10,000')
+        .min(0, 'Hourly rate cannot be negative')
+        .max(10_000, 'Hourly rate must be £10,000 or less'),
+    ),
+  })
+  .superRefine(validateSalaryToHourlyCrossFields);
 
 export const partTimeSalarySchema = z.object({
   fullTimeSalary: nonNegativeMoney,

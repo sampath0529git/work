@@ -659,6 +659,7 @@ export function SalaryToHourlyCalculatorForm() {
               prefix="£"
               value={annualSalary}
               onChange={setAnnualSalary}
+              placeholder="39000"
               error={fieldErrors.annualSalary?.[0]}
             />
           ) : (
@@ -668,6 +669,7 @@ export function SalaryToHourlyCalculatorForm() {
               prefix="£"
               value={hourlyRate}
               onChange={setHourlyRate}
+              placeholder="20.00"
               error={fieldErrors.hourlyRate?.[0]}
             />
           )}
@@ -799,7 +801,9 @@ export function SalaryToHourlyCalculatorForm() {
                     label="PAYE tax code"
                     value={taxCode}
                     onChange={setTaxCode}
+                    placeholder="1257L"
                     hint="Standard 2026/27 code is 1257L (or S1257L in Scotland)."
+                    error={fieldErrors.taxCode?.[0]}
                   />
                 )}
 
@@ -993,7 +997,7 @@ export function SalaryToHourlyCalculatorForm() {
           <ResultPanel
             title="Equivalent Hourly Rate"
             headlines={[]}
-            emptyMessage="Enter valid salary, hourly rate, and hours inputs to calculate."
+            emptyMessage="Please correct the highlighted salary, hourly rate, weekly hours, weeks, or tax code inputs to calculate."
           />
         )
       }

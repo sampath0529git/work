@@ -165,10 +165,10 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate pay after taxes',
       'how can i calculate my take home pay after taxes',
     ],
-    seoTitle: 'Take Home Pay Calculator UK (2026/27) | Pay After Tax Calculator',
+    seoTitle: 'Take Home Pay Calculator UK 2026/27 | Pay After Tax Tool',
     metaDescription:
-      'Calculate your 2026/27 UK take-home pay after Income Tax, National Insurance, pension, and student loans for England, Wales, NI, and Scotland.',
-    h1: 'UK Take Home Pay Calculator (2026/27)',
+      'Free take home pay calculator UK 2026/27. Calculate take home pay with our pay after tax calculator: Income Tax, NI, pensions and student loans—try it free.',
+    h1: 'Take Home Pay Calculator UK (2026/27)',
     notes: 'Includes dedicated Teachers Pension Scheme worked section rather than a separate URL.',
   },
 
@@ -190,11 +190,11 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate hourly wage from yearly salary',
       'how to calculate your hourly wage from salary',
     ],
-    seoTitle: 'Hourly Wage Calculator UK (2026/27) | Hours & Wage Calculator',
+    seoTitle: 'Hourly Wage Calculator UK 2026/27 | Hours & Wage Calculator',
     metaDescription:
-      'Convert your UK hourly wage and weekly hours into daily, weekly, monthly, and annual pay for 2026/27.',
-    h1: 'Hourly Wage Calculator UK',
-    notes: 'Direction: hourly rate + hours worked -> daily/weekly/monthly/annual earnings, with FAQ answering annual-to-hourly questions and linking to #3.',
+      'Free hourly wage calculator UK for 2026/27. Use our hours and wage calculator to convert hourly pay or salary into gross and net take-home pay after tax & NI.',
+    h1: 'Hourly Wage Calculator UK (2026/27)',
+    notes: 'Two-directional hourly <-> annual conversion with 2026/27 PAYE/self-employed net pay, NMW compliance, and strict 4-question FAQ matching supplied question keywords.',
   },
 
   // 3. Salary to Hourly Rate Calculator
@@ -213,7 +213,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
     seoTitle: 'Salary to Hourly Rate Calculator UK 2026/27 | Gross & Net',
     metaDescription:
       'Free salary to hourly rate calculator UK (2026/27). Find gross and net hourly pay after tax, NI and loans, or use our rate per hour to salary calculator.',
-    h1: 'Salary to Hourly Rate Calculator UK',
+    h1: 'Salary to Hourly Rate Calculator UK (2026/27)',
     notes: 'Differentiated from #2 by calculation direction (annual -> hourly), paid vs worked weeks, and full 2026/27 PAYE/self-employed net hourly breakdown.',
   },
 

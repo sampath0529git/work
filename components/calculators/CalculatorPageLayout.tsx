@@ -23,6 +23,10 @@ export interface WorkedExampleData {
 export interface ExtraEditorialSection {
   heading: string;
   paragraphs: string[];
+  subSections?: Array<{
+    subheading: string;
+    paragraphs: string[];
+  }>;
 }
 
 export interface OfficialSourceLink {
@@ -33,6 +37,7 @@ export interface OfficialSourceLink {
 export interface CalculatorContentSpec {
   id: string;
   intro: string;
+  introExtended?: string[];
   assumptions: string[];
   methodology: string;
   roundingPolicy: string;
@@ -92,9 +97,14 @@ export function CalculatorPageLayout({
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
           {kw.h1}
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
-          {content.intro}
-        </p>
+        <div className="mt-3 max-w-4xl space-y-2.5 text-base leading-relaxed text-[#475569]">
+          <p>{content.intro}</p>
+          {content.introExtended?.map((para, idx) => (
+            <p key={idx} className="text-sm sm:text-base">
+              {para}
+            </p>
+          ))}
+        </div>
       </header>
 
       {/* Interactive Calculator (Form first on mobile, side-by-side on desktop) */}
@@ -165,6 +175,23 @@ export function CalculatorPageLayout({
                   <p key={idx}>{p}</p>
                 ))}
               </div>
+              {sec.subSections && sec.subSections.length > 0 && (
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  {sec.subSections.map((sub) => (
+                    <div
+                      key={sub.subheading}
+                      className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                    >
+                      <h3 className="text-base font-bold text-[#172033]">{sub.subheading}</h3>
+                      <div className="mt-1.5 space-y-2 text-sm leading-relaxed text-[#475569]">
+                        {sub.paragraphs.map((sp, sIdx) => (
+                          <p key={sIdx}>{sp}</p>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           ))}
         </div>

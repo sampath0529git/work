@@ -134,19 +134,24 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
       ],
       faqs: [
         {
-          question: 'How to calculate take home pay in the UK?',
+          question: 'How to calculate take home pay?',
           answer:
             'Start with annual gross pay, subtract any salary sacrifice or Net Pay pension contributions, deduct your Personal Allowance (£12,570 on 1257L), apply rUK or Scottish Income Tax bands, then subtract Class 1 National Insurance and any student loan repayments.',
         },
         {
-          question: 'How do I calculate pay after taxes on a monthly basis?',
+          question: 'How do I calculate take home pay?',
           answer:
-            'Divide annual net take-home pay by 12 for standard monthly pay, or check your PAYE tax code and monthly NI thresholds (£1,048 Primary Threshold and £4,189 Upper Earnings Limit in 2026/27). Our results table displays annual, monthly, and weekly figures together.',
+            'Enter your gross salary, pay frequency, UK region, tax code, pension scheme, and student loan plan into the calculator. Monthly take-home divides annual net pay by 12, applying 8% NI between £12,570 and £50,270 and 2% above.',
         },
         {
-          question: 'Does Scotland have a different take home pay calculation?',
+          question: 'How to calculate pay after taxes?',
           answer:
-            'Yes. Scottish taxpayers (tax codes starting with S) pay Scottish Income Tax across six bands from 19% to 48%, whereas England, Wales, and Northern Ireland use 20%, 40%, and 45%. National Insurance rates remain identical UK-wide.',
+            'Deduct your £12,570 Personal Allowance, charge 20%/40%/45% Income Tax across England, Wales and Northern Ireland bands (or 19%–48% in Scotland), and subtract 8%/2% Class 1 Employee National Insurance.',
+        },
+        {
+          question: 'How can I calculate my take home pay after taxes?',
+          answer:
+            'Use the 2026/27 interactive calculator to enter salary, bonuses, workplace pensions, and student loan plans (Plans 1, 2, 4, 5 and Postgraduate) for instant yearly, monthly, four-weekly, and weekly net pay.',
         },
       ],
       officialSources: [
@@ -195,16 +200,28 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
         {
           question: 'How do you calculate hourly wage from annual salary?',
           answer:
-            'Divide your annual gross salary by your total annual paid hours (weekly contracted hours multiplied by 52 weeks). For example, £31,200 divided by 1,950 hours (37.5 hours × 52 weeks) equals £16.00 per hour.',
+            'Divide your annual gross salary by your total annual paid hours (weekly contracted hours multiplied by 52 weeks). For example, £30,000 divided by 1,950 hours (37.5 hours × 52 weeks) equals £15.38 per hour gross.',
         },
         {
-          question: 'How many working weeks are used in UK hourly wage calculations?',
+          question: 'How to calculate annual salary to hourly wage?',
           answer:
-            'Standard salaried UK contracts use 52 weeks (or 52.14 weeks) because statutory 5.6 weeks of annual leave are paid. Casual or zero-hours shift estimates often use actual weeks worked, such as 46.4 weeks.',
+            'Divide your annual salary by 52 weeks (or 52.143 calendar weeks) to find weekly gross pay, then divide by your weekly hours. Dividing by 46.4 worked weeks instead shows your effective rate per physically worked hour excluding 5.6 weeks of holiday.',
+        },
+        {
+          question: 'How to calculate hourly wage from yearly salary?',
+          answer:
+            'Confirm your contracted paid hours per week excluding unpaid meal breaks, multiply by 52 paid weeks, and divide your yearly salary by that annual hours figure. A £35,000 salary over 40 hours a week (2,080 hours) equals £16.83/hour.',
+        },
+        {
+          question: 'How to calculate your hourly wage from salary?',
+          answer:
+            'Switch to Salary to hourly mode, enter your annual, monthly, or weekly gross pay alongside weekly hours, and apply your 2026/27 tax code, pension, and student loan plan to view both gross and net take-home hourly rates.',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: National Minimum Wage and National Living Wage rates', url: 'https://www.gov.uk/national-minimum-wage-rates' },
+        { label: 'GOV.UK: Income Tax rates and Personal Allowances', url: 'https://www.gov.uk/income-tax-rates' },
+        { label: 'GOV.UK: Repaying your student loan', url: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay' },
       ],
       workedExample: {
         title: 'Worked Example: £16.00/Hour × 37.5 Hours/Week (52 Weeks)',
@@ -223,35 +240,73 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
     'salary-to-hourly-rate': {
       id: 'salary-to-hourly-rate',
       intro:
-        'Use this 2026/27 salary to hourly rate calculator UK to convert your annual salary and bonus into exact gross and net hourly, daily, weekly, and monthly pay. Switch seamlessly into rate per hour to salary calculator mode, compare 52 paid weeks against 46.4 physically worked weeks, apply Income Tax, National Insurance, Student Loans, and pensions, and check compliance with April 2026 National Minimum Wage rates.',
+        'Use this 2026/27 salary to hourly rate calculator UK to convert your annual salary and regular bonuses into exact gross and net hourly, daily, weekly, and monthly pay. Whether comparing full-time salaries, term-time contracts, or freelance day rates, you can switch instantly into rate per hour to salary calculator mode to work backwards from any hourly wage.',
+      introExtended: [
+        'To use the calculator, choose your conversion direction, enter your annual gross salary (or hourly rate), weekly contracted hours, and working days per week. Standard salaried jobs are calculated across 52 paid weeks (since statutory 5.6 weeks of paid annual leave are included), while switching to 52.143 calendar weeks (365 days divided by 7) matches exact HMRC payroll audit formulas, and 46.4 physically worked weeks reveals your true rate per hour actually worked excluding statutory leave.',
+        'For accurate 2026/27 take-home pay (6 April 2026 to 5 April 2027), expand the tax and deduction options to choose England, Wales & Northern Ireland or Scottish Income Tax bands, apply a custom PAYE tax code (standard 1257L or S1257L), switch between Employed Class 1 NI and Self-Employed Class 4 NI, model Salary Sacrifice, Net Pay, or Relief at Source pensions, and select Student Loan Plans 1, 2, 4, 5, or Postgraduate Loans.',
+        'Every calculation checks your gross hourly equivalent against verified April 2026 UK National Minimum Wage and National Living Wage rates (£12.71/hr for age 21+, £10.85/hr for ages 18–20, and £8.00/hr for under-18s and eligible apprentices) and displays daily rates across both your chosen weekly shift pattern and the 253 UK working-day benchmark.',
+        'For quick context before you calculate: on a standard 37.5-hour week (52 weeks = 1,950 hours), a £30,000 salary equates to £15.38/hr gross, £39,000 equals £20.00/hr gross, and £50,000 equals £25.64/hr gross—while on a 40-hour contract (2,080 hours), those figures adjust to £14.42/hr, £18.75/hr, and £24.04/hr. Expand the worked results breakdown below the inputs to compare your gross rate against your true take-home hourly rate after £12,570 Personal Allowance, Income Tax, National Insurance, and pension contributions.',
+      ],
       assumptions: [
-        'Compares 52 paid weeks (salaried contracts with 5.6 weeks paid holiday), 52.143 calendar weeks (365 ÷ 7), or 46.4 physically worked weeks (excluding 5.6 weeks leave).',
-        'Net hourly pay applies 2026/27 PAYE (1257L/S1257L or custom tax code) or Self-Employed Class 4 NI (6% / 2%), plus Student Loans (Plans 1, 2, 4, 5 & Postgrad) and pension relief.',
-        'Checks hourly equivalent against verified 2026/27 statutory minimum wages: £12.71/hr (21+), £10.85/hr (18–20), and £8.00/hr (under 18 and apprentices).',
+        'Compares 52 paid weeks (salaried contracts with 5.6 weeks paid holiday), 52.143 calendar weeks (365 ÷ 7), or 46.4 physically worked weeks (excluding 5.6 weeks leave), plus custom term-time weeks.',
+        'Net hourly pay applies 2026/27 PAYE (1257L/S1257L or custom tax code, including the £100,000 Personal Allowance taper) or Self-Employed Class 4 NI (6% / 2%), plus Student Loans (Plans 1, 2, 4, 5 & Postgrad) and pension tax relief.',
+        'Checks gross and post-sacrifice hourly pay against verified April 2026 statutory minimum wages: £12.71/hr (21+), £10.85/hr (18–20), and £8.00/hr (under 18 and apprentices).',
       ],
       methodology:
-        'Effective annual hours multiply weekly hours by (contracted weeks minus excluded unpaid weeks). Total gross pay (salary plus optional bonus) is divided by effective annual hours using Decimal.js half-up rounding, while net hourly pay divides 2026/27 take-home pay from our UK Payroll or Self-Employed engine across the same hours.',
+        'Effective annual hours multiply weekly hours by (contracted weeks minus excluded unpaid weeks). Total gross pay (salary plus optional bonus) is divided by effective annual hours using Decimal.js half-up rounding, while net hourly pay divides 2026/27 take-home pay from our UK Payroll or Self-Employed engine across those same annual hours.',
       roundingPolicy:
-        'Hourly, daily, weekly, monthly, and annual figures round half-up to the nearest penny (£0.01) for clear estimates — not tax or financial advice.',
+        'Hourly, daily, weekly, monthly (annual ÷ 12), and annual figures round half-up to the nearest penny (£0.01). Student loan annual repayments floor to whole pounds. Estimate only — not tax advice.',
       extraSections: [
         {
-          heading: 'Paid Weeks vs Physically Worked Hours and the 253 Working-Day Rule',
+          heading: 'Annual Salary to Hourly Wage',
           paragraphs: [
-            'A standard full-time UK employment contract includes 5.6 weeks (28 days) of statutory paid holiday, so dividing annual salary by 52 weeks × weekly hours matches normal payroll comparisons. Dividing by 52.143 weeks (365 ÷ 7) reflects an exact calendar year.',
-            'If you are comparing a permanent salary against freelance or zero-hours hourly work where time off is unpaid, excluding 5.6 weeks gives 46.4 physically worked weeks and a higher true rate per worked hour. For day-rate comparisons across Monday–Friday schedules, this calculator also shows a 253 UK working-day daily figure alongside your custom days-per-week rate.',
+            'To find an annual salary equivalent per hour in the UK, divide annual gross pay (plus contractual bonus) by your annual paid hours: Annual Salary ÷ (Hours per Week × Weeks per Year). On a £39,000 salary over 37.5 hours a week and 52 paid weeks (1,950 hours), the gross hourly rate is £20.00/hr.',
+          ],
+          subSections: [
+            {
+              subheading: '52 Paid Weeks vs 52.143 Calendar Weeks vs 46.4 Worked Weeks',
+              paragraphs: [
+                'Most UK payroll teams divide by 52 weeks because statutory 5.6 weeks (28 days) of annual leave are paid. Using 52.143 weeks (365 ÷ 7) aligns with exact calendar-year payroll checks (£19.95/hr on £39,000), whereas dividing by 46.4 worked weeks shows your rate per physically worked hour (£22.41/hr) when benchmarking against contractors.',
+              ],
+            },
+            {
+              subheading: 'Part-Time, Term-Time & 253 Working-Day Daily Pay',
+              paragraphs: [
+                'Part-time and term-time staff can enter their actual contracted weekly hours (including below 16 hours/week) and select Custom paid & unpaid weeks. For Monday–Friday comparisons, the results table displays both your custom days-per-week daily rate and the 253 UK working-day daily equivalent.',
+              ],
+            },
           ],
         },
         {
-          heading: 'Two-Way Hourly Conversion, Pensions, Student Loans and Self-Employment',
+          heading: 'Hourly Rate to Annual Salary',
           paragraphs: [
-            'Switching direction turns this tool into a rate per hour to salary calculator, multiplying your hourly pay rate by weekly hours and working weeks before calculating 2026/27 Income Tax, National Insurance, and take-home pay in England, Wales, Northern Ireland, or Scotland.',
-            'Adding pension contributions shows the annual tax and NI saved under Salary Sacrifice versus Net Pay or Relief at Source schemes, while Student Loan Plans 1, 2, 4, 5, and Postgraduate Loans deduct at verified 2026/27 thresholds. Self-employed users can toggle out of PAYE to apply Class 4 NI (6% between £12,570 and £50,270, 2% above) instead of Class 1 employee NI.',
+            'Switching the toggle at the top turns this tool into a rate per hour to salary calculator. Multiply your gross hourly pay by your contracted weekly hours and working weeks to reveal annual, monthly, weekly, and daily gross pay alongside full 2026/27 PAYE net take-home figures.',
+          ],
+          subSections: [
+            {
+              subheading: 'Employed PAYE vs Self-Employed Contractors',
+              paragraphs: [
+                'Toggle between Employed (PAYE with Class 1 NI at 8% from £12,570 to £50,270 and 2% above) and Self-Employed (Class 4 NI at 6% / 2%) as well as England/Wales/NI vs Scottish Income Tax bands (19%–48%) to compare permanent employment offers against hourly contract rates fairly.',
+              ],
+            },
+            {
+              subheading: 'Workplace Pensions & Salary Sacrifice Savings',
+              paragraphs: [
+                'UK auto-enrolment sets an 8% minimum contribution (5% employee, 3% employer). Modelling Salary Sacrifice deducts pension contributions before Income Tax, NI, and Student Loans—highlighting both your tax/NI savings and whether sacrificed pay remains above your statutory minimum hourly floor.',
+              ],
+            },
           ],
         },
         {
-          heading: '2026/27 UK National Minimum Wage and National Living Wage Compliance',
+          heading: 'National Minimum Wage Comparison',
           paragraphs: [
-            'From April 2026, the statutory UK hourly floors are £12.71/hr for workers aged 21 and over (National Living Wage), £10.85/hr for ages 18–20, and £8.00/hr for under-18s and eligible apprentices. Select your age band to verify whether regular unpaid overtime or long contracted hours push your effective hourly pay below the legal minimum.',
+            'From 1 April 2026, UK statutory wage floors are £12.71/hr for workers aged 21 and over (National Living Wage), £10.85/hr for ages 18–20, and £8.00/hr for under-18s and eligible first-year apprentices. Unpaid overtime, uniform costs, or salary sacrifice deductions cannot reduce average hourly pay in a pay reference period below these legal minimums.',
+          ],
+        },
+        {
+          heading: 'Student Loan Impact on Hourly Wage',
+          paragraphs: [
+            'If you hold a UK Student Loan, repayments reduce your net take-home hourly rate once annual earnings pass the verified 2026/27 thresholds: 9% above £26,900 (Plan 1), £29,385 (Plan 2), £33,795 (Plan 4 Scotland), or £25,000 (Plan 5), plus 6% above £21,000 for Postgraduate Loans. Custom tax codes (such as S1257L, BR, or 0T) also adjust monthly and hourly tax deductions automatically.',
           ],
         },
       ],
@@ -259,39 +314,26 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
         {
           question: 'How to calculate hourly rate from an annual salary?',
           answer:
-            'Multiply your contracted weekly hours by 52 to get annual paid hours, then divide your gross annual salary (plus any regular taxable bonus) by that total. For example, on £39,000 working 37.5 hours per week across 52 weeks (1,950 hours), your gross hourly rate is £20.00/hr.',
+            'To calculate your hourly rate from an annual salary in the UK, divide your annual gross salary by your contracted weeks per year (typically 52 weeks including paid holiday, or 52.143 for an exact 365-day year) and divide by your weekly hours. For example, £30,000 ÷ (52 × 37.5 hours) equals £15.38/hr gross (or £15.34/hr on 52.143 weeks).',
         },
         {
           question: 'How to calculate hourly rate from salary?',
           answer:
-            'Take your annual salary and divide it by your annual working hours (weekly hours × paid weeks). Using 52 weeks gives your standard salaried rate (£20.00/hr on £39,000 for 37.5 hrs/wk), while excluding 5.6 holiday weeks (46.4 worked weeks) shows your rate per physically worked hour (£22.41/hr).',
+            'Multiply your normal paid hours per week by 52 paid weeks (or 46.4 worked weeks if excluding 5.6 weeks of statutory annual leave), then divide your gross salary plus any regular taxable bonus by that annual hours total. Expand the tax, pension, and student loan options above to see your net take-home hourly rate after 2026/27 deductions.',
         },
         {
           question: 'How do you calculate a salary to an hourly rate?',
           answer:
-            'Use the formula Hourly Rate = Annual Salary ÷ (Hours per Week × Weeks per Year). To estimate net take-home pay per hour in 2026/27, subtract Income Tax, National Insurance, Student Loan repayments, and employee pension deductions before dividing by your annual hours.',
-        },
-        {
-          question: 'What is the difference between 52 paid weeks and 46.4 worked weeks?',
-          answer:
-            'Salaried staff are paid across all 52 weeks because statutory 5.6 weeks of annual leave are paid. Self-employed contractors are only paid when working, so dividing a salary by 46.4 worked weeks lets you compare a salaried job against an hourly contractor rate fairly.',
-        },
-        {
-          question: 'What are the 2026/27 UK National Minimum Wage and Living Wage hourly rates?',
-          answer:
-            'For 2026/27 (from April 2026), statutory minimum hourly rates are £12.71 for workers aged 21 and over, £10.85 for ages 18–20, and £8.00 for under-18s and eligible apprentices. Unpaid overtime must never reduce average pay in a pay reference period below these floors.',
-        },
-        {
-          question: 'How do pension salary sacrifice, tax codes, and student loans affect net hourly pay?',
-          answer:
-            'Salary sacrifice lowers gross taxable pay before Income Tax, Class 1 NI, and Student Loan deductions, boosting net efficiency per hour compared with Relief at Source. Custom tax codes (such as S1257L in Scotland, BR, or reduced allowances) adjust your annual tax-free Personal Allowance directly.',
+            'Use the formula Hourly Rate = Annual Salary ÷ (Weekly Hours × Weeks per Year). While gross hourly rate uses pre-tax pay, your net hourly rate is lower once 2026/27 Income Tax (Personal Allowance £12,570), Class 1 or Class 4 National Insurance, workplace pensions, and any Student Loan repayments (Plans 1, 2, 4, 5 or Postgraduate) are deducted.',
         },
       ],
       officialSources: [
-        { label: 'GOV.UK: Holiday entitlement rights', url: 'https://www.gov.uk/holiday-entitlement-rights' },
+        { label: 'GOV.UK: Calculating the National Minimum Wage', url: 'https://www.gov.uk/guidance/calculating-the-minimum-wage/calculating-the-minimum-wage' },
         { label: 'GOV.UK: National Minimum Wage and National Living Wage rates', url: 'https://www.gov.uk/national-minimum-wage-rates' },
         { label: 'GOV.UK: Income Tax rates and Personal Allowances', url: 'https://www.gov.uk/income-tax-rates' },
+        { label: 'GOV.UK: National Insurance rates and allowances', url: 'https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions' },
         { label: 'GOV.UK: Repaying your student loan — thresholds', url: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay' },
+        { label: 'GOV.UK: Holiday entitlement rights', url: 'https://www.gov.uk/holiday-entitlement-rights' },
       ],
       workedExample: {
         title: 'Worked Example: £39,000 Annual Salary on 37.5 Hours/Week (2026/27)',

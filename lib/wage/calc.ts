@@ -645,7 +645,7 @@ export function hourlyToEarnings(input: HourlyToEarningsInput): HourlyToEarnings
   );
   const holidayPayPerHour = effectiveHourlyRate - baseHourlyRate;
 
-  const baseWeekly = effectiveHourlyRate * paidHoursPerWeek;
+  const baseWeekly = effectiveWeeksPerYear > 0 ? effectiveHourlyRate * paidHoursPerWeek : 0;
   const baseAnnual = baseWeekly * effectiveWeeksPerYear;
   const baseMonthly = baseAnnual / 12;
   const baseFourWeekly = baseWeekly * 4;
@@ -654,7 +654,10 @@ export function hourlyToEarnings(input: HourlyToEarningsInput): HourlyToEarnings
   const overtimeHoursPerWeek = clampNonNeg(input.overtimeHoursPerWeek ?? 0);
   const overtimeMultiplier = clampNonNeg(input.overtimeMultiplier ?? 1.5);
   const overtimeHourlyRate = baseHourlyRate * overtimeMultiplier;
-  const overtimeWeekly = applyOvertime(baseHourlyRate, overtimeHoursPerWeek, overtimeMultiplier);
+  const overtimeWeekly =
+    effectiveWeeksPerYear > 0
+      ? applyOvertime(baseHourlyRate, overtimeHoursPerWeek, overtimeMultiplier)
+      : 0;
   const overtimeAnnual = overtimeWeekly * effectiveWeeksPerYear;
   const overtimeMonthly = overtimeAnnual / 12;
   const overtimeFourWeekly = overtimeWeekly * 4;
@@ -828,6 +831,8 @@ export function calcWageNetBreakdown(input: WageTaxNetInput): WageTaxNetBreakdow
     taxYear: '2026-27',
     grossPay: cleanGross,
     payPeriod: 'annual',
+    hoursPerWeek: safeHoursAnnual > 0 && safeWeeks > 0 ? safeHoursAnnual / safeWeeks : undefined,
+    daysPerWeek: safeDays,
     region,
     taxCode: input.taxCode,
     pension: input.pension,
