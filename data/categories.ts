@@ -1,10 +1,18 @@
 import type { CategorySlug } from '@/data/routes';
 import type { FaqItem } from '@/lib/seo/schema';
 
+export interface CategoryToolSelectorItem {
+  label: string;
+  calculatorId: string;
+  bestFor: string;
+  url: `/${string}/`;
+}
+
 export interface CategoryContent {
   slug: CategorySlug;
   introParagraphs: string[];
   keyConsiderations: string[];
+  toolSelector: CategoryToolSelectorItem[];
   faqs: FaqItem[];
 }
 
@@ -72,6 +80,32 @@ export const CATEGORY_CONTENT: Record<CategorySlug, CategoryContent> = {
       'Weekly, fortnightly, four-weekly, monthly, and annual pay period breakdowns',
       'Plan 1, Plan 2, Plan 4, Plan 5, and Postgraduate student loan thresholds',
     ],
+    toolSelector: [
+      {
+        label: 'Annual salary payslip net check',
+        calculatorId: 'take-home-pay',
+        bestFor: 'Full PAYE payslip breakdown, tax codes, pensions, student loans, and bonus impact.',
+        url: '/take-home-pay-calculator/',
+      },
+      {
+        label: 'Paid by the hour (shift & wage checks)',
+        calculatorId: 'hourly-wage',
+        bestFor: 'Turning an hourly wage into weekly/annual pay with April 2026 minimum wage checks.',
+        url: '/hourly-wage-calculator/',
+      },
+      {
+        label: 'Convert annual salary to hourly rate',
+        calculatorId: 'salary-to-hourly-rate',
+        bestFor: 'Comparing 52 paid weeks vs 46.4 physically worked weeks with net hourly rates.',
+        url: '/salary-to-hourly-rate-calculator/',
+      },
+      {
+        label: 'Pro-rata part-time or term-time pay',
+        calculatorId: 'part-time-salary',
+        bestFor: 'Scaling an FTE salary by contracted hours or days plus 5.6-week pro-rata holiday.',
+        url: '/part-time-salary-calculator/',
+      },
+    ],
     faqs: [
       {
         question: 'How is UK take-home pay calculated from gross salary?',
@@ -102,6 +136,32 @@ export const CATEGORY_CONTENT: Record<CategorySlug, CategoryContent> = {
       'Allowable business expenses vs turnover for sole traders and freelancers',
       'VAT addition and reverse-extraction from gross invoices at 20%, 5%, or custom rates',
       'Employer NI secondary thresholds, category reliefs, and total cost-to-employ breakdowns',
+    ],
+    toolSelector: [
+      {
+        label: 'Check Class 1 Employee, Class 4 or Class 3 NI',
+        calculatorId: 'national-insurance',
+        bestFor: 'Comparing NI categories (A–Z), voluntary Class 3 top-ups, and self-employed NI.',
+        url: '/national-insurance-calculator/',
+      },
+      {
+        label: 'Calculate Employer NI (15% above £5,000)',
+        calculatorId: 'employer-ni',
+        bestFor: 'Multi-staff payroll NI, £10,500 Employment Allowance, and under-21/apprentice reliefs.',
+        url: '/employer-ni-calculator/',
+      },
+      {
+        label: 'Budget total cost to hire an employee',
+        calculatorId: 'employment-cost',
+        bestFor: 'Combining gross salary, 15% Employer NI, 3% pension, Class 1A benefits, and overheads.',
+        url: '/employment-cost-calculator/',
+      },
+      {
+        label: 'Add or remove VAT / Flat Rate Scheme',
+        calculatorId: 'vat',
+        bestFor: '20%/5% gross-to-net invoice calculations, Flat Rate, and VAT Margin Schemes.',
+        url: '/vat-calculator/',
+      },
     ],
     faqs: [
       {
@@ -134,6 +194,32 @@ export const CATEGORY_CONTENT: Record<CategorySlug, CategoryContent> = {
       'EV salary sacrifice Benefit-in-Kind (BIK) tax calculations alongside pension sacrifice',
       'Illustrative drawdown projections with transparent inflation and fee inputs',
     ],
+    toolSelector: [
+      {
+        label: 'Compare pension or EV Salary Sacrifice savings',
+        calculatorId: 'salary-sacrifice',
+        bestFor: 'Measuring Income Tax + 8%/2% NI savings and electric car Benefit-in-Kind impact.',
+        url: '/salary-sacrifice-calculator/',
+      },
+      {
+        label: 'Check 8% auto-enrolment workplace pension splits',
+        calculatorId: 'workplace-pension',
+        bestFor: 'Comparing Qualifying Earnings (£6,240–£50,270) vs Total Salary vs Basic Pay.',
+        url: '/workplace-pension-calculator/',
+      },
+      {
+        label: 'Claim higher-rate HMRC Pension Tax Relief',
+        calculatorId: 'pension-tax-relief',
+        bestFor: 'Checking Relief at Source top-ups vs Net Pay relief and £60,000 Annual Allowance.',
+        url: '/pension-tax-relief-calculator/',
+      },
+      {
+        label: 'Plan retirement pension drawdown & tax-free cash',
+        calculatorId: 'pension-drawdown',
+        bestFor: 'Modelling 25% tax-free lump sums, pot longevity, State Pension, and GAD limits.',
+        url: '/pension-drawdown-calculator/',
+      },
+    ],
     faqs: [
       {
         question: 'Why does Salary Sacrifice save more than standard pension contributions?',
@@ -165,6 +251,32 @@ export const CATEGORY_CONTENT: Record<CategorySlug, CategoryContent> = {
       'Statutory Maternity Pay (SMP): 6 weeks at 90% AWE plus up to 33 weeks at statutory rate',
       'Statutory redundancy multipliers (0.5x, 1x, 1.5x) capped at 20 years and statutory weekly cap',
     ],
+    toolSelector: [
+      {
+        label: 'Calculate 5.6-week statutory holiday entitlement',
+        calculatorId: 'annual-leave',
+        bestFor: 'Days/hours pro-rata leave, 12.07% irregular-hours accrual, and leaver settlements.',
+        url: '/annual-leave-calculator/',
+      },
+      {
+        label: 'Check Day-1 2026/27 Statutory Sick Pay (SSP)',
+        calculatorId: 'statutory-sick-pay',
+        bestFor: 'Working out £123.25/wk or 80% AWE sick pay across qualifying sickness days.',
+        url: '/statutory-sick-pay-calculator/',
+      },
+      {
+        label: 'Estimate 39-week Statutory Maternity Pay (SMP)',
+        calculatorId: 'maternity-pay',
+        bestFor: '6 weeks at 90% AWE plus 33 weeks at £194.32/wk, Qualifying Week & KIT days.',
+        url: '/maternity-pay-calculator/',
+      },
+      {
+        label: 'Calculate statutory redundancy payout & notice',
+        calculatorId: 'redundancy',
+        bestFor: 'Tax-free payouts using 0.5x/1x/1.5x age tiers, £751/wk GB cap, and 20-year cap.',
+        url: '/redundancy-calculator/',
+      },
+    ],
     faqs: [
       {
         question: 'How is statutory annual leave calculated for part-time workers or leavers?',
@@ -195,6 +307,32 @@ export const CATEGORY_CONTENT: Record<CategorySlug, CategoryContent> = {
       'Combined PAYE salary plus self-employed profit tax band calculations',
       'Class 4 National Insurance on profits with Class 2 small profits threshold clarity',
       'Payments on Account guidance for 31 January and 31 July HMRC deadlines',
+    ],
+    toolSelector: [
+      {
+        label: 'Employed + side-income or quick self-employed check',
+        calculatorId: 'self-employed-tax',
+        bestFor: 'Stacking trading profit onto PAYE salary to find Income Tax and Class 4 NI.',
+        url: '/self-employed-tax-calculator/',
+      },
+      {
+        label: 'Full Sole Trader profit vs Limited Company comparison',
+        calculatorId: 'sole-trader-tax',
+        bestFor: 'Turnover minus expenses, quarterly tax set-aside, and Ltd dividend extraction.',
+        url: '/sole-trader-tax-calculator/',
+      },
+      {
+        label: 'Full SA100 return with property, dividends & CIS',
+        calculatorId: 'self-assessment-tax',
+        bestFor: 'Combining PAYE, P60, rental income, savings, Gift Aid, and Payments on Account.',
+        url: '/self-assessment-tax-calculator/',
+      },
+      {
+        label: 'Day-rate freelancer or Inside vs Outside IR35 check',
+        calculatorId: 'freelance-tax',
+        bestFor: 'Dedicated freelance day-rate billing (/freelance-tax-calculator/) or IR35 Umbrella vs Ltd.',
+        url: '/freelance-tax-calculator/',
+      },
     ],
     faqs: [
       {

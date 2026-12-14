@@ -28,7 +28,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
     questionKeywords: [
       'how to calculate uk take home pay and tax for 2026/27',
     ],
-    seoTitle: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    seoTitle: 'My Work Calculators | Free UK Salary & Tax Tools',
     metaDescription:
       'Free UK salary, Income Tax, National Insurance, self-employed, pension, and statutory employment calculators built for the 2026/27 tax year.',
     h1: 'Free UK Salary, Tax & Employment Calculators',
@@ -45,10 +45,10 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'uk hr and payroll calculators',
     ],
     questionKeywords: ['which uk tax or salary calculator do i need'],
-    seoTitle: 'All UK Salary, Tax & Employment Calculators | My Work Calculators',
+    seoTitle: 'UK Work Calculators Directory (2026/27) | Browse 24 Tools',
     metaDescription:
-      'Browse and search all 2026/27 UK calculators for take-home pay, self-employed tax, National Insurance, pensions, annual leave, and statutory pay.',
-    h1: 'All UK Salary, Tax & Employment Calculators',
+      'Browse and search all 24 UK calculators for 2026/27 take-home pay, self-employed tax, National Insurance, pensions, annual leave, and statutory pay.',
+    h1: 'UK Work Calculators Directory (2026/27)',
   },
   'salary-pay-calculators': {
     id: 'salary-pay-calculators',
@@ -81,10 +81,10 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'online vat calculator',
     ],
     questionKeywords: ['how are uk income tax and national insurance calculated'],
-    seoTitle: 'UK Tax & National Insurance Calculators (2026/27) | My Work Calculators',
+    seoTitle: 'UK Tax, NI & VAT Calculators (2026/27) | My Work Tools',
     metaDescription:
       'Free UK calculators for Self Assessment, sole trader tax, Class 1 and Class 4 National Insurance, Employer NI, employment costs, and VAT.',
-    h1: 'UK Tax & National Insurance Calculators',
+    h1: 'UK Tax, National Insurance & VAT Calculators',
   },
   'pension-calculators': {
     id: 'pension-calculators',
@@ -99,7 +99,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'pension drawdown calculator uk',
     ],
     questionKeywords: ['how do uk pension contributions and tax relief work'],
-    seoTitle: 'UK Pension & Salary Sacrifice Calculators (2026/27) | My Work Calculators',
+    seoTitle: 'UK Pension & Salary Sacrifice Calculators (2026/27)',
     metaDescription:
       'Estimate workplace pension contributions, salary sacrifice pension and EV savings, HMRC tax relief, and illustrative pension drawdown.',
     h1: 'UK Pension Calculators',
@@ -117,7 +117,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'redundancy calculator uk',
     ],
     questionKeywords: ['how are uk statutory employment entitlements calculated'],
-    seoTitle: 'UK Employment & Statutory Pay Calculators (2026/27) | My Work Calculators',
+    seoTitle: 'UK Employment & Statutory Pay Calculators (2026/27)',
     metaDescription:
       'Calculate UK holiday entitlement, Statutory Sick Pay (SSP), Statutory Maternity Pay (SMP), and statutory redundancy pay for 2026/27.',
     h1: 'UK Employment & Statutory Pay Calculators',
@@ -135,10 +135,10 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'self employed ni calculator',
     ],
     questionKeywords: ['how much tax does a uk sole trader or freelancer pay'],
-    seoTitle: 'UK Self-Employment & Sole Trader Tax Calculators | My Work Calculators',
+    seoTitle: 'Self-Employment & Sole Trader Tax Calculators 2026/27',
     metaDescription:
       'Tools for UK sole traders, freelancers, and self-employed workers to estimate Income Tax, Class 4 NI, and Self Assessment bills.',
-    h1: 'UK Self-Employment Calculators',
+    h1: 'UK Self-Employment & Sole Trader Tax Calculators',
   },
 
   // 1. Take Home Pay Calculator
@@ -276,7 +276,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how is student loan repayment calculated',
       'how are student loan repayments calculated',
     ],
-    seoTitle: 'Student Loan Repayment Calculator UK (2026/27) | Plans 1, 2, 4, 5 & PG',
+    seoTitle: 'Student Loan Repayment Calculator UK 2026/27 | Plans 1–5',
     metaDescription:
       'Calculate UK student loan repayments for 2026/27 across Plan 1, Plan 2, Plan 4, Plan 5, and Postgraduate Loans.',
     h1: 'UK Student Loan Repayment Calculator',
@@ -303,7 +303,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how do i calculate self employment tax',
       'how do you calculate self employment tax',
     ],
-    seoTitle: 'Self Employed Tax Calculator UK 2026/27 | Tax & NI Guide',
+    seoTitle: 'Self Employed Tax Calculator UK 2026/27 | Tax & Class 4',
     metaDescription:
       'Use our free self employed tax calculator UK for 2026/27. Tax calculator for self employed workers estimating Income Tax, Class 4 NI, loans and take-home pay.',
     h1: 'Self Employed Tax Calculator UK 2026/27',
@@ -329,7 +329,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate sole trader tax',
       'how to calculate tax as a sole trader',
     ],
-    seoTitle: 'Sole Trader Tax Calculator UK 2026/27 | Tax & Ltd Guide',
+    seoTitle: 'Sole Trader Tax Calculator UK 2026/27 | Profit & Ltd',
     metaDescription:
       'Free sole trader tax calculator UK for 2026/27. Calculate sole trader tax, Class 4 NI, student loans, and ltd company vs sole trader tax calculator results.',
     h1: 'Sole Trader Tax Calculator UK 2026/27',
@@ -355,7 +355,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how is self assessment tax calculated',
       'how to calculate self assessment tax return',
     ],
-    seoTitle: 'Self Assessment Tax Calculator UK 2026/27 | Return Guide',
+    seoTitle: 'Self Assessment Tax Calculator UK 2026/27 | SA100 Bill',
     metaDescription:
       'Free self assessment tax calculator UK for 2026/27. Use our self assessment tax return calculator to calculate self assessment tax, NI and Payments on Account.',
     h1: 'Self Assessment Tax Calculator UK 2026/27',
@@ -403,9 +403,9 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'what is the difference between inside and outside ir35 take home pay',
       'how much extra day rate do you need inside ir35',
     ],
-    seoTitle: 'IR35 Take Home Pay Calculator UK 2026/27 | Inside vs Outside IR35',
+    seoTitle: 'IR35 Take Home Pay Calculator UK 2026/27 | Inside/Outside',
     metaDescription:
-      'Free UK IR35 take home pay calculator for 2026/27. Compare Inside IR35 umbrella PAYE (15% Employer NI) vs Outside IR35 Ltd salary and dividends plus equivalent day rate.',
+      'Free UK IR35 take home pay calculator for 2026/27. Compare Inside IR35 umbrella PAYE vs Outside IR35 Ltd salary and dividends plus equivalent day rate.',
     h1: 'IR35 Take Home Pay Calculator UK (2026/27)',
     notes:
       'Compares 2026/27 Inside IR35 (Off-Payroll Umbrella PAYE with 15% Employer NI + optional 0.5% Apprenticeship Levy, or Small Client 5% allowance) against Outside IR35 Ltd Company (19%/25% Corp Tax + 10.75%/35.75%/39.35% dividend tax) and computes the exact Inside IR35 equivalent day rate.',
@@ -535,7 +535,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how to calculate salary sacrifice',
       'how to calculate salary sacrifice pension contributions',
     ],
-    seoTitle: 'Salary Sacrifice Calculator UK (2026/27) | Pension & EV Car Scheme',
+    seoTitle: 'Salary Sacrifice Calculator UK 2026/27 | Pension & EV',
     metaDescription:
       'Compare UK salary sacrifice pension and EV car scheme scenarios, showing Income Tax, National Insurance, and BIK tax impact.',
     h1: 'Salary Sacrifice Calculator UK',
@@ -580,7 +580,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how much tax relief on pension contributions calculator',
       'how to calculate tax relief on pension contributions',
     ],
-    seoTitle: 'Pension Tax Relief Calculator UK (2026/27) | Relief at Source vs Net Pay',
+    seoTitle: 'Pension Tax Relief Calculator UK 2026/27 | HMRC Relief',
     metaDescription:
       'Calculate HMRC pension tax relief for 2026/27 and compare Relief at Source, Net Pay, and Salary Sacrifice tax savings.',
     h1: 'Pension Tax Relief Calculator UK',
@@ -707,7 +707,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
       'how does redundancy pay work',
       'how is redundancy calculated',
     ],
-    seoTitle: 'Redundancy Calculator UK 2026/27 | Statutory Pay Guide',
+    seoTitle: 'Redundancy Calculator UK 2026/27 | Statutory Pay Tool',
     metaDescription:
       'Free UK redundancy calculator for 2026/27. Use our redundancy pay calculator to estimate statutory payout with £751 weekly cap and £22,530 maximum limit.',
     h1: 'Redundancy Calculator UK (2026/27)',
@@ -726,7 +726,7 @@ export const KEYWORD_MAP: Record<string, PageKeywordSpec> = {
     questionKeywords: ['how is nhs take home pay calculated'],
     seoTitle: 'NHS Salary Calculator UK (2026/27) | Agenda for Change Pay',
     metaDescription:
-      'Estimate NHS Agenda for Change take-home pay using verified 2026/27 pay circular bands and NHS Pension tiers.',
+      'Free 2026/27 NHS salary calculator for England Agenda for Change pay bands. Estimate take-home pay with verified NHS Pension tiers, Income Tax, and NI.',
     h1: 'NHS Salary Calculator (2026/27)',
     notes: 'Optional Phase 2 calculator; only enabled if official 2026/27 NHS Employers pay values are verified.',
   },

@@ -457,28 +457,59 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
       id: 'student-loan-repayment',
       intro:
         'Calculate 2026/27 UK student loan repayments across Plan 1, Plan 2, Plan 4 (Scotland), Plan 5, and Postgraduate Loans, including simultaneous repayments.',
+      introExtended: [
+        'UK student loan repayments work like an income-contingent payroll deduction rather than a fixed monthly loan instalment. Once your gross annual or monthly earnings cross your plan’s 2026/27 threshold (6 April 2026 to 5 April 2027), HMRC instructs your employer to deduct 9% of earnings above the threshold for undergraduate plans (Plans 1, 2, 4, or 5) and 6% above £21,000 for Postgraduate Master’s or Doctoral loans.',
+        'If you hold both an undergraduate plan and a Postgraduate Loan, both deductions run concurrently at a combined marginal rate of 15% above the higher threshold. Use the calculator above to compare annual, monthly, and weekly deductions or see how a pay rise, bonus, or salary sacrifice pension alters what leaves your payslip.',
+      ],
       assumptions: [
         'Uses verified 2026/27 annual thresholds: Plan 1 (£26,900), Plan 2 (£29,385), Plan 4 (£33,795), Plan 5 (£25,000), Postgraduate (£21,000).',
-        'Assumes constant annual earnings; monthly/weekly PAYE deductions can vary if you receive a one-off bonus.',
+        'Assumes constant annual earnings; monthly/weekly PAYE deductions can vary if you receive a one-off bonus or overtime spike.',
+        'Repayments apply independently per PAYE employment unless reconciled through Self Assessment.',
       ],
       methodology:
         'Income above each selected plan threshold is multiplied by 9% (for Plans 1, 2, 4, and 5) or 6% (for Postgraduate Loans). If you hold both an undergraduate plan and a Postgraduate Loan, both deductions run concurrently.',
       roundingPolicy: 'HMRC payroll student loan deductions round down to the nearest whole pound.',
-      extraSections: [],
+      extraSections: [
+        {
+          heading: '2026/27 UK Student Loan Thresholds & Plan Comparison',
+          paragraphs: [
+            'Each UK student finance cohort follows a distinct repayment threshold and write-off schedule in 2026/27. Plan 1 (pre-September 2012 England/Wales starters and Northern Ireland borrowers) starts at £26,900/year (£2,241.66/month). Plan 2 (2012–2023 England/Wales starters) starts at £29,385/year (£2,448.75/month). Plan 4 (Scottish SAAS borrowers) has the highest threshold at £33,795/year (£2,816.25/month).',
+            'Plan 5 (introduced for new England undergraduates starting from August 2023) applies a lower threshold of £25,000/year (£2,083.33/month) with a 40-year write-off term. Meanwhile, Postgraduate Master’s and Doctoral Loans deduct 6% above £21,000/year (£1,750/month). Because PAYE checks earnings strictly inside each pay period, receiving a large bonus in a single month can trigger deductions even when your full-year salary stays below the annual threshold.',
+          ],
+        },
+        {
+          heading: 'Salary Sacrifice, Self Assessment & Overpayment Refunds',
+          paragraphs: [
+            'How you contribute to a workplace pension directly affects student loan deductions. Contractual Salary Sacrifice lowers the gross salary reported for student loan calculations, reducing repayments by 9% (or 15% with a Postgraduate Loan) of every sacrificed pound. By contrast, Net Pay and Relief at Source pension contributions still leave your student loan deduction unchanged on full gross pay.',
+            'If you file Self Assessment—for instance as a sole trader or landlord—your repayments are calculated on total annual taxable income (including unearned rental or dividend income if unearned income exceeds £2,000), minus any PAYE student loan deductions already collected. If seasonal bonuses or changing jobs cause you to overpay across the tax year, you can request a refund directly from the Student Loans Company after 5 April.',
+          ],
+        },
+      ],
       faqs: [
         {
           question: 'How are student loan repayments calculated in the UK?',
           answer:
-            'You repay 9% of gross income above your undergraduate plan threshold (or 6% above £21,000 for Postgraduate Loans). Repayments stop automatically once the loan is cleared or written off, and nothing is deducted in months when earnings fall below the monthly threshold.',
+            'You repay 9% of gross income above your undergraduate plan threshold (Plan 1 £26,900, Plan 2 £29,385, Plan 4 £33,795, or Plan 5 £25,000 in 2026/27), plus 6% above £21,000 for Postgraduate Loans. Repayments stop automatically once the loan is cleared or reaches its write-off age, and £0 is deducted in pay periods below the threshold.',
         },
         {
           question: 'Can salary sacrifice reduce my UK student loan deductions?',
           answer:
             'Yes. Unlike Net Pay or Relief at Source pensions, contractual salary sacrifice lowers your gross pay for student loan assessment, reducing monthly repayments by 9% (or 15% with a Postgraduate Loan) of the sacrificed amount while keeping the balance repayable over the loan term.',
         },
+        {
+          question: 'What happens if I have both a Plan 2 and a Postgraduate Loan?',
+          answer:
+            'Both plans are collected at the same time on your payslip rather than sequentially. On earnings between £21,000 and £29,385 you repay 6% toward your Postgraduate Loan, and on every pound above £29,385 you repay 15% combined (9% Plan 2 plus 6% Postgraduate).',
+        },
+        {
+          question: 'Why did a monthly bonus trigger student loan deductions when I earn under the annual limit?',
+          answer:
+            'PAYE student loan deductions are non-cumulative and checked against weekly or monthly thresholds (such as £2,448.75/month on Plan 2) per payslip. If a commission or bonus pushes one month over the monthly threshold, payroll deducts 9% on that month’s excess—though you can reclaim overpayments from SLC after the tax year ends if annual total earnings stay under the yearly threshold.',
+        },
       ],
       officialSources: [
         { label: 'GOV.UK: Repaying your student loan — thresholds', url: 'https://www.gov.uk/repaying-your-student-loan/what-you-pay' },
+        { label: 'SLC: Claiming a student loan refund', url: 'https://www.gov.uk/repaying-your-student-loan/getting-a-refund' },
       ],
       workedExample: {
         title: 'Worked Example: £36,000 Salary with Plan 2 + Postgraduate Loan',
@@ -508,10 +539,10 @@ export function buildSalaryAndTaxContent(): Record<string, CalculatorContentSpec
       roundingPolicy: 'Tax and Class 4 NI amounts round half-up to the nearest penny (£0.01).',
       extraSections: [
         {
-          heading: 'Freelance Tax Calculator Guide: How to Calculate Tax as a Freelancer',
+          heading: 'Freelance & Side-Hustle Income vs Combined PAYE Tax',
           paragraphs: [
-            'If you work as a UK freelancer operating as a sole trader rather than through a limited company, HMRC treats your freelance invoices (minus allowable business expenses such as software, equipment, home-office proportion, and travel) as self-employed profit.',
-            'To calculate tax as a freelancer in 2026/27, set aside Income Tax at your marginal rate (20%/40%/45% in rUK, or Scottish rates) plus 6% Class 4 National Insurance on profits between £12,570 and £50,270 (2% above). If you also work a PAYE day job, enter your PAYE salary above so your freelance earnings are taxed in the correct higher band.',
+            'If you earn self-employed income alongside a salaried PAYE job, HMRC stacks your freelance or side-hustle trading profit on top of your PAYE earnings when setting your marginal Income Tax band (20%/40%/45% in rUK, or Scottish bands), while assessing 6%/2% Class 4 National Insurance strictly on your self-employed profits above £12,570.',
+            'Enter your PAYE salary above to see how combined income affects your Self Assessment bill, or use our dedicated Freelance Tax Calculator at /freelance-tax-calculator/ if you work primarily on freelance day rates or hourly client billing.',
           ],
         },
       ],

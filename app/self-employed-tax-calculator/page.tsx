@@ -5,6 +5,7 @@ import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { SelfEmployedTaxCalculator } from '@/components/calculators/SelfEmployedTaxCalculator';
 import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -800,10 +801,15 @@ export default function SelfEmployedTaxCalculatorPage() {
         </section>
       </div>
 
+      <EditorialReviewCard
+        subjectLabel="UK self-employed Income Tax, Class 4/2 NI, and Self Assessment rules"
+        className="mt-8"
+      />
+
       {/* Honest Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
+        className="mt-6 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Honest Estimate Disclaimer (Not Tax Advice):</strong>{' '}

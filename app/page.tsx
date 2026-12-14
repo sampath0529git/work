@@ -618,6 +618,30 @@ export default function HomePage() {
             Tax, National Insurance, workplace pensions, VAT, and statutory employment entitlements
             for the 2026/27 tax year across England, Wales, Scotland, and Northern Ireland.
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#475569]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#006B4E]">
+              <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Verified against 2026/27 HMRC, GOV.UK &amp; ACAS publications</span>
+            </span>
+            <span aria-hidden="true" className="text-[#94A3B8]">
+              ·
+            </span>
+            <Link
+              href="/about/#verification-methodology"
+              className="font-semibold text-[#005EB8] hover:underline underline-offset-4"
+            >
+              Read our editorial &amp; verification standards
+            </Link>
+            <span aria-hidden="true" className="text-[#94A3B8]">
+              ·
+            </span>
+            <Link
+              href="/contact/"
+              className="font-medium text-[#475569] hover:text-[#005EB8] hover:underline underline-offset-4"
+            >
+              Report a rate update
+            </Link>
+          </div>
 
           <details className="group mt-3">
             <summary className="inline-flex min-h-[36px] cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-[#172033] hover:text-[#005EB8]">

@@ -11,6 +11,8 @@ import { buildWebApplicationSchema } from '@/lib/seo/schema';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
+import { EditorialTrustBadge } from '@/components/shared/EditorialTrustBadge';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 
@@ -106,6 +108,7 @@ export function CalculatorPageLayout({
             </p>
           ))}
         </CollapsibleIntro>
+        <EditorialTrustBadge />
       </header>
 
       {/* Interactive Calculator (Form first on mobile, side-by-side on desktop) */}
@@ -239,10 +242,16 @@ export function CalculatorPageLayout({
         </section>
       </div>
 
+      {/* E-E-A-T Verification & Editorial Review */}
+      <EditorialReviewCard
+        subjectLabel={`${calc.name.toLowerCase()} 2026/27 formulas and thresholds`}
+        className="mt-10"
+      />
+
       {/* Standard Disclaimer */}
       <aside
         aria-label="Calculator disclaimer"
-        className="mt-10 rounded-xl border border-[#E2E8F0]/90 bg-white/75 p-4 text-xs leading-relaxed text-[#475569] backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)] sm:p-5"
+        className="mt-6 rounded-xl border border-[#E2E8F0]/90 bg-white/75 p-4 text-xs leading-relaxed text-[#475569] backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)] sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Estimate Disclaimer:</strong> These calculators provide

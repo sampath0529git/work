@@ -7,6 +7,8 @@ import { JsonLd } from '@/components/JsonLd';
 import { MinimumWageTable } from '@/components/MinimumWageTable';
 import { WageCalculator } from '@/components/WageCalculator';
 import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
+import { EditorialTrustBadge } from '@/components/shared/EditorialTrustBadge';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import {
   buildAbsoluteUrl,
@@ -26,12 +28,21 @@ const PAGE_TITLE =
 const PAGE_DESCRIPTION =
   'Free hourly wage calculator UK for 2026/27. Use our hours and wage calculator to convert hourly pay or salary into gross and net take-home pay after tax & NI.';
 
-export const metadata: Metadata = buildTakeHomeMetadata({
-  title: PAGE_TITLE,
-  description: PAGE_DESCRIPTION,
-  canonicalPath: PAGE_PATH,
-  indexable: true,
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const hasQueryParams = Object.keys(params).length > 0;
+
+  return buildTakeHomeMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    canonicalPath: PAGE_PATH,
+    indexable: !hasQueryParams,
+  });
+}
 
 const HOURLY_WAGE_FAQS: readonly FaqEntry[] = [
   {
@@ -205,7 +216,7 @@ export default function HourlyWageCalculatorPage() {
           <li aria-hidden="true">/</li>
           <li>
             <Link href="/salary-pay-calculators/" className="hover:text-[#005EB8] hover:underline">
-              Salary &amp; Pay
+              Salary &amp; Pay Calculators
             </Link>
           </li>
           <li aria-hidden="true">/</li>
@@ -238,6 +249,7 @@ export default function HourlyWageCalculatorPage() {
           <span aria-hidden="true">·</span>
           <span>Minimum wage rates from 1 April 2026</span>
         </div>
+        <EditorialTrustBadge sourceLabel="Checked against HMRC & April 2026 NMW rates" />
       </header>
 
       {/* 4. Interactive Calculator above the fold in reserved min-height container */}
@@ -582,6 +594,8 @@ export default function HourlyWageCalculatorPage() {
             </li>
           </ul>
         </section>
+
+        <EditorialReviewCard subjectLabel="UK hourly wage, shift conversion, and April 2026 National Minimum Wage calculations" />
 
         <footer className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-xs text-[#475569]">
           <strong className="text-[#172033]">Not tax advice:</strong> This calculator gives an estimate only based on 2026/27 UK tax, National Insurance and April 2026 minimum wage rules and is not tax, legal or financial advice.

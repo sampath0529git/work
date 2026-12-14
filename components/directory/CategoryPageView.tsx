@@ -70,6 +70,39 @@ export function CategoryPageView({ slug }: CategoryPageViewProps) {
         </div>
       </header>
 
+      {/* Disambiguation Matrix to Prevent Calculator Overlap */}
+      <section
+        aria-labelledby="which-calculator-heading"
+        className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/85 p-5 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
+      >
+        <h2 id="which-calculator-heading" className="text-lg font-bold text-[#172033]">
+          Which {category.shortName} Calculator Should You Use?
+        </h2>
+        <p className="mt-1 text-sm text-[#475569]">
+          Each calculator serves a distinct UK 2026/27 scenario so your results match HMRC and statutory payroll rules without guesswork:
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {content.toolSelector.map((item) => (
+            <Link
+              key={item.calculatorId}
+              href={item.url}
+              className="group flex items-start justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 transition-colors hover:border-[#007958]/60 hover:bg-white"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#172033] group-hover:text-[#005EB8]">
+                  {item.label}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#475569]">{item.bestFor}</p>
+              </div>
+              <ArrowRight
+                aria-hidden="true"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#005EB8] transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Category Calculators Grid */}
       <section aria-labelledby="category-tools-heading" className="mt-10">
         <h2 id="category-tools-heading" className="text-2xl font-bold tracking-tight text-[#172033]">

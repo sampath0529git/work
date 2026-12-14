@@ -7,6 +7,8 @@ import { FaqSection, TAKE_HOME_FAQS } from '@/components/FaqSection';
 import { JsonLd } from '@/components/JsonLd';
 import { RatesTables } from '@/components/RatesTables';
 import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
+import { EditorialTrustBadge } from '@/components/shared/EditorialTrustBadge';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import {
   buildAbsoluteUrl,
@@ -24,12 +26,21 @@ const PAGE_TITLE = 'Take Home Pay Calculator UK 2026/27 | Pay After Tax Tool';
 const PAGE_DESCRIPTION =
   'Free take home pay calculator UK 2026/27. Calculate take home pay with our pay after tax calculator: Income Tax, NI, pensions and student loans—try it free.';
 
-export const metadata: Metadata = buildTakeHomeMetadata({
-  title: PAGE_TITLE,
-  description: PAGE_DESCRIPTION,
-  canonicalPath: PAGE_PATH,
-  indexable: true,
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const hasQueryParams = Object.keys(params).length > 0;
+
+  return buildTakeHomeMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    canonicalPath: PAGE_PATH,
+    indexable: !hasQueryParams,
+  });
+}
 
 function DefaultServerFallback({
   workedResult,
@@ -143,7 +154,7 @@ export default function TakeHomePayCalculatorPage() {
           <li aria-hidden="true">/</li>
           <li>
             <Link href="/salary-pay-calculators/" className="hover:text-[#005EB8] hover:underline">
-              Salary &amp; Pay
+              Salary &amp; Pay Calculators
             </Link>
           </li>
           <li aria-hidden="true">/</li>
@@ -178,6 +189,7 @@ export default function TakeHomePayCalculatorPage() {
           <span aria-hidden="true">·</span>
           <span>2026/27 HMRC &amp; Scottish Income Tax</span>
         </div>
+        <EditorialTrustBadge />
       </header>
 
       {/* 4. Interactive Calculator above the fold in reserved min-height container */}
@@ -524,6 +536,8 @@ export default function TakeHomePayCalculatorPage() {
             </li>
           </ul>
         </section>
+
+        <EditorialReviewCard subjectLabel="UK PAYE take-home pay, Income Tax, Class 1 NI & student loan calculations" />
 
         <footer className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 text-xs text-[#475569]">
           <strong className="text-[#172033]">Not tax advice:</strong> This calculator gives an estimate only based on 2026/27 HMRC and Scottish Income Tax rules and is not tax, legal or financial advice.

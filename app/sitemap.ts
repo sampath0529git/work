@@ -9,7 +9,7 @@ import { BLOG_ARTICLES } from '@/data/blog/articles';
 import { buildAbsoluteUrl } from '@/lib/seo';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date('2026-12-02');
+  const lastModified = new Date('2026-12-14');
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.filter((r) => r.indexable).map(
     (route) => ({

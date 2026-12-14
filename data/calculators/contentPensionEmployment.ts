@@ -82,30 +82,60 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
       id: 'salary-sacrifice',
       intro:
         'Calculate UK salary sacrifice savings for both workplace pensions and electric vehicle (EV) car schemes in 2026/27, including Income Tax, Class 1 NI, Employer NI, and 4% EV Benefit-in-Kind tax.',
+      introExtended: [
+        'Under a contractual salary sacrifice arrangement, you agree to exchange part of your gross cash salary in return for a non-cash employer benefit—most commonly enhanced pension contributions or an electric company car lease. Because your reduced contractual salary becomes your new gross earnings for tax purposes, both you and your employer save tax before money ever reaches your payslip.',
+        'For 2026/27 (6 April 2026 to 5 April 2027), sacrificing into a pension saves basic-rate rest-of-UK taxpayers 28% (20% Income Tax plus 8% Employee NI) and higher-rate taxpayers 42% (40% Income Tax plus 2% NI)—or up to 50% in Scotland’s Intermediate and Higher bands—while employers also save 15% secondary Class 1 Employer NI above £5,000, part of which many firms pass on as an extra pension top-up.',
+      ],
       assumptions: [
         '2026/27 zero-emission EV Benefit-in-Kind rate is 4% of P11D list price.',
-        'Flags when sacrifice brings post-sacrifice salary close to National Living Wage limits.',
-        'Pension and EV car schemes are modelled as separate scenarios.',
+        'Flags when sacrifice brings post-sacrifice salary close to the April 2026 National Living Wage (£12.71/hr for age 21+).',
+        'Pension and EV car schemes are modelled as separate scenarios so BIK and tax relief stay isolated.',
       ],
       methodology:
         'Deducts the sacrificed amount from contractual gross salary before Income Tax, Employee Class 1 NI, and Employer NI are calculated. For EV car schemes, adds 4% of P11D price back into taxable income for Income Tax.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
-      extraSections: [],
+      extraSections: [
+        {
+          heading: 'Pension Salary Sacrifice vs Electric Vehicle (EV) Car Schemes (2026/27)',
+          paragraphs: [
+            'Pension salary sacrifice is one of the most tax-efficient ways to save for retirement in the UK because employer pension contributions carry zero Benefit-in-Kind (BIK) tax charge, zero Income Tax, and zero National Insurance—and if you also have a Student Loan, lower gross pay reduces repayments by 9% (or 15% with a Postgraduate Loan).',
+            'Electric vehicle (EV) salary sacrifice car schemes apply the same gross-salary reduction to cover lease, insurance, maintenance, and tyres, except HMRC taxes the benefit through payroll at the 2026/27 zero-emission EV BIK rate of 4% of the vehicle’s P11D list price. Even after deducting 20% or 40% Income Tax on that 4% taxable value, EV leases often deliver 30%–40% net savings compared with personal post-tax leasing.',
+          ],
+        },
+        {
+          heading: 'National Living Wage Floor, Mortgages & Statutory Pay Warnings',
+          paragraphs: [
+            'By law, salary sacrifice cannot push your remaining cash pay below the National Minimum Wage or National Living Wage (£12.71/hour for workers aged 21+ from 1 April 2026) in any pay reference period. Employers must cap or suspend sacrifice if reduced hours or bonuses would breach the hourly floor.',
+            'Before opting in, also confirm whether your employer uses your pre-sacrifice "reference salary" for pay rises, life cover, and mortgage references, and note that Statutory Maternity Pay (SMP) is calculated from post-sacrifice Average Weekly Earnings during the 8-week qualifying window.',
+          ],
+        },
+      ],
       faqs: [
         {
           question: 'How to calculate salary sacrifice pension contributions?',
           answer:
-            'Multiply your gross salary by the sacrifice percentage and subtract it from contractual pay before running PAYE Income Tax and Class 1 NI. Because gross pay drops, a higher-rate taxpayer saves 40% Income Tax plus 2% NI (42% total in rUK).',
+            'Multiply your gross salary by the sacrifice percentage and subtract it from contractual pay before running PAYE Income Tax and Class 1 NI. Because gross pay drops, a higher-rate rUK taxpayer saves 40% Income Tax plus 2% NI (42% total), while a basic-rate taxpayer saves 28% (20% tax + 8% NI).',
         },
         {
           question: 'How does an EV salary sacrifice car scheme work for tax in 2026/27?',
           answer:
-            'The monthly EV lease cost is taken from gross salary, saving Income Tax and Employee NI, while you pay Income Tax on the 2026/27 4% Benefit-in-Kind value of the vehicle’s P11D list price.',
+            'The monthly EV lease cost is taken from gross salary before Income Tax and Employee NI, while you pay Income Tax on the 2026/27 4% Benefit-in-Kind value of the vehicle’s P11D list price (for example, £1,600 taxable benefit on a £40,000 EV, costing £320/year at 20% tax or £640/year at 40%).',
+        },
+        {
+          question: 'Does salary sacrifice reduce the £100,000 Personal Allowance trap?',
+          answer:
+            'Yes. Salary sacrifice reduces your Adjusted Net Income pound for pound, helping parents and higher earners earning between £100,000 and £125,140 recover their £12,570 Personal Allowance (avoiding the 60% effective rUK tax band) and retain eligibility for Tax-Free Childcare and funded childcare hours.',
+        },
+        {
+          question: 'Can salary sacrifice take my hourly pay below National Minimum Wage?',
+          answer:
+            'No. HMRC and DBT enforcement rules strictly prohibit salary sacrifice deductions from lowering an employee’s cash pay below the statutory minimum hourly rate for their age (£12.71/hr for age 21+, £10.85/hr for ages 18–20, £8.00/hr under 18 from 1 April 2026).',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: Salary sacrifice for employers', url: 'https://www.gov.uk/guidance/salary-sacrifice-and-the-effects-on-paye' },
         { label: 'GOV.UK: Company car Benefit-in-Kind', url: 'https://www.gov.uk/expenses-and-benefits-company-cars' },
+        { label: 'GOV.UK: National Minimum Wage rates', url: 'https://www.gov.uk/national-minimum-wage-rates' },
       ],
       workedExample: {
         title: 'Worked Example: £55,000 Salary with 8% Pension Salary Sacrifice (rUK)',
@@ -124,28 +154,59 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
       id: 'workplace-pension',
       intro:
         'Calculate employee, tax-relief, and employer UK workplace pension contributions for 2026/27 on either auto-enrolment qualifying earnings (£6,240–£50,270) or total gross salary.',
+      introExtended: [
+        'Under UK auto-enrolment rules, eligible workers aged 22 up to State Pension age who earn more than £10,000/year (£833/month or £192/week) in a single job must be enrolled into a workplace pension scheme with at least an 8% total statutory contribution. Understanding which earnings definition your employer uses—Qualifying Earnings, Basic Salary, or Total Earnings—makes a huge difference to the actual pounds invested each month.',
+        'Use the calculator above to switch between pensionable pay definitions, check your exact out-of-pocket net deduction after 20% basic-rate relief, and see how much free employer contribution is added alongside your savings.',
+      ],
       assumptions: [
         '2026/27 auto-enrolment qualifying earnings band remains £6,240 to £50,270 per year.',
-        'Statutory minimum total contribution is 8% (at least 3% employer).',
+        'Automatic enrolment earnings trigger is £10,000 per year in a single employment.',
+        'Statutory minimum total contribution is 8% (at least 3% employer and 5% employee including basic-rate tax relief).',
       ],
       methodology:
         'Computes pensionable pay on either total salary or the slice between £6,240 and £50,270, then splits employee Relief at Source net payment (80%) and basic-rate government relief (20%) alongside employer contributions.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
-      extraSections: [],
+      extraSections: [
+        {
+          heading: 'Qualifying Earnings (£6,240–£50,270) vs Total Salary Contributions',
+          paragraphs: [
+            'Most statutory auto-enrolment schemes calculate percentages on Qualifying Earnings—the band of gross pay between £6,240 and £50,270 in 2026/27 (a maximum pensionable slice of £44,030/year). On a £35,000 salary, Qualifying Earnings exclude the first £6,240, leaving £28,760 pensionable, so an 8% minimum adds £2,300.80/year rather than £2,800.00/year.',
+            'If your employer applies pension percentages to full Basic Salary or Total Earnings from pound one, your pension pot grows considerably faster—especially for salaries above £50,270 where Qualifying Earnings stops increasing. Always check your employment contract or pension schedule to select the matching basis above.',
+          ],
+        },
+        {
+          heading: 'How Your 5% Employee Contribution Receives Tax Relief',
+          paragraphs: [
+            'Under a Relief at Source workplace pension (such as NEST, NOW: Pensions, or Smart Pension), payroll deducts 4% from your net pay and the provider automatically claims 1% (20% basic-rate tax relief) from HMRC to reach the 5% employee gross figure. If you pay higher-rate or Scottish Intermediate/Higher/Advanced tax, you can claim the extra relief directly from HMRC.',
+            'If your employer instead operates a Net Pay or Salary Sacrifice scheme, employee deductions come off gross pay before Income Tax is assessed—meaning immediate marginal tax relief without needing to submit a separate HMRC claim.',
+          ],
+        },
+      ],
       faqs: [
         {
           question: 'How is my workplace pension calculated?',
           answer:
-            'Under statutory auto-enrolment, contributions are usually calculated on qualifying earnings between £6,240 and £50,270 rather than total salary—unless your employer chooses to calculate percentages on full basic pay.',
+            'Under statutory auto-enrolment, contributions are usually calculated on qualifying earnings between £6,240 and £50,270 rather than total salary—unless your employer chooses to calculate percentages on full basic pay or total gross earnings.',
         },
         {
           question: 'What is the minimum UK workplace pension contribution in 2026/27?',
           answer:
             'Statutory auto-enrolment requires a minimum total contribution of 8% of qualifying earnings, including at least 3% from the employer and 5% from the employee (4% net pay plus 1% basic-rate tax relief under Relief at Source).',
         },
+        {
+          question: 'Can I opt in to a workplace pension if I earn under £10,000/year?',
+          answer:
+            'Yes. If you earn between £6,240 and £10,000/year (non-eligible jobholder), you are not automatically enrolled, but you have a statutory right to ask to join and receive the minimum employer contribution. Below £6,240, you can ask to join without mandatory employer contributions.',
+        },
+        {
+          question: 'Why does a 5% employee pension contribution only cost me 4% of net pay?',
+          answer:
+            'For basic-rate taxpayers under Relief at Source, every £80 you pay from net salary is automatically topped up with £20 of basic-rate tax relief by your pension provider, turning a 4% net deduction into a 5% gross pension contribution.',
+        },
       ],
       officialSources: [
         { label: 'GOV.UK: Workplace pensions', url: 'https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay' },
+        { label: 'The Pensions Regulator: Auto-enrolment thresholds', url: 'https://www.thepensionsregulator.gov.uk/en/employers/new-to-automatic-enrolment' },
       ],
       workedExample: {
         title: 'Worked Example: £35,000 Salary on Qualifying Earnings (5% / 3%)',
@@ -164,28 +225,59 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
       id: 'pension-tax-relief',
       intro:
         'Compare HMRC tax relief on pension contributions across Relief at Source, Net Pay arrangements, and Salary Sacrifice for basic, higher, additional, and Scottish tax bands.',
+      introExtended: [
+        'UK pension contributions receive tax relief at your highest marginal Income Tax rate, meaning a £1,000 gross pension boost only costs £800 for a basic-rate taxpayer, £600 for a 40% higher-rate rUK taxpayer, £580 for a 42% Scottish higher-rate taxpayer, and £550 for a 45% additional-rate earner. However, whether that relief arrives automatically inside your pension pot or requires an HMRC Self Assessment claim depends entirely on your scheme setup.',
+        'Enter your gross salary, UK tax region, and personal or workplace pension contribution above to compare net take-home impact across Relief at Source, Net Pay, and Salary Sacrifice side by side.',
+      ],
       assumptions: [
-        'Standard Annual Allowance is £60,000 for 2026/27 (personal relief capped at 100% of relevant UK earnings).',
-        'Higher-rate and Scottish Intermediate/Higher taxpayers using Relief at Source must claim extra relief above 20% from HMRC.',
+        'Standard Annual Allowance is £60,000 for 2026/27 (personal relief capped at 100% of relevant UK earnings, or £3,600 gross if earnings are lower).',
+        'Higher-rate and Scottish Intermediate/Higher/Advanced/Top taxpayers using Relief at Source must claim extra relief above 20% from HMRC.',
+        'Higher earners with Adjusted Income above £260,000 may face a tapered Annual Allowance down to £10,000.',
       ],
       methodology:
         'Runs your salary and gross contribution independently through Relief at Source (20% added to pot + basic-rate band extension), Net Pay (deducted pre-tax), and Salary Sacrifice (deducted pre-tax and pre-NI).',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
-      extraSections: [],
+      extraSections: [
+        {
+          heading: 'How to Claim Higher-Rate, Additional & Scottish Pension Tax Relief',
+          paragraphs: [
+            'Under a Relief at Source scheme (used by SIPPs, personal pensions, and providers like NEST), your provider only ever claims the 20% basic-rate top-up automatically—turning an £800 net deposit into £1,000 gross. If you pay 40% or 45% Income Tax in England, Wales or Northern Ireland, or 21%/42%/45%/48% in Scotland, HMRC extends your basic-rate tax band by the gross contribution—but you only receive that extra 20%–28% saving if you file a Self Assessment return or claim via HMRC’s online pension relief service / PAYE tax code.',
+            'Conversely, Net Pay workplace schemes deduct contributions before Income Tax is calculated, delivering 100% of your Income Tax relief straight on your payslip—though workers earning under the £12,570 Personal Allowance can miss out on tax relief in Net Pay schemes compared with Relief at Source (where HMRC still pays 20% top-ups up to £3,600 gross or 100% of earnings).',
+          ],
+        },
+        {
+          heading: '2026/27 £60,000 Annual Allowance, £100k Taper & Carry Forward',
+          paragraphs: [
+            'In 2026/27, total tax-advantaged pension savings (personal contributions, tax relief, and employer contributions combined) are tested against the £60,000 Annual Allowance, while unused allowance from the three prior tax years can be carried forward if you were a member of a registered UK pension scheme. Anyone who has flexibly accessed taxable pension drawdown faces the lower £10,000 Money Purchase Annual Allowance (MPAA).',
+            'Personal pension contributions also reduce your Adjusted Net Income. For workers earning between £100,000 and £125,140, contributing enough gross pension to bring Adjusted Net Income back down to £100,000 restores your lost £12,570 Personal Allowance—yielding an effective 60% marginal tax relief in England, Wales, and Northern Ireland (or 67.5% in Scotland).',
+          ],
+        },
+      ],
       faqs: [
         {
           question: 'How to calculate tax relief on pension contributions?',
           answer:
-            'Under Relief at Source, you pay 80% of the gross contribution and your provider adds 20%; higher-rate taxpayers reclaim an extra 20% through HMRC. Under Net Pay, full marginal relief happens automatically on your payslip.',
+            'Under Relief at Source, divide your net deposit by 0.8 to find the gross pension addition (the provider claims the remaining 20%), then higher-rate taxpayers reclaim the extra 20%–28% from HMRC. Under Net Pay or Salary Sacrifice, multiply your gross contribution by your marginal Income Tax rate (plus NI rate for Salary Sacrifice).',
         },
         {
           question: 'What is the UK pension Annual Allowance for 2026/27?',
           answer:
-            'The standard Annual Allowance is £60,000 across personal and employer contributions, though personal tax-relievable contributions cannot exceed 100% of your relevant UK earnings (or £3,600 gross if you have low or no earnings).',
+            'The standard Annual Allowance is £60,000 across personal, tax-relief, and employer contributions, though personal tax-relievable contributions cannot exceed 100% of your relevant UK earnings (or £3,600 gross if you have low or no earnings).',
+        },
+        {
+          question: 'How do I claim missing higher-rate pension tax relief from HMRC?',
+          answer:
+            'If you already submit a Self Assessment tax return, enter total gross Relief at Source contributions in the Pension Relief box (HMRC updates your calculation automatically). If you only pay tax via PAYE, submit evidence of contributions through HMRC’s GOV.UK online pension tax relief form to receive a rebate or PAYE tax code adjustment.',
+        },
+        {
+          question: 'Which pension tax relief method saves the most tax overall?',
+          answer:
+            'Salary Sacrifice saves the most overall because it exempts contributions from both Income Tax and Employee Class 1 National Insurance (8% or 2%) as well as 15% Employer NI—whereas Net Pay and Relief at Source only relieve Income Tax.',
         },
       ],
       officialSources: [
         { label: 'GOV.UK: Tax on your private pension contributions', url: 'https://www.gov.uk/tax-on-your-private-pension-contributions' },
+        { label: 'GOV.UK: Claim tax relief on private pension contributions', url: 'https://www.gov.uk/guidance/claim-tax-relief-on-your-private-pension-contributions' },
       ],
       workedExample: {
         title: 'Worked Example: £5,000 Gross Contribution on £60,000 rUK Salary',
@@ -436,15 +528,34 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
       id: 'nhs-salary',
       intro:
         'Estimate 2026/27 NHS Agenda for Change take-home pay in England using verified 1 April 2026 pay points and official NHSBSA pension contribution tiers.',
+      introExtended: [
+        'NHS staff employed under England Agenda for Change contracts follow national pay spines across Bands 2 to 9 (for example, £25,272 at Band 2, £32,073–£39,043 across Band 5, £39,959–£48,117 across Band 6, and £49,387–£56,515 across Band 7 in 2026/27). Unlike most private-sector workplace schemes, the NHS Pension Scheme places every employee into an earnings-based tier between 5.2% and 12.5% based on actual annualised pensionable pay rather than full-time equivalent salary.',
+        'Select your Agenda for Change pay point—or switch to Custom Salary to include High Cost Area Supplements (London weighting) or devolved Scotland, Wales, and Northern Ireland NHS pay—and our calculator deducts your NHS Pension under Net Pay before calculating 2026/27 Income Tax, Class 1 NI, and student loan repayments.',
+      ],
       assumptions: [
-        'Uses verified 2026/27 England AfC entry, Band 5–7 intermediate, and top pay points.',
+        'Uses verified 2026/27 England AfC pay points (effective 1 April 2026 across Bands 2 to 9).',
         'Applies verified 1 April 2026 NHS Pension England tiers (5.2%–12.5%) via Net Pay.',
-        'Unverified Bands 8c/8d/9 intermediate steps and HCAS / London weighting caps are excluded—use custom salary if applicable.',
+        'Unverified regional HCAS / London weighting caps and devolved pay differences are excluded—use custom salary if applicable.',
       ],
       methodology:
         'Matches pensionable salary to the NHSBSA 2026/27 actual-pay tier, deducts NHS pension via Net Pay before rUK Income Tax, and calculates Class 1 Employee NI and student loans.',
       roundingPolicy: 'Rounded half-up to the nearest penny (£0.01).',
-      extraSections: [],
+      extraSections: [
+        {
+          heading: '2026/27 NHS Pension Tier Cliffs & Net Pay Tax Relief Explained',
+          paragraphs: [
+            'From 1 April 2026, NHS Pension Scheme (England & Wales) member contribution rates span six actual-pay tiers: 5.2% up to £13,259.99; 6.5% from £13,260 to £28,854.99; 8.3% from £28,855 to £35,155.99; 9.8% from £35,156 to £52,778.99; 10.7% from £52,779 to £67,668.99; and 12.5% on pensionable pay of £67,669 and above.',
+            'Because NHS Pension contributions are deducted through a Net Pay arrangement, they come straight off your taxable pay before Income Tax is worked out—saving 20% or 40% Income Tax automatically on your payslip, while Class 1 Employee National Insurance still applies to full gross pay. Crossing a tier cliff (such as £35,156 where the rate steps from 8.3% to 9.8%) increases the percentage applied to your whole pensionable pay, so checking net impact before taking overtime or step increments helps prevent payslip surprises.',
+          ],
+        },
+        {
+          heading: 'High Cost Area Supplement (HCAS), Unsocial Hours & Devolved Nations',
+          paragraphs: [
+            'NHS staff working in Inner London (20%, subject to statutory floor and cap), Outer London (15%), or Fringe zones (5%) receive High Cost Area Supplement (HCAS), which counts as pensionable pay under the NHS Pension Scheme. Similarly, Section 2 unsocial hours enhancements on nights, Saturdays, and Sundays are pensionable on basic pay.',
+            'If you receive London weighting, regular unsocial shift allowances, or work for NHS Scotland (which uses distinct Scottish Income Tax bands and NHS Scotland AfC scales), NHS Wales, or HSC Northern Ireland, enter your combined pensionable total in Custom Salary mode above to model your exact take-home pay.',
+          ],
+        },
+      ],
       faqs: [
         {
           question: 'How is NHS take home pay calculated in 2026/27?',
@@ -455,6 +566,16 @@ export function buildPensionAndEmploymentContent(): Record<string, CalculatorCon
           question: 'Does this NHS calculator include London weighting (HCAS) or Scotland AfC?',
           answer:
             'Not automatically. Only verified England Agenda for Change pay points and NHSBSA England pension tiers are pre-loaded. If you receive High Cost Area Supplement or work under Scotland, Wales, or Northern Ireland NHS scales, select custom salary to enter your exact total.',
+        },
+        {
+          question: 'How do part-time NHS staff get placed into NHS Pension tiers?',
+          answer:
+            'Since the 2022–2024 reforms, NHS Pension tiers are based on your actual annualised pensionable earnings rather than your full-time equivalent (FTE) salary. For example, a Band 6 nurse working 0.6 FTE on £28,000 actual pay contributes at the 6.5% tier rather than the 9.8% full-time tier.',
+        },
+        {
+          question: 'Are overtime and unsocial hours included in NHS Pension contributions?',
+          answer:
+            'Contractual unsocial hours enhancements up to whole-time contracted hours are pensionable and count toward your pension tier. Additional voluntary overtime worked above whole-time hours (37.5 hours/week) is non-pensionable for full-time staff, meaning it incurs Income Tax and NI without raising your NHS Pension deduction.',
         },
       ],
       officialSources: [

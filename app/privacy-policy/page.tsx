@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
       />
 
       <header className="mb-8">
-        <p className="text-sm font-semibold text-[#006B4E]">Last updated: 2 December 2026</p>
+        <p className="text-sm font-semibold text-[#006B4E]">Last updated: 14 December 2026</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
           Privacy Policy
         </h1>
@@ -82,8 +82,7 @@ export default function PrivacyPolicyPage() {
               </>
             ) : (
               <>
-                Owner-supplied note: The site owner must add their legal Data Controller name and
-                monitored privacy contact address before commercial launch. See our{' '}
+                For privacy or UK GDPR enquiries, please get in touch with our team via the{' '}
                 <Link href="/contact/" className="text-[#005EB8] hover:underline">
                   Contact page
                 </Link>

@@ -22,9 +22,11 @@ export default function DisclaimerPage() {
       />
 
       <header className="mb-8">
-        <p className="text-sm font-semibold text-[#006B4E]">Important Notice · 2026/27 Tax Year</p>
+        <p className="text-sm font-semibold text-[#006B4E]">
+          Important Notice · 2026/27 Tax Year · Reviewed 14 December 2026
+        </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
-          Disclaimer
+          Disclaimer &amp; Calculation Scope
         </h1>
       </header>
 
@@ -57,7 +59,22 @@ export default function DisclaimerPage() {
               Illustrative pension drawdown projections assume steady returns and inflation; real
               investment values can fall as well as rise.
             </li>
+            <li>
+              Devolved differences: Scottish Income Tax applies to non-savings income for Scottish
+              taxpayers (S-prefix codes), while Welsh Rates of Income Tax currently align with rUK
+              bands.
+            </li>
           </ul>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-bold text-[#172033]">Not Regulated Advice</h2>
+          <p className="mt-2 text-[#475569]">
+            {SITE_CONFIG.brandName} is not authorised or regulated by the Financial Conduct Authority
+            (FCA) and does not offer personalised tax planning, IR35 legal determinations, pension
+            transfers advice, or chartered accountancy services. Before making major financial or
+            incorporation decisions, consult an FCA-regulated adviser or qualified UK accountant.
+          </p>
         </section>
 
         <section>
@@ -65,7 +82,18 @@ export default function DisclaimerPage() {
           <p className="mt-2 text-[#475569]">
             Always confirm formal tax liabilities, student loan balances, and statutory entitlements
             using your employer&rsquo;s payroll team, your HMRC Personal Tax Account, ACAS, or a
-            chartered accountant. You can review all calculators in our{' '}
+            chartered accountant. Read more about our{' '}
+            <Link
+              href="/about/#verification-methodology"
+              className="font-medium text-[#005EB8] hover:underline"
+            >
+              2026/27 verification standards
+            </Link>
+            , report a statutory update on our{' '}
+            <Link href="/contact/" className="font-medium text-[#005EB8] hover:underline">
+              Contact page
+            </Link>
+            , review all tools in our{' '}
             <Link href="/calculators/" className="font-medium text-[#005EB8] hover:underline">
               UK Calculators Directory
             </Link>

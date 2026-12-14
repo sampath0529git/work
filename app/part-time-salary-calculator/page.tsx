@@ -7,6 +7,8 @@ import { JsonLd } from '@/components/JsonLd';
 import { MinimumWageTable } from '@/components/MinimumWageTable';
 import { PartTimeSalaryCalculator } from '@/components/PartTimeSalaryCalculator';
 import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
+import { EditorialTrustBadge } from '@/components/shared/EditorialTrustBadge';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import {
   buildAbsoluteUrl,
@@ -46,12 +48,21 @@ const PAGE_TITLE = 'Part Time Salary Calculator UK 2026/27 | Pro Rata Salary';
 const PAGE_DESCRIPTION =
   'Calculate part time salary UK after tax, NI & student loans with our free 2026/27 part time salary calculator. Pro rata pay, FTE & holiday entitlement.';
 
-export const metadata: Metadata = buildTakeHomeMetadata({
-  title: PAGE_TITLE,
-  description: PAGE_DESCRIPTION,
-  canonicalPath: PAGE_PATH,
-  indexable: true,
-});
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const hasQueryParams = Object.keys(params).length > 0;
+
+  return buildTakeHomeMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    canonicalPath: PAGE_PATH,
+    indexable: !hasQueryParams,
+  });
+}
 
 const PART_TIME_FAQS: readonly FaqEntry[] = [
   {
@@ -281,7 +292,7 @@ export default function PartTimeSalaryCalculatorPage() {
           <li aria-hidden="true">/</li>
           <li>
             <Link href="/salary-pay-calculators/" className="hover:text-[#005EB8] hover:underline">
-              Salary &amp; Pay
+              Salary &amp; Pay Calculators
             </Link>
           </li>
           <li aria-hidden="true">/</li>
@@ -308,6 +319,7 @@ export default function PartTimeSalaryCalculatorPage() {
           <span aria-hidden="true">·</span>
           <span>Minimum Wage from 1 April 2026</span>
         </div>
+        <EditorialTrustBadge sourceLabel="Checked against HMRC & GOV.UK 2026/27" />
       </header>
 
       {/* 4. Interactive Calculator above the fold in reserved min-height container */}
@@ -798,6 +810,10 @@ export default function PartTimeSalaryCalculatorPage() {
           headingId="pt-related-heading"
           subtitle="Explore more UK salary, tax, pension and employment calculators built for the 2026/27 tax year:"
           columns={3}
+        />
+
+        <EditorialReviewCard
+          subjectLabel="2026/27 UK pro-rata salary, Income Tax, Class 1 NI, and 5.6-week statutory holiday rules"
         />
 
         {/* 15. Footer Disclaimer */}

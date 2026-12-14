@@ -22,7 +22,7 @@ export default function TermsAndConditionsPage() {
       />
 
       <header className="mb-8">
-        <p className="text-sm font-semibold text-[#006B4E]">Last updated: 2 December 2026</p>
+        <p className="text-sm font-semibold text-[#006B4E]">Last updated: 14 December 2026</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
           Terms &amp; Conditions
         </h1>
@@ -51,6 +51,10 @@ export default function TermsAndConditionsPage() {
             notices. Please read our full{' '}
             <Link href="/disclaimer/" className="font-medium text-[#005EB8] hover:underline">
               Disclaimer
+            </Link>{' '}
+            and{' '}
+            <Link href="/about/#verification-methodology" className="font-medium text-[#005EB8] hover:underline">
+              Verification Standards
             </Link>
             .
           </p>
@@ -71,7 +75,11 @@ export default function TermsAndConditionsPage() {
             We link to official external resources such as GOV.UK and NHSBSA for verification; we
             are not responsible for the availability or content of third-party websites. These
             terms are governed by the laws of England and Wales (without limiting mandatory consumer
-            rights elsewhere in the United Kingdom).
+            rights elsewhere in the United Kingdom). To report an issue, visit our{' '}
+            <Link href="/contact/" className="font-medium text-[#005EB8] hover:underline">
+              Contact page
+            </Link>
+            .
           </p>
         </section>
       </div>

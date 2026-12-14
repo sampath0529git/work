@@ -45,11 +45,20 @@ export function buildPageMetadata({
       siteName: SITE_CONFIG.brandName,
       locale: SITE_CONFIG.locale,
       type,
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: ['/opengraph-image'],
     },
   };
 }

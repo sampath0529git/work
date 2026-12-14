@@ -6,9 +6,11 @@ import { BLOG_ARTICLES } from '@/data/blog/articles';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { ArticleCard } from '@/components/blog/ArticleCard';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
+import { EditorialTrustBadge } from '@/components/shared/EditorialTrustBadge';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'UK Tax, Salary & Employment Guides (2026/27) | My Work Calculators',
+  title: 'UK Tax, Salary & HR Guides (2026/27) | My Work Calculators',
   description:
     'Plain-English UK guides covering 2026/27 take-home pay, Scottish vs rUK Income Tax, salary sacrifice, self-employed Class 4 NI, VAT, annual leave, and SSP.',
   canonicalPath: '/blog/',
@@ -36,8 +38,10 @@ export default function BlogHubPage() {
         <p className="mt-3 text-base leading-relaxed text-[#475569]">
           Clear, source-verified UK explainers written in British English to help employees, sole
           traders, freelancers, and employers understand the numbers behind our 2026/27
-          calculators.
+          calculators. Every guide references primary GOV.UK, HMRC, and ACAS rules so worked
+          examples reconcile cleanly with your payslip or Self Assessment return.
         </p>
+        <EditorialTrustBadge />
       </header>
 
       {/* Topic Hubs */}
@@ -96,7 +100,7 @@ export default function BlogHubPage() {
             href="/calculators/"
             className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#005EB8] hover:underline underline-offset-4"
           >
-            <span>Browse all 22 calculators</span>
+            <span>Browse all {CALCULATORS.length} calculators</span>
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </div>
@@ -113,6 +117,11 @@ export default function BlogHubPage() {
           ))}
         </div>
       </section>
+
+      <EditorialReviewCard
+        subjectLabel="all 2026/27 UK tax, payroll, pension, and employment law explainers"
+        className="mt-10"
+      />
     </main>
   );
 }

@@ -54,10 +54,9 @@ export default function ContactPage() {
             </p>
           ) : (
             <p>
-              No live email address is published in this preview (`NEXT_PUBLIC_CONTACT_EMAIL` is
-              not set). Before going live on{' '}
-              <span className="font-medium text-[#172033]">myworkcalculators.co.uk</span>, the site
-              owner must supply a monitored editorial/support email address.
+              Use the message form on this page to send feedback, report a rate discrepancy, or
+              suggest an update for{' '}
+              <span className="font-medium text-[#172033]">myworkcalculators.co.uk</span>.
             </p>
           )}
           <div className="border-t border-[#E2E8F0] pt-4 text-xs">

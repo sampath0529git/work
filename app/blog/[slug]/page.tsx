@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ExternalLink } from 'lucide-react';
 import {
   BLOG_CATEGORIES,
   getCalculatorById,
@@ -9,14 +9,18 @@ import {
 } from '@/data/routes';
 import {
   BLOG_ARTICLES,
+  BLOG_CATEGORY_GUIDES,
   getBlogArticleBySlug,
   getBlogArticlesByCategory,
+  type BlogArticle,
 } from '@/data/blog/articles';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { buildArticleSchema } from '@/lib/seo/schema';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { ArticleCard } from '@/components/blog/ArticleCard';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
+import { EditorialTrustBadge } from '@/components/shared/EditorialTrustBadge';
 
 export function generateStaticParams() {
   const categoryParams = BLOG_CATEGORIES.map((category) => ({ slug: category.slug }));
@@ -34,7 +38,7 @@ export async function generateMetadata({
   const category = BLOG_CATEGORIES.find((cat) => cat.slug === slug);
   if (category) {
     return buildPageMetadata({
-      title: `${category.name} (2026/27) | My Work Calculators`,
+      title: `${category.name} (2026/27)`,
       description: category.description,
       canonicalPath: category.url,
     });
@@ -69,6 +73,10 @@ export default async function BlogSlugPage({
   const category = BLOG_CATEGORIES.find((cat) => cat.slug === slug);
   if (category) {
     const articles = getBlogArticlesByCategory(category.slug);
+    const categoryGuide = BLOG_CATEGORY_GUIDES[category.slug as BlogArticle['categorySlug']];
+    const categoryCalculators = (categoryGuide?.relatedCalculatorIds ?? [])
+      .map((id) => getCalculatorById(id))
+      .filter((item): item is CalculatorDefinition => Boolean(item));
 
     return (
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -80,28 +88,109 @@ export default async function BlogSlugPage({
           ]}
         />
 
-        <header className="mb-10 max-w-3xl">
+        <header className="mb-8 rounded-xl border border-[#E2E8F0]/90 bg-white/85 p-5 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8">
           <p className="text-sm font-semibold text-[#006B4E]">UK Guide Topic · 2026/27 Tax Year</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
             {category.name}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-[#475569]">{category.description}</p>
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
+            {category.description}
+          </p>
+          <EditorialTrustBadge />
+
+          {categoryGuide && (
+            <div className="mt-6 grid gap-6 border-t border-[#E2E8F0] pt-6 lg:grid-cols-12">
+              <div className="space-y-3 text-sm leading-relaxed text-[#172033] lg:col-span-7">
+                {categoryGuide.overviewParagraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+              <aside className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 lg:col-span-5">
+                <h2 className="text-sm font-bold text-[#172033]">
+                  2026/27 Statutory Figures &amp; Rules
+                </h2>
+                <ul className="mt-3 space-y-2">
+                  {categoryGuide.keyThresholds.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-xs text-[#475569]">
+                      <CheckCircle2
+                        aria-hidden="true"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#006B4E]"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            </div>
+          )}
         </header>
 
-        {articles.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2">
-            {articles.map((article) => (
-              <ArticleCard key={article.slug} article={article} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-8 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
-            <p className="text-sm text-[#475569]">
-              New 2026/27 guides for this topic are being prepared. Explore all published guides or
-              open our interactive calculators.
-            </p>
-          </div>
+        <section aria-labelledby="topic-articles-heading">
+          <h2 id="topic-articles-heading" className="text-xl font-bold text-[#172033]">
+            Published {category.name}
+          </h2>
+          {articles.length > 0 ? (
+            <div className="mt-5 grid gap-6 md:grid-cols-2">
+              {articles.map((article) => (
+                <ArticleCard key={article.slug} article={article} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-8 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+              <p className="text-sm text-[#475569]">
+                New 2026/27 guides for this topic are being prepared. Explore our interactive UK
+                calculators below or browse all reviewed guides.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {categoryCalculators.length > 0 && (
+          <section
+            aria-labelledby="topic-calculators-heading"
+            className="mt-10 rounded-xl border border-[#E2E8F0]/90 bg-white/85 p-6 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 id="topic-calculators-heading" className="text-lg font-bold text-[#172033]">
+                  Related Interactive UK Calculators
+                </h2>
+                <p className="mt-1 text-sm text-[#475569]">
+                  Apply these 2026/27 rules directly to your salary, profit, or statutory claim.
+                </p>
+              </div>
+              {categoryGuide && (
+                <Link
+                  href={categoryGuide.calculatorHubUrl}
+                  className="inline-flex min-h-[40px] items-center gap-1 text-sm font-semibold text-[#005EB8] hover:underline underline-offset-4"
+                >
+                  <span>{categoryGuide.calculatorHubLabel}</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              )}
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {categoryCalculators.map((calc) => (
+                <Link
+                  key={calc.id}
+                  href={calc.url}
+                  className="group flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm font-semibold text-[#172033] transition-colors hover:border-[#007958]/60 hover:bg-white hover:text-[#005EB8]"
+                >
+                  <span className="truncate">{calc.name}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[#475569] group-hover:text-[#005EB8]"
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
+
+        <EditorialReviewCard
+          subjectLabel={`${category.name} and verified 2026/27 UK tax & employment thresholds`}
+          className="mt-10"
+        />
 
         <div className="mt-10 border-t border-[#E2E8F0] pt-8">
           <h2 className="text-lg font-bold text-[#172033]">Other Guide Topics</h2>
@@ -166,6 +255,7 @@ export default async function BlogSlugPage({
               {article.title}
             </h1>
             <p className="mt-3 text-base leading-relaxed text-[#475569]">{article.excerpt}</p>
+            <EditorialTrustBadge lastReviewed={article.lastReviewed} />
           </header>
 
           {/* Mobile/Compact TOC */}
@@ -239,8 +329,14 @@ export default async function BlogSlugPage({
             </ul>
           </section>
 
+          <EditorialReviewCard
+            lastReviewed={article.lastReviewed}
+            subjectLabel="2026/27 UK payroll, tax, and employment guidance"
+            className="mt-8"
+          />
+
           {/* Standard Disclaimer */}
-          <aside className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5">
+          <aside className="mt-6 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5">
             <strong className="text-[#172033]">General Information Only:</strong> These calculators
             and guides provide estimates for general information purposes only. Results may differ
             from actual payroll calculations, HMRC assessments or individual circumstances. They are

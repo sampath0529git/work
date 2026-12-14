@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { SITE_CONFIG } from '@/data/routes';
 import { formatGBP, formatSalarySlugLabel } from './tax/format';
 
-export const SITE_NAME = 'My Work Calculators';
+export const SITE_NAME = SITE_CONFIG.brandName;
 
 /**
  * Resolves the canonical site URL from NEXT_PUBLIC_SITE_URL, falling back cleanly
- * to the production domain placeholder for builds where env vars are unset.
+ * to SITE_CONFIG.domain for builds where env vars are unset.
  */
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return 'https://myworkcalculators.co.uk';
+  if (!raw) return SITE_CONFIG.domain;
   return raw.replace(/\/+$/, '');
 }
 
@@ -42,7 +43,7 @@ export function buildTakeHomeMetadata(options: {
       description: options.description,
       url: canonicalUrl,
       type: 'website',
-      locale: 'en_GB',
+      locale: SITE_CONFIG.locale,
       siteName: SITE_NAME,
     },
     twitter: {
@@ -70,8 +71,18 @@ export function buildWebApplicationJsonLd(options: {
     url: options.url,
     description: options.description,
     applicationCategory: 'FinanceApplication',
-    operatingSystem: 'Web',
+    operatingSystem: 'All',
     inLanguage: 'en-GB',
+    softwareVersion: '2026/27',
+    dateModified: '2026-12-14',
+    isAccessibleForFree: true,
+    publishingPrinciples: `${SITE_CONFIG.domain}/about/#verification-methodology`,
+    author: {
+      '@id': `${SITE_CONFIG.domain}/#organization`,
+    },
+    publisher: {
+      '@id': `${SITE_CONFIG.domain}/#organization`,
+    },
     offers: {
       '@type': 'Offer',
       price: '0',

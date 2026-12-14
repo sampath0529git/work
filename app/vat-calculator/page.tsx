@@ -5,6 +5,7 @@ import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { VatCalculator } from '@/components/calculators/VatCalculator';
 import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
+import { EditorialReviewCard } from '@/components/shared/EditorialReviewCard';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -792,6 +793,11 @@ export default function VatCalculatorPage() {
           or services with HMRC or a qualified UK accountant before filing statutory VAT returns.
         </p>
       </section>
+
+      <EditorialReviewCard
+        subjectLabel="2026/27 UK VAT rates, Flat Rate Scheme, and Margin Scheme rules"
+        className="mt-8"
+      />
     </main>
   );
 }

@@ -32,7 +32,7 @@ const siteEnv = getPublicSiteEnv();
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.domain),
   title: {
-    default: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    default: 'My Work Calculators | Free UK Salary & Tax Tools',
     template: '%s',
   },
   description:
@@ -45,18 +45,27 @@ export const metadata: Metadata = {
       }
     : {}),
   openGraph: {
-    title: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    title: 'My Work Calculators | Free UK Salary & Tax Tools',
     description:
       'Free UK employment, salary, tax, pension, and self-employed calculators for the 2026/27 tax year.',
     type: 'website',
     locale: 'en_GB',
     siteName: SITE_CONFIG.brandName,
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'My Work Calculators – Free UK Salary, Tax & Employment Calculators',
+    title: 'My Work Calculators | Free UK Salary & Tax Tools',
     description:
       'Free UK employment, salary, tax, pension, and self-employed calculators for the 2026/27 tax year.',
+    images: ['/opengraph-image'],
   },
   manifest: '/site.webmanifest',
   icons: {
