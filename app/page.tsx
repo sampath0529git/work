@@ -408,7 +408,7 @@ export default function HomePage() {
               <article key={card.href} className="h-full">
                 <Link
                   href={card.href}
-                  className="group flex h-full flex-col justify-between rounded-xl border-[1.5px] border-[#EAB308]/80 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.94)] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#007958] hover:bg-white/95 hover:shadow-[0_16px_36px_-14px_rgba(0,121,88,0.22),inset_0_1px_0_0_rgba(255,255,255,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
+                  className="group flex h-full flex-col justify-between rounded-xl border-[1.5px] border-[#EAB308]/80 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.94)] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#007958] hover:bg-white/95 hover:shadow-[0_16px_36px_-14px_rgba(0,121,88,0.22),inset_0_1px_0_0_rgba(255,255,255,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
@@ -445,7 +445,7 @@ export default function HomePage() {
                     {/* 3 Metric Preview Strip */}
                     <div className="mt-4 grid grid-cols-3 divide-x divide-[#E2E8F0]/80 rounded-lg border border-white/80 bg-[#F4F7FA]/75 py-2.5 backdrop-blur-sm">
                       {card.stats.map((stat) => (
-                        <div key={stat.label} className="px-2.5 text-center">
+                        <div key={stat.label} className="px-1.5 text-center sm:px-2.5">
                           <p className="truncate text-[11px] font-medium text-[#475569]">
                             {stat.label}
                           </p>
@@ -479,7 +479,7 @@ export default function HomePage() {
       {/* 4. Two Split Promo Banner Cards */}
       <section aria-label="Highlighted calculator and guides" className="mx-auto max-w-6xl px-4 pb-11 sm:px-6 lg:px-8">
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:flex-row sm:items-center sm:gap-5 sm:p-6">
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#007958]">
               <Calculator aria-hidden="true" className="h-6 w-6" />
             </span>
@@ -501,7 +501,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex flex-col gap-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:flex-row sm:items-center sm:gap-5 sm:p-6">
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#005EB8]">
               <BookOpen aria-hidden="true" className="h-6 w-6" />
             </span>
@@ -542,7 +542,7 @@ export default function HomePage() {
             return (
               <div
                 key={category.slug}
-                className="rounded-xl border border-white/80 bg-white/65 p-5 ring-1 ring-[#E2E8F0]/80 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.9)]"
+                className="rounded-xl border border-white/80 bg-white/65 p-4 ring-1 ring-[#E2E8F0]/80 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.9)] sm:p-5"
               >
                 <h3 className="text-sm font-bold text-[#172033]">
                   <Link href={category.url} className="hover:text-[#005EB8]">
@@ -632,7 +632,7 @@ export default function HomePage() {
               {HOMEPAGE_TRUST_PILLARS.map((pillar) => (
                 <div
                   key={pillar.number}
-                  className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
+                  className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_6px_22px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5"
                 >
                   <p className="font-mono text-xs font-bold text-[#006B4E]">{pillar.number}.</p>
                   <h3 className="mt-1.5 text-sm font-bold text-[#172033]">{pillar.title}</h3>

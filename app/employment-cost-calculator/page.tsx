@@ -268,7 +268,7 @@ const COST_RULES_ROWS = [
 
 function DefaultEmployerCostFallback({ result }: { result: EmploymentCostPayrollResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 UK Employer Cost illustration (£30,000 salary, Category A, 3% qualifying
         pension)
@@ -418,7 +418,7 @@ export default function EmploymentCostCalculatorPage() {
       {/* Interactive Calculator Above the Fold */}
       <section aria-label="Employer cost calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit hiring budgets live. Default 2026/27 Employer Cost
               summary (£30,000 salary, Category A, 3% qualifying earnings pension, no EA):
@@ -492,7 +492,7 @@ export default function EmploymentCostCalculatorPage() {
 
       {/* Section: Salary & National Insurance + Workplace Pensions */}
       <section aria-labelledby="ec-ni-heading" className="mt-12 grid gap-8 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6">
           <h2 id="ec-ni-heading" className="text-xl font-bold text-[#172033]">
             Salary, Employer National Insurance &amp; Employment Allowance
           </h2>
@@ -519,7 +519,7 @@ export default function EmploymentCostCalculatorPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Auto-Enrolment Pension Contributions &amp; Salary Sacrifice
           </h2>
@@ -551,7 +551,7 @@ export default function EmploymentCostCalculatorPage() {
 
       {/* Section: Benefits in Kind, Overheads & Apprenticeship Levy */}
       <section className="mt-12 grid gap-8 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Class 1A NI on Benefits in Kind &amp; Role Overheads
           </h2>
@@ -565,7 +565,7 @@ export default function EmploymentCostCalculatorPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Apprenticeship Levy (0.5% Over £3,000,000 Payroll)
           </h2>
@@ -590,7 +590,7 @@ export default function EmploymentCostCalculatorPage() {
         </p>
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 1 · £30,000 Full-Time (Min Pension, No EA)
             </p>
@@ -605,7 +605,7 @@ export default function EmploymentCostCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 2 · 5 Staff @ £30,000 (+ £10.5k EA)
             </p>
@@ -619,7 +619,7 @@ export default function EmploymentCostCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 3 · £45,000 + Salary Sacrifice + £1.2k Overheads
             </p>
@@ -633,7 +633,7 @@ export default function EmploymentCostCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 4 · £60k + £5k Bonus + £3k Benefits (15% 1A)
             </p>
@@ -647,7 +647,7 @@ export default function EmploymentCostCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 5 · Apprentice Under 25 @ £24,000 (Cat H)
             </p>
@@ -662,7 +662,7 @@ export default function EmploymentCostCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 6 · £3.5m Payroll (+ EA &amp; Levy)
             </p>
@@ -699,14 +699,14 @@ export default function EmploymentCostCalculatorPage() {
           heading="Related UK Payroll & Employment Calculators"
           subtitle="Pair this employer cost estimate with employee take-home pay and dedicated NI calculators:"
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="ec-sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="ec-sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="ec-sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Government Sources (2026/27)
           </h2>
-          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             {OFFICIAL_EC_SOURCES.map((src) => (
               <li key={src.url}>
                 <a
@@ -727,7 +727,7 @@ export default function EmploymentCostCalculatorPage() {
       {/* Prominent Estimate Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">

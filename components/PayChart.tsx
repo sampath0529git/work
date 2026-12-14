@@ -46,7 +46,7 @@ export function PayChart({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs font-medium text-[#475569]">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-medium text-[#475569]">
         <span>Pay breakdown share of gross income</span>
         <span className="tabular-nums">{formatGBP(grossPay)}/yr total</span>
       </div>

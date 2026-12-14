@@ -178,11 +178,11 @@ const VAT_RATE_AND_THRESHOLD_ROWS = [
 
 function DefaultVatFallback({ result }: { result: VatCalculationResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 UK VAT calculation illustration (£1,000.00 net + 20% standard VAT)
       </p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] p-3">
           <dt className="text-xs text-[#475569]">Net amount (ex. VAT)</dt>
           <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[#172033]">
@@ -322,7 +322,7 @@ export default function VatCalculatorPage() {
       {/* Interactive VAT Calculator Above the Fold */}
       <section aria-label="Online VAT calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[500px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit inputs live. Default 2026/27 VAT example (£1,000.00 net
               + 20% VAT):
@@ -345,7 +345,7 @@ export default function VatCalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="vat-scope-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="vat-scope-heading" className="text-xl font-bold text-[#172033]">
             What This UK Online VAT Calculator 2026 Covers
@@ -368,7 +368,7 @@ export default function VatCalculatorPage() {
 
         <section
           aria-labelledby="vat-rules-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="vat-rules-heading" className="text-xl font-bold text-[#172033]">
             £90,000 VAT Registration &amp; Zero-Rated vs Exempt Rules
@@ -449,7 +449,7 @@ export default function VatCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               Net to gross pricing (adding 20% or 5% VAT)
             </h3>
@@ -470,7 +470,7 @@ export default function VatCalculatorPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               Gross to net extraction (using the remove VAT calculator formula)
             </h3>
@@ -507,7 +507,7 @@ export default function VatCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md lg:col-span-7">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6 lg:col-span-7">
             <h3 className="text-lg font-bold text-[#172033]">
               2026/27 Flat Rate Scheme sector rates &amp; 16.5% limited cost rule
             </h3>
@@ -558,7 +558,7 @@ export default function VatCalculatorPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md lg:col-span-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6 lg:col-span-5">
             <h3 className="text-lg font-bold text-[#172033]">
               VAT Margin Scheme for second-hand goods, art &amp; antiques
             </h3>
@@ -596,150 +596,150 @@ export default function VatCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£1,000 Net + 20% Standard VAT</h3>
             <p className="mt-1 text-xs text-[#475569]">Forward invoice quote calculation</p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Net price</dt>
-                <dd className="font-mono font-semibold text-[#172033]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Net price</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#172033]">
                   {formatPenceAsGbp(WORKED_ADD_1000.netAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">VAT (20%)</dt>
-                <dd className="font-mono font-semibold text-[#006B4E]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">VAT (20%)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#006B4E]">
                   +{formatPenceAsGbp(WORKED_ADD_1000.vatAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2 font-bold">
-                <dt className="text-[#172033]">Gross total</dt>
-                <dd className="font-mono text-[#172033]">
+              <div className="flex items-start justify-between gap-3 border-t border-[#E2E8F0] pt-2 font-bold">
+                <dt className="min-w-0 text-[#172033]">Gross total</dt>
+                <dd className="shrink-0 text-right font-mono text-[#172033]">
                   {formatPenceAsGbp(WORKED_ADD_1000.grossAmountPence)}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£1,200 Gross − 20% VAT (1/6)</h3>
             <p className="mt-1 text-xs text-[#475569]">Removing 20% VAT from gross total</p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Gross receipt</dt>
-                <dd className="font-mono font-semibold text-[#172033]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Gross receipt</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#172033]">
                   {formatPenceAsGbp(WORKED_REM_1200.grossAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Extracted VAT (÷ 6)</dt>
-                <dd className="font-mono font-semibold text-[#006B4E]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Extracted VAT (÷ 6)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#006B4E]">
                   {formatPenceAsGbp(WORKED_REM_1200.vatAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2 font-bold">
-                <dt className="text-[#172033]">Net ex. VAT (÷ 1.20)</dt>
-                <dd className="font-mono text-[#172033]">
+              <div className="flex items-start justify-between gap-3 border-t border-[#E2E8F0] pt-2 font-bold">
+                <dt className="min-w-0 text-[#172033]">Net ex. VAT (÷ 1.20)</dt>
+                <dd className="shrink-0 text-right font-mono text-[#172033]">
                   {formatPenceAsGbp(WORKED_REM_1200.netAmountPence)}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£500 Net + 5% Reduced VAT</h3>
             <p className="mt-1 text-xs text-[#475569]">Reduced-rate energy / qualifying goods</p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Net price</dt>
-                <dd className="font-mono font-semibold text-[#172033]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Net price</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#172033]">
                   {formatPenceAsGbp(WORKED_ADD_500_5.netAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">VAT (5%)</dt>
-                <dd className="font-mono font-semibold text-[#006B4E]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">VAT (5%)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#006B4E]">
                   +{formatPenceAsGbp(WORKED_ADD_500_5.vatAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2 font-bold">
-                <dt className="text-[#172033]">Gross total</dt>
-                <dd className="font-mono text-[#172033]">
+              <div className="flex items-start justify-between gap-3 border-t border-[#E2E8F0] pt-2 font-bold">
+                <dt className="min-w-0 text-[#172033]">Gross total</dt>
+                <dd className="shrink-0 text-right font-mono text-[#172033]">
                   {formatPenceAsGbp(WORKED_ADD_500_5.grossAmountPence)}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£1,050 Gross − 5% VAT (1/21)</h3>
             <p className="mt-1 text-xs text-[#475569]">Exact 1/21 reduced-rate gross fraction</p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Gross receipt</dt>
-                <dd className="font-mono font-semibold text-[#172033]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Gross receipt</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#172033]">
                   {formatPenceAsGbp(WORKED_REM_1050_5.grossAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Extracted VAT (÷ 21)</dt>
-                <dd className="font-mono font-semibold text-[#006B4E]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Extracted VAT (÷ 21)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#006B4E]">
                   {formatPenceAsGbp(WORKED_REM_1050_5.vatAmountPence)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2 font-bold">
-                <dt className="text-[#172033]">Net ex. VAT (÷ 1.05)</dt>
-                <dd className="font-mono text-[#172033]">
+              <div className="flex items-start justify-between gap-3 border-t border-[#E2E8F0] pt-2 font-bold">
+                <dt className="min-w-0 text-[#172033]">Net ex. VAT (÷ 1.05)</dt>
+                <dd className="shrink-0 text-right font-mono text-[#172033]">
                   {formatPenceAsGbp(WORKED_REM_1050_5.netAmountPence)}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Flat Rate Scheme: £60k IT (14.5%)</h3>
             <p className="mt-1 text-xs text-[#475569]">£72,000 gross turnover incl. 20% VAT</p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">VAT charged customers</dt>
-                <dd className="font-mono font-semibold text-[#172033]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">VAT charged customers</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#172033]">
                   {formatPenceAsGbp(WORKED_FRS_60K.customerVatChargedPence)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">HMRC payable (14.5% gross)</dt>
-                <dd className="font-mono font-semibold text-[#006B4E]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">HMRC payable (14.5% gross)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#006B4E]">
                   {formatPenceAsGbp(WORKED_FRS_60K.hmrcFlatRateVatPayablePence)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2 font-bold">
-                <dt className="text-[#172033]">Retained VAT margin</dt>
-                <dd className="font-mono text-[#172033]">
+              <div className="flex items-start justify-between gap-3 border-t border-[#E2E8F0] pt-2 font-bold">
+                <dt className="min-w-0 text-[#172033]">Retained VAT margin</dt>
+                <dd className="shrink-0 text-right font-mono text-[#172033]">
                   {formatPenceAsGbp(WORKED_FRS_60K.vatMarginRetainedPence)}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Margin Scheme: £1,000 / £600</h3>
             <p className="mt-1 text-xs text-[#475569]">20% VAT applied to £400 gross margin</p>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Gross margin</dt>
-                <dd className="font-mono font-semibold text-[#172033]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Gross margin</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#172033]">
                   {formatPenceAsGbp(WORKED_MARGIN_400.grossMarginPence)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-[#475569]">Margin VAT due (1/6)</dt>
-                <dd className="font-mono font-semibold text-[#006B4E]">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="min-w-0 text-[#475569]">Margin VAT due (1/6)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold text-[#006B4E]">
                   {formatPenceAsGbp(WORKED_MARGIN_400.vatDuePence)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#E2E8F0] pt-2 font-bold">
-                <dt className="text-[#172033]">Net margin after VAT</dt>
-                <dd className="font-mono text-[#172033]">
+              <div className="flex items-start justify-between gap-3 border-t border-[#E2E8F0] pt-2 font-bold">
+                <dt className="min-w-0 text-[#172033]">Net margin after VAT</dt>
+                <dd className="shrink-0 text-right font-mono text-[#172033]">
                   {formatPenceAsGbp(WORKED_MARGIN_400.netMarginExVatPence)}
                 </dd>
               </div>
@@ -763,7 +763,7 @@ export default function VatCalculatorPage() {
       {/* Official GOV.UK Sources & Prominent Disclaimer */}
       <section
         aria-labelledby="sources-heading"
-        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-6"
+        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-6"
       >
         <h2 id="sources-heading" className="text-lg font-bold text-[#172033]">
           Official GOV.UK &amp; HMRC Sources (2026/27)

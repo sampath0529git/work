@@ -36,11 +36,11 @@ export default function ContactPage() {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <ContactFormClient contactEmail={contactEmail} />
         </div>
 
-        <aside className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-5 text-sm leading-relaxed text-[#475569]">
+        <aside className="min-w-0 space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 text-sm leading-relaxed text-[#475569]">
           <h2 className="text-lg font-bold text-[#172033]">Publisher Contact Channel</h2>
           {contactEmail ? (
             <p>

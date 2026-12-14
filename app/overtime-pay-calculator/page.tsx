@@ -91,7 +91,7 @@ function DefaultServerFallback({
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09)] lg:col-span-5">
+      <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09)] sm:p-6 lg:col-span-5">
         <p className="text-sm font-semibold text-[#172033]">
           Default illustration: £18.00/hr · 12 hrs at 1.5x
         </p>
@@ -99,7 +99,7 @@ function DefaultServerFallback({
           Enter your hourly pay rate or annual salary, add one or more overtime shift multipliers, and review 2026/27 PAYE tax, NI, student loan, and minimum wage checks.
         </p>
       </div>
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09)] lg:col-span-7">
+      <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09)] sm:p-6 lg:col-span-7">
         <p className="text-xs font-semibold uppercase tracking-wide text-[#006B4E]">
           2026/27 Gross &amp; Net Overtime Estimate
         </p>
@@ -333,7 +333,7 @@ export default function OvertimePayCalculatorPage() {
           </p>
 
           <div className="mt-5 grid gap-6 lg:grid-cols-3">
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-5">
+            <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-4 sm:p-5">
               <p className="text-xs font-semibold text-[#006B4E]">Basic Rate Earner (20% + 8% NI)</p>
               <h3 className="mt-1 text-base font-bold text-[#172033]">
                 10 hrs at 1.5x on £18.00/hr (£35k salary)
@@ -366,7 +366,7 @@ export default function OvertimePayCalculatorPage() {
               </dl>
             </div>
 
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-5">
+            <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-4 sm:p-5">
               <p className="text-xs font-semibold text-[#006B4E]">Multi-Rate Monthly Shift Overtime</p>
               <h3 className="mt-1 text-base font-bold text-[#172033]">
                 8h at 1.5x + 4h at 2.0x (£35k salary)
@@ -399,7 +399,7 @@ export default function OvertimePayCalculatorPage() {
               </dl>
             </div>
 
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-5">
+            <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 p-4 sm:p-5">
               <p className="text-xs font-semibold text-[#006B4E]">Higher Rate Earner (40% + 2% NI)</p>
               <h3 className="mt-1 text-base font-bold text-[#172033]">
                 10 hrs at 1.5x on £28.00/hr (£54.6k base)
@@ -585,14 +585,14 @@ export default function OvertimePayCalculatorPage() {
               categorySlug: rel.primaryCategory,
             }))}
             columns={2}
-            className="lg:col-span-7"
+            className="min-w-0 lg:col-span-7"
           />
 
-          <section aria-labelledby="sources-heading" className="lg:col-span-5">
+          <section aria-labelledby="sources-heading" className="min-w-0 lg:col-span-5">
             <h2 id="sources-heading" className="text-xl font-bold text-[#172033]">
               Official UK Sources (2026/27)
             </h2>
-            <ul className="mt-4 space-y-2.5 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.08)]">
+            <ul className="mt-4 space-y-2.5 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.08)] sm:p-5">
               {[
                 {
                   label: 'GOV.UK: Overtime — your rights',
@@ -634,7 +634,7 @@ export default function OvertimePayCalculatorPage() {
         {/* Standard Disclaimer */}
         <aside
           aria-label="Calculator disclaimer"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/75 p-5 text-xs leading-relaxed text-[#475569] backdrop-blur-md"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/75 p-4 text-xs leading-relaxed text-[#475569] backdrop-blur-md sm:p-5"
         >
           <p>
             <strong className="text-[#172033]">Estimate Disclaimer:</strong> This overtime pay calculator provides estimates for the 2026/27 UK tax year for general informational purposes only. Actual take-home pay may differ depending on employer payroll software, non-cumulative NI timing, pensionable pay definitions, or HMRC notices of coding. It is not tax, payroll, financial, or legal advice.

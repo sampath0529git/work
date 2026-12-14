@@ -231,7 +231,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center print:hidden">
           <button
             type="button"
             onClick={handleCopySummary}
@@ -286,7 +286,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
         <div
           role="group"
           aria-label="Pay period view"
-          className="flex flex-wrap gap-1.5 rounded-lg border border-white/80 bg-[#F4F7FA]/75 p-1 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+          className="grid grid-cols-2 gap-1.5 rounded-lg border border-white/80 bg-[#F4F7FA]/75 p-1 ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:flex sm:flex-wrap"
         >
           {PERIOD_OPTIONS.map((opt) => {
             const active = displayPeriod === opt.id;
@@ -296,7 +296,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setDisplayPeriod(opt.id)}
-                className={`min-h-[44px] flex-1 rounded-md px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                className={`min-h-[44px] rounded-md px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:flex-1 ${
                   active
                     ? 'bg-[#007958] text-white shadow-xs'
                     : 'text-[#475569] hover:bg-white hover:text-[#172033]'
@@ -517,7 +517,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
 
             <div className="grid gap-4 md:grid-cols-2">
               {/* Income Tax by band */}
-              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
+              <div className="min-w-0 overflow-x-auto rounded-lg border border-[#E2E8F0]">
                 <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
                   Income Tax by band ({result.region === 'scotland' ? 'Scotland' : 'Eng / Wales / NI'})
                 </div>
@@ -555,7 +555,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
               </div>
 
               {/* National Insurance & Student Loan Split */}
-              <div className="space-y-3">
+              <div className="min-w-0 space-y-3">
                 <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
                   <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
                     Class 1 National Insurance (Category A)

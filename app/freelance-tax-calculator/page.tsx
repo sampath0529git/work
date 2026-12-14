@@ -175,11 +175,11 @@ const OFFICIAL_FREELANCE_SOURCES = [
 
 function DefaultFreelanceFallback({ result }: { result: FreelanceTaxResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 freelance tax estimate (£50,000 turnover, £5,000 expenses = £45,000 profit, rUK)
       </p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] p-3">
           <dt className="text-xs text-[#475569]">Income Tax</dt>
           <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[#172033]">
@@ -277,7 +277,7 @@ export default function FreelanceTaxCalculatorPage() {
       {/* Interactive Calculator Above the Fold */}
       <section aria-label="Freelance tax calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             <p className="font-semibold">
               JavaScript is required for interactive updates. Default {rules.taxYearLabel} UK
               freelance summary (£50,000 turnover − £5,000 expenses = £45,000 profit):
@@ -300,7 +300,7 @@ export default function FreelanceTaxCalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="freelance-overview-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="freelance-overview-heading" className="text-xl font-bold text-[#172033]">
             What our freelance tax calculator UK models for 2026/27
@@ -323,7 +323,7 @@ export default function FreelanceTaxCalculatorPage() {
 
         <section
           aria-labelledby="freelance-inputs-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="freelance-inputs-heading" className="text-xl font-bold text-[#172033]">
             How to calculate freelance tax &amp; key assumptions
@@ -380,7 +380,7 @@ export default function FreelanceTaxCalculatorPage() {
           ].map((card) => (
             <div
               key={card.title}
-              className={`rounded-xl border p-5 ${
+              className={`min-w-0 rounded-xl border p-4 sm:p-5 ${
                 card.featured
                   ? 'border-[#007958] bg-[#ECFDF5]/45'
                   : 'border-[#E2E8F0] bg-white'
@@ -389,33 +389,33 @@ export default function FreelanceTaxCalculatorPage() {
               <h3 className="text-base font-bold text-[#172033]">{card.title}</h3>
               <p className="mt-1 text-xs text-[#475569]">{card.subtitle}</p>
               <dl className="mt-4 divide-y divide-[#E2E8F0] text-xs">
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#475569]">Taxable profit</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+                <div className="flex items-start justify-between gap-3 py-2">
+                  <dt className="min-w-0 text-[#475569]">Taxable profit</dt>
+                  <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                     {formatPenceAsGbp(card.data.tax.taxableSelfEmployedProfitPence)}
                   </dd>
                 </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#475569]">Income Tax</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+                <div className="flex items-start justify-between gap-3 py-2">
+                  <dt className="min-w-0 text-[#475569]">Income Tax</dt>
+                  <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                     {formatPenceAsGbp(card.data.tax.saIncomeTaxDuePence)}
                   </dd>
                 </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#475569]">Class 4 NI (6% / 2%)</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+                <div className="flex items-start justify-between gap-3 py-2">
+                  <dt className="min-w-0 text-[#475569]">Class 4 NI (6% / 2%)</dt>
+                  <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                     {formatPenceAsGbp(card.data.tax.class4NiPence)}
                   </dd>
                 </div>
-                <div className="flex justify-between py-2 font-bold text-[#006B4E]">
-                  <dt>Total tax &amp; NI (Effective {formatPercent(card.data.tax.effectiveRateOnProfit)})</dt>
-                  <dd className="font-mono tabular-nums">
+                <div className="flex items-start justify-between gap-3 py-2 font-bold text-[#006B4E]">
+                  <dt className="min-w-0">Total tax &amp; NI (Effective {formatPercent(card.data.tax.effectiveRateOnProfit)})</dt>
+                  <dd className="shrink-0 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(card.data.tax.estimatedSelfAssessmentDuePence)}
                   </dd>
                 </div>
-                <div className="flex justify-between py-2 font-bold text-[#172033]">
-                  <dt>Take-home ({formatPenceAsGbp(card.data.tax.quarterlySetAsidePence)}/qtr tax reserve)</dt>
-                  <dd className="font-mono tabular-nums">
+                <div className="flex items-start justify-between gap-3 py-2 font-bold text-[#172033]">
+                  <dt className="min-w-0">Take-home ({formatPenceAsGbp(card.data.tax.quarterlySetAsidePence)}/qtr tax reserve)</dt>
+                  <dd className="shrink-0 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(card.data.tax.netSelfEmployedProfitAfterTaxPence)}
                   </dd>
                 </div>
@@ -437,7 +437,7 @@ export default function FreelanceTaxCalculatorPage() {
         </p>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-2">
-          <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
             <table className="w-full text-left text-sm">
               <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-left text-xs font-semibold text-[#475569]">
                 England, Wales &amp; Northern Ireland Income Tax (2026/27)
@@ -463,7 +463,7 @@ export default function FreelanceTaxCalculatorPage() {
             </table>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
             <table className="w-full text-left text-sm">
               <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-left text-xs font-semibold text-[#475569]">
                 Scottish Income Tax Bands (2026/27)
@@ -629,7 +629,7 @@ export default function FreelanceTaxCalculatorPage() {
 
       {/* Section 7: Student Loans, Deadlines, PoA, VAT & MTD */}
       <section aria-labelledby="deadlines-mtd-heading" className="mt-12 grid gap-8 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 id="deadlines-mtd-heading" className="text-xl font-bold text-[#172033]">
             Payments on Account &amp; Key Self Assessment Deadlines
           </h2>
@@ -675,7 +675,7 @@ export default function FreelanceTaxCalculatorPage() {
           </ul>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Student Loans, £90,000 VAT &amp; Making Tax Digital (MTD)
           </h2>
@@ -734,14 +734,14 @@ export default function FreelanceTaxCalculatorPage() {
           heading="Related UK Calculators"
           subtitle="Use these complementary 2026/27 UK calculators alongside our freelance tax tool:"
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Government Sources ({rules.taxYearLabel})
           </h2>
-          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 sm:p-5 lg:grid-cols-1">
             {OFFICIAL_FREELANCE_SOURCES.map((src) => (
               <li key={src.url}>
                 <a
@@ -762,7 +762,7 @@ export default function FreelanceTaxCalculatorPage() {
       {/* Prominent Not Tax Advice Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Not Tax Advice — Planning Estimates Only:</strong> These

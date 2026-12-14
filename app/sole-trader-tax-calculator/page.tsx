@@ -231,11 +231,11 @@ const OFFICIAL_SOLE_TRADER_SOURCES = [
 
 function DefaultSoleTraderFallback({ result }: { result: SelfEmployedResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 sole trader estimate (£65,000 turnover, £15,000 expenses = £50,000 profit, rUK)
       </p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] p-3">
           <dt className="text-xs text-[#475569]">Income Tax</dt>
           <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[#172033]">
@@ -335,7 +335,7 @@ export default function SoleTraderTaxCalculatorPage() {
       {/* Interactive Calculator Above the Fold */}
       <section aria-label="Sole trader tax calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit inputs live. Default {rules.taxYearLabel} sole trader
               summary (£65,000 turnover, £15,000 expenses = £50,000 taxable profit):
@@ -358,7 +358,7 @@ export default function SoleTraderTaxCalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="what-it-covers-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="what-it-covers-heading" className="text-xl font-bold text-[#172033]">
             What this sole trader tax calculator UK tool covers
@@ -382,7 +382,7 @@ export default function SoleTraderTaxCalculatorPage() {
 
         <section
           aria-labelledby="how-it-works-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="how-it-works-heading" className="text-xl font-bold text-[#172033]">
             How to calculate sole trader profit and what is excluded
@@ -469,7 +469,7 @@ export default function SoleTraderTaxCalculatorPage() {
         </p>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-2">
-          <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
             <table className="w-full text-left text-sm">
               <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#475569]">
                 England, Wales &amp; Northern Ireland Income Tax (2026/27)
@@ -501,7 +501,7 @@ export default function SoleTraderTaxCalculatorPage() {
             </table>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
             <table className="w-full text-left text-sm">
               <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#475569]">
                 Scottish Income Tax Bands (2026/27)
@@ -604,7 +604,7 @@ export default function SoleTraderTaxCalculatorPage() {
         </p>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-2">
-          <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
             <table className="w-full text-left text-sm">
               <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#475569]">
                 2026/27 Side-by-Side Comparison (100% Profits Extracted, Single Director)
@@ -658,7 +658,7 @@ export default function SoleTraderTaxCalculatorPage() {
             </table>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">
               2026/27 Limited Company Tax Rates Modelled
             </h3>
@@ -735,7 +735,7 @@ export default function SoleTraderTaxCalculatorPage() {
 
       {/* Section 7: Student Loans, Deadlines, Payments on Account, VAT & MTD */}
       <section aria-labelledby="deadlines-heading" className="mt-12 grid gap-8 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 id="deadlines-heading" className="text-xl font-bold text-[#172033]">
             Key 2026/27 Sole Trader Dates &amp; Payments on Account
           </h2>
@@ -780,7 +780,7 @@ export default function SoleTraderTaxCalculatorPage() {
           </ul>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Student Loans, £90,000 VAT &amp; Making Tax Digital (MTD)
           </h2>
@@ -842,14 +842,14 @@ export default function SoleTraderTaxCalculatorPage() {
           heading="Related UK Calculators"
           subtitle="Use these complementary 2026/27 UK calculators alongside our sole trader tool:"
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Government Sources ({rules.taxYearLabel})
           </h2>
-          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 sm:p-5 lg:grid-cols-1">
             {OFFICIAL_SOLE_TRADER_SOURCES.map((src) => (
               <li key={src.url}>
                 <a
@@ -870,7 +870,7 @@ export default function SoleTraderTaxCalculatorPage() {
       {/* Prominent Not Tax Advice Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Not Tax Advice — Planning Estimates Only:</strong> These

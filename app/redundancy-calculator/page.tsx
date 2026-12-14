@@ -183,7 +183,7 @@ const STATUTORY_LIMITS_ROWS = [
 
 function DefaultRedundancyFallback({ result }: { result: RedundancyResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 UK Statutory Redundancy example (Age 44, 8 complete years, £680/week, GB)
       </p>
@@ -333,7 +333,7 @@ export default function RedundancyCalculatorPage() {
       {/* Interactive Calculator Above the Fold */}
       <section aria-label="Redundancy calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[500px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             <p className="font-semibold">
               JavaScript is required for interactive calculations. Default 2026/27 Redundancy
               example (Age 44, 8 years service, £680/week, Great Britain):
@@ -400,7 +400,7 @@ export default function RedundancyCalculatorPage() {
 
       {/* Section 2: Age-Based Factors & Weekly Pay Cap */}
       <section className="mt-12 grid gap-8 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Age-Based Factors &amp; Qualifying Service Rules
           </h2>
@@ -428,7 +428,7 @@ export default function RedundancyCalculatorPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Weekly Pay Cap (£751 GB / £783 NI) &amp; 12-Week Average
           </h2>
@@ -457,7 +457,7 @@ export default function RedundancyCalculatorPage() {
 
       {/* Section 3: Maximum Payout, Tax Rules & Contractual / Consultation Rights */}
       <section className="mt-12 grid gap-8 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Maximum Payout (£22,530) &amp; Redundancy Tax Rules
           </h2>
@@ -476,7 +476,7 @@ export default function RedundancyCalculatorPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Notice Periods, Enhanced Offers &amp; Consultation Rights
           </h2>
@@ -506,7 +506,7 @@ export default function RedundancyCalculatorPage() {
         </p>
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 1 · Age 44, 8 yrs, £680/wk (Uncapped)
             </p>
@@ -519,7 +519,7 @@ export default function RedundancyCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 2 · Age 45, 12 yrs, £800/wk (Capped £751)
             </p>
@@ -532,7 +532,7 @@ export default function RedundancyCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 3 · Age 62, 25 yrs, £950/wk (Max GB)
             </p>
@@ -544,7 +544,7 @@ export default function RedundancyCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 4 · Age 21, 4 yrs, £400/wk (Under 22)
             </p>
@@ -557,7 +557,7 @@ export default function RedundancyCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 5 · Age 32, 1 yr, £550/wk (Ineligible)
             </p>
@@ -570,7 +570,7 @@ export default function RedundancyCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 6 · Northern Ireland (Age 45, 12 yrs, £820/wk)
             </p>
@@ -606,14 +606,14 @@ export default function RedundancyCalculatorPage() {
           heading="Related UK Employment & Pay Calculators"
           subtitle="Check tax on notice pay (PILON), accrued holiday days, and family leave pay:"
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="red-sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="red-sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="red-sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Government &amp; ACAS Sources (2026/27)
           </h2>
-          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             {OFFICIAL_REDUNDANCY_SOURCES.map((src) => (
               <li key={src.url}>
                 <a
@@ -634,7 +634,7 @@ export default function RedundancyCalculatorPage() {
       {/* Prominent Estimate / Not Legal Advice Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">

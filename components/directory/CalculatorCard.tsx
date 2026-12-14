@@ -24,7 +24,7 @@ export function CalculatorCard({ calculator }: CalculatorCardProps) {
     <article className="h-full">
       <Link
         href={calculator.url}
-        className={`group flex h-full flex-col justify-between rounded-xl bg-white/80 p-6 backdrop-blur-md shadow-[0_6px_24px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-white/95 hover:shadow-[0_14px_32px_-14px_rgba(0,121,88,0.22),inset_0_1px_0_0_rgba(255,255,255,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        className={`group flex h-full flex-col justify-between rounded-xl bg-white/80 p-4 backdrop-blur-md shadow-[0_6px_24px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-white/95 hover:shadow-[0_14px_32px_-14px_rgba(0,121,88,0.22),inset_0_1px_0_0_rgba(255,255,255,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6 ${
           calculator.popular
             ? 'border-[1.5px] border-[#EAB308]/80 hover:border-[#007958]'
             : 'border border-[#E2E8F0]/90 hover:border-[#007958]'

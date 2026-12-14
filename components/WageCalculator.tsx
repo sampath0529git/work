@@ -559,7 +559,7 @@ export function WageCalculator() {
       {/* Input Form Panel */}
       <section
         aria-label="Hourly wage calculator inputs"
-        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
+        className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
       >
         {/* Two-way Mode Switcher */}
         <div
@@ -745,7 +745,7 @@ export function WageCalculator() {
               className="space-y-4"
             >
               <div className="grid gap-3 sm:grid-cols-12">
-                <div className="sm:col-span-7">
+                <div className="min-w-0 sm:col-span-7">
                   <label
                     htmlFor="salary-input"
                     className="block text-sm font-semibold text-[#172033]"
@@ -785,7 +785,7 @@ export function WageCalculator() {
                   )}
                 </div>
 
-                <div className="sm:col-span-5">
+                <div className="min-w-0 sm:col-span-5">
                   <label
                     htmlFor="salary-period-select"
                     className="block text-sm font-semibold text-[#172033]"
@@ -1038,6 +1038,7 @@ export function WageCalculator() {
                       <input
                         id="weeks-per-year-input"
                         type="number"
+                        inputMode="decimal"
                         min={1}
                         max={52.14}
                         step="0.01"
@@ -1065,6 +1066,7 @@ export function WageCalculator() {
                       <input
                         id="unpaid-weeks-input"
                         type="number"
+                        inputMode="decimal"
                         min={0}
                         max={52}
                         step="0.5"
@@ -1094,6 +1096,7 @@ export function WageCalculator() {
                     <input
                       id="unpaid-breaks-input"
                       type="number"
+                      inputMode="numeric"
                       min={0}
                       max={240}
                       step="5"
@@ -1126,6 +1129,7 @@ export function WageCalculator() {
                       <input
                         id="overtime-hours-input"
                         type="number"
+                        inputMode="decimal"
                         min={0}
                         max={80}
                         step="0.5"
@@ -1156,6 +1160,7 @@ export function WageCalculator() {
                       <input
                         id="overtime-mult-input"
                         type="number"
+                        inputMode="decimal"
                         min={1}
                         max={4}
                         step="0.05"
@@ -1422,7 +1427,7 @@ export function WageCalculator() {
       </section>
 
       {/* Output Panel */}
-      <div className="lg:col-span-7">
+      <div className="min-w-0 lg:col-span-7">
         <WageResults
           mode={state.mode}
           hourlyResult={hourlyResult}

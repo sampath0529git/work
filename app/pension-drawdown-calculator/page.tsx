@@ -196,7 +196,7 @@ const UK_DRAWDOWN_THRESHOLDS_2026_27 = [
 
 function DefaultDrawdownFallback({ result }: { result: PensionDrawdownResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 UK pension drawdown illustration (£250,000 pot, £15,000/yr inflation-linked
         withdrawal, 4.5% growth, 0.5% fee, 2% inflation)
@@ -342,7 +342,7 @@ export default function PensionDrawdownCalculatorPage() {
       {/* Interactive Pension Drawdown Calculator Above the Fold */}
       <section aria-label="Pension drawdown calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit inputs live. Default 2026/27 example (£250,000 pot,
               25% tax-free lump sum, £15,000/yr inflation-linked drawdown, 25 years):
@@ -365,7 +365,7 @@ export default function PensionDrawdownCalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="drawdown-scope-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="drawdown-scope-heading" className="text-xl font-bold text-[#172033]">
             What This UK Pension Drawdown Calculator Covers
@@ -388,7 +388,7 @@ export default function PensionDrawdownCalculatorPage() {
 
         <section
           aria-labelledby="drawdown-rules-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="drawdown-rules-heading" className="text-xl font-bold text-[#172033]">
             How 2026/27 Drawdown Tax &amp; Lump Sum Rules Work
@@ -468,7 +468,7 @@ export default function PensionDrawdownCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               Nominal vs real-terms inflation adjustment
             </h3>
@@ -493,7 +493,7 @@ export default function PensionDrawdownCalculatorPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               Inflation-linked, fixed &amp; percentage (4% rule) withdrawals
             </h3>
@@ -526,7 +526,7 @@ export default function PensionDrawdownCalculatorPage() {
         <h2 id="drawdown-capped-heading" className="text-2xl font-bold text-[#172033]">
           GOV.UK Capped Drawdown Basis Amount &amp; 150% Maximum Limit
         </h2>
-        <div className="mt-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+        <div className="mt-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
           <h3 className="text-lg font-bold text-[#172033]">
             How GAD tables effective 1 September 2025 &amp; 15-year gilt yields work
           </h3>
@@ -567,7 +567,7 @@ export default function PensionDrawdownCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£250,000 Pot / £15,000/yr</h3>
             <p className="mt-1 text-xs text-[#475569]">
               25% lump sum, 4.5% growth, 0.5% fee, 2% inflation (25 yrs, rUK)
@@ -594,7 +594,7 @@ export default function PensionDrawdownCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£100,000 Pot / 4% Rule</h3>
             <p className="mt-1 text-xs text-[#475569]">
               Full pot invested, 4% annual withdrawal, 4.5% growth, 0.5% fee (30 yrs)
@@ -621,7 +621,7 @@ export default function PensionDrawdownCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£1.5M Pot / £268,275 LSA Cap</h3>
             <p className="mt-1 text-xs text-[#475569]">
               Demonstrates statutory £268,275 cap vs uncapped £375,000 (25%)
@@ -648,7 +648,7 @@ export default function PensionDrawdownCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">£500k + 2026/27 State Pension</h3>
             <p className="mt-1 text-xs text-[#475569]">
               £20,000 drawdown on top of £12,547.60/yr New State Pension (rUK)
@@ -675,7 +675,7 @@ export default function PensionDrawdownCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Capped Drawdown £100k (150%)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               £75,000 designated fund after 25% cash × £55/£1k GOV.UK GAD rate
@@ -719,7 +719,7 @@ export default function PensionDrawdownCalculatorPage() {
       {/* Official GOV.UK Sources & Prominent Non-Advice Disclaimer */}
       <section
         aria-labelledby="drawdown-sources-heading"
-        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-6"
+        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-6"
       >
         <h2 id="drawdown-sources-heading" className="text-lg font-bold text-[#172033]">
           Official GOV.UK, HMRC &amp; MoneyHelper Sources (2026/27)

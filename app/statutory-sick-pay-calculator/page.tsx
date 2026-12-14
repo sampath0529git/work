@@ -172,7 +172,7 @@ const UK_SSP_RULES_2026_27 = [
 
 function DefaultSspFallback({ result }: { result: SspResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 UK Statutory Sick Pay illustration (£450/wk AWE, 5 qualifying days/wk, 5
         sick days)
@@ -312,7 +312,7 @@ export default function StatutorySickPayCalculatorPage() {
       {/* Interactive Statutory Sick Pay Calculator Above the Fold */}
       <section aria-label="Statutory sick pay calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit inputs live. Default 2026/27 SSP illustration (£450/wk
               AWE, 5 qualifying days/wk, 5 sick days):
@@ -335,7 +335,7 @@ export default function StatutorySickPayCalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="ssp-calculation-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="ssp-calculation-heading" className="text-xl font-bold text-[#172033]">
             How Statutory Sick Pay Is Calculated in 2026/27
@@ -359,7 +359,7 @@ export default function StatutorySickPayCalculatorPage() {
 
         <section
           aria-labelledby="ssp-eligibility-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="ssp-eligibility-heading" className="text-xl font-bold text-[#172033]">
             Eligibility Criteria, Qualifying Days &amp; Employment Status
@@ -430,7 +430,7 @@ export default function StatutorySickPayCalculatorPage() {
           Linked Sickness Periods, Average Weekly Earnings &amp; Employer Costs
         </h2>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               How 8-week linked sickness spells &amp; 28-week limits work
             </h3>
@@ -454,7 +454,7 @@ export default function StatutorySickPayCalculatorPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               Employer responsibility, PAYE deductions &amp; HMRC non-recovery
             </h3>
@@ -479,7 +479,7 @@ export default function StatutorySickPayCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Standard Full-Time (£450/wk)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               £450/wk AWE (~£23.4k/yr), 5 qualifying days/wk, 5 sick days
@@ -506,7 +506,7 @@ export default function StatutorySickPayCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Lower Earner (£100/wk AWE)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               No LEL floor post-April 2026: paid at 80% of AWE from Day 1
@@ -533,7 +533,7 @@ export default function StatutorySickPayCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">3-Day Part-Time (£185/wk)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               80% AWE (£148) exceeds £123.25; divided across 3 qualifying days
@@ -560,7 +560,7 @@ export default function StatutorySickPayCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">8-Week Total (£2,400 / 10 Days)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               £2,400 ÷ 8 weeks = £300/wk AWE across 2 working weeks off
@@ -587,7 +587,7 @@ export default function StatutorySickPayCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Linked Spell (10 Wks Prior)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               10 weeks already used within 8 weeks + 20 new sick days (4 weeks)
@@ -614,7 +614,7 @@ export default function StatutorySickPayCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Maximum 28 Weeks (140 Days)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               Full statutory 28-week ceiling on a 5-day full-time schedule
@@ -658,7 +658,7 @@ export default function StatutorySickPayCalculatorPage() {
       {/* Official GOV.UK & ACAS Sources + Prominent Non-Advice Disclaimer */}
       <section
         aria-labelledby="ssp-sources-heading"
-        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-6"
+        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-6"
       >
         <h2 id="ssp-sources-heading" className="text-lg font-bold text-[#172033]">
           Official GOV.UK &amp; ACAS Sources (2026/27)

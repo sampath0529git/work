@@ -115,7 +115,7 @@ function DefaultServerFallback({
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-5">
+      <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5">
         <p className="text-sm font-semibold text-[#172033]">
           Default illustration: £30,000 FTE ({formatHours(worked30k.partTimeHours)} /{' '}
           {formatHours(worked30k.fullTimeHours)} hrs)
@@ -124,7 +124,7 @@ function DefaultServerFallback({
           Enter a full-time salary or hourly rate, choose hours or days, pick your UK tax region and tax code, and add pension or student loan deductions once interactive controls load.
         </p>
       </div>
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-7">
+      <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-7">
         <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
           2026/27 Pro Rata Gross &amp; Net Estimate ({formatFteFraction(worked30k.fteFraction)} FTE ·{' '}
           {formatFtePercent(worked30k.fteFraction)})

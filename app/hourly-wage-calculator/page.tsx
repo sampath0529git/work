@@ -65,7 +65,7 @@ function DefaultServerFallback({
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-5">
+      <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5">
         <p className="text-sm font-semibold text-[#172033]">
           Default illustration: {formatHourlyRate(worked15.baseHourlyRate)}/hour ({DEFAULT_HOURS} hrs/wk)
         </p>
@@ -73,7 +73,7 @@ function DefaultServerFallback({
           Enter your hourly wage or switch to salary-to-hourly mode, set weekly hours, employment status, tax code, pension and student loan once interactive controls load.
         </p>
       </div>
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-7">
+      <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-7">
         <p className="text-xs font-semibold tracking-wide text-[#006B4E] uppercase">
           2026/27 Default Gross &amp; Net Estimate (52 weeks · 1257L)
         </p>

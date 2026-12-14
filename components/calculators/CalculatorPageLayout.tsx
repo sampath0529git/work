@@ -115,7 +115,7 @@ export function CalculatorPageLayout({
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="worked-example-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <p className="text-xs font-semibold text-[#006B4E]">Live Engine Worked Example</p>
           <h2 id="worked-example-heading" className="mt-1 text-xl font-bold text-[#172033]">
@@ -125,9 +125,9 @@ export function CalculatorPageLayout({
 
           <dl className="mt-5 divide-y divide-[#E2E8F0] border-t border-b border-[#E2E8F0]">
             {content.workedExample.rows.map((row) => (
-              <div key={row.label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
-                <dt className="text-[#475569]">{row.label}</dt>
-                <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+              <div key={row.label} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+                <dt className="min-w-0 text-[#475569]">{row.label}</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                   {row.value}
                 </dd>
               </div>
@@ -141,7 +141,7 @@ export function CalculatorPageLayout({
 
         <section
           aria-labelledby="methodology-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <p className="text-xs font-semibold text-[#006B4E]">Assumptions &amp; Rounding</p>
           <h2 id="methodology-heading" className="mt-1 text-xl font-bold text-[#172033]">
@@ -168,7 +168,7 @@ export function CalculatorPageLayout({
           {content.extraSections.map((sec) => (
             <section
               key={sec.heading}
-              className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
+              className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
             >
               <h2 className="text-xl font-bold text-[#172033]">{sec.heading}</h2>
               <div className="mt-3 max-w-4xl space-y-3 text-sm leading-relaxed text-[#172033]">
@@ -214,14 +214,14 @@ export function CalculatorPageLayout({
             categorySlug: rel.primaryCategory,
           }))}
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Sources (2026/27)
           </h2>
-          <ul className="mt-4 space-y-2.5 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <ul className="mt-4 space-y-2.5 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_24px_-14px_rgba(23,32,51,0.08),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             {content.officialSources.map((src) => (
               <li key={src.url}>
                 <a
@@ -242,7 +242,7 @@ export function CalculatorPageLayout({
       {/* Standard Disclaimer */}
       <aside
         aria-label="Calculator disclaimer"
-        className="mt-10 rounded-xl border border-[#E2E8F0]/90 bg-white/75 p-5 text-xs leading-relaxed text-[#475569] backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)]"
+        className="mt-10 rounded-xl border border-[#E2E8F0]/90 bg-white/75 p-4 text-xs leading-relaxed text-[#475569] backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)] sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Estimate Disclaimer:</strong> These calculators provide

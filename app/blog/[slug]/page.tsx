@@ -156,7 +156,7 @@ export default async function BlogSlugPage({
       />
 
       <article className="grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           <header className="border-b border-[#E2E8F0] pb-6">
             <p className="text-sm font-semibold text-[#006B4E]">
               {articleCategory?.name ?? 'UK Guide'} · {article.readingMinutes} min read · Published{' '}
@@ -171,7 +171,7 @@ export default async function BlogSlugPage({
           {/* Mobile/Compact TOC */}
           <nav
             aria-label="Article table of contents"
-            className="mt-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:hidden"
+            className="mt-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5 lg:hidden"
           >
             <p className="text-sm font-bold text-[#172033]">In This Guide</p>
             <ul className="mt-2 space-y-1.5 text-sm">
@@ -201,7 +201,7 @@ export default async function BlogSlugPage({
                   ))}
                 </div>
                 {section.keyPoints && section.keyPoints.length > 0 && (
-                  <div className="mt-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+                  <div className="mt-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
                     <h3 className="text-sm font-bold text-[#172033]">2026/27 Key Figures</h3>
                     <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#172033]">
                       {section.keyPoints.map((point) => (
@@ -217,7 +217,7 @@ export default async function BlogSlugPage({
           {/* Official Sources */}
           <section
             aria-labelledby="article-sources-heading"
-            className="mt-10 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
+            className="mt-10 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
           >
             <h2 id="article-sources-heading" className="text-lg font-bold text-[#172033]">
               Official UK Government &amp; HMRC Sources
@@ -240,7 +240,7 @@ export default async function BlogSlugPage({
           </section>
 
           {/* Standard Disclaimer */}
-          <aside className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
+          <aside className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5">
             <strong className="text-[#172033]">General Information Only:</strong> These calculators
             and guides provide estimates for general information purposes only. Results may differ
             from actual payroll calculations, HMRC assessments or individual circumstances. They are
@@ -249,7 +249,7 @@ export default async function BlogSlugPage({
         </div>
 
         {/* Sticky Desktop Sidebar: TOC + Linked Calculators */}
-        <aside className="space-y-6 lg:col-span-4">
+        <aside className="min-w-0 space-y-6 lg:col-span-4">
           <nav
             aria-label="Article contents"
             className="hidden rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:block"

@@ -367,7 +367,7 @@ export function Calculator() {
         {/* Input Form Panel */}
         <section
           aria-label="Salary and tax inputs"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
         >
           <div className="space-y-4">
             {/* Quick scenario presets */}
@@ -534,6 +534,7 @@ export function Calculator() {
                   <input
                     id="hours-per-week-input"
                     type="number"
+                    inputMode="decimal"
                     step="0.5"
                     min={1}
                     max={168}
@@ -561,6 +562,7 @@ export function Calculator() {
                   <input
                     id="days-per-week-input"
                     type="number"
+                    inputMode="decimal"
                     step="0.5"
                     min={1}
                     max={7}
@@ -609,7 +611,7 @@ export function Calculator() {
               {state.pensionType !== 'none' && (
                 <div className="mt-3 space-y-3">
                   <div className="grid grid-cols-12 gap-2">
-                    <div className="col-span-7">
+                    <div className="col-span-12 min-w-0 min-[380px]:col-span-7">
                       <label
                         htmlFor="pension-value-input"
                         className="block text-xs font-semibold text-[#475569]"
@@ -621,6 +623,7 @@ export function Calculator() {
                       <input
                         id="pension-value-input"
                         type="number"
+                        inputMode="decimal"
                         min={0}
                         max={state.pensionMode === 'percent' ? 100 : undefined}
                         step="any"
@@ -633,7 +636,7 @@ export function Calculator() {
                         className="mt-1 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                     </div>
-                    <div className="col-span-5">
+                    <div className="col-span-12 min-w-0 min-[380px]:col-span-5">
                       <span className="block text-xs font-semibold text-[#475569]">Type</span>
                       <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1">
                         <button
@@ -683,6 +686,7 @@ export function Calculator() {
                     <input
                       id="employer-pension-input"
                       type="number"
+                      inputMode="decimal"
                       min={0}
                       max={100}
                       step="any"
@@ -802,6 +806,7 @@ export function Calculator() {
                       <input
                         id="annual-bonus-input"
                         type="number"
+                        inputMode="decimal"
                         min={0}
                         max={10000000}
                         step="any"
@@ -825,6 +830,7 @@ export function Calculator() {
                       <input
                         id="other-pretax-input"
                         type="number"
+                        inputMode="decimal"
                         min={0}
                         step="any"
                         value={state.otherPreTax}
@@ -846,6 +852,7 @@ export function Calculator() {
                       <input
                         id="taxable-bik-input"
                         type="number"
+                        inputMode="decimal"
                         min={0}
                         step="any"
                         value={state.taxableBenefits}
@@ -915,7 +922,7 @@ export function Calculator() {
         </section>
 
         {/* Output Panel */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           {hasBlockingError ? (
             <div
               role="alert"
@@ -980,6 +987,7 @@ export function Calculator() {
               <input
                 id="compare-salary-input"
                 type="number"
+                inputMode="decimal"
                 min={0}
                 step="any"
                 value={compareSalary}
@@ -1022,6 +1030,7 @@ export function Calculator() {
               <input
                 id="compare-pension-pct"
                 type="number"
+                inputMode="decimal"
                 min={0}
                 max={100}
                 step="any"

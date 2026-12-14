@@ -527,7 +527,7 @@ export function SelfEmployedResults({
       {/* Band-by-Band Tables */}
       <div className="grid gap-6 md:grid-cols-2">
         {/* Income Tax Bands */}
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
           <h3 className="text-sm font-bold text-[#172033]">
             Income Tax Band Breakdown ({result.region === 'scotland' ? 'Scotland' : 'England, Wales & NI'})
           </h3>
@@ -583,7 +583,7 @@ export function SelfEmployedResults({
         </div>
 
         {/* Class 4 NI Bands */}
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
           <h3 className="text-sm font-bold text-[#172033]">
             Class 4 National Insurance Breakdown
           </h3>

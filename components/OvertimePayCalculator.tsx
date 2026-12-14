@@ -480,7 +480,7 @@ export function OvertimePayCalculator() {
   return (
     <div className="grid items-start gap-8 lg:grid-cols-12">
       {/* Left: Form Inputs */}
-      <section aria-label="Overtime pay calculator inputs" className="lg:col-span-5">
+      <section aria-label="Overtime pay calculator inputs" className="min-w-0 lg:col-span-5">
         <form
           onSubmit={(e) => e.preventDefault()}
           className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
@@ -612,7 +612,7 @@ export function OvertimePayCalculator() {
 
           {/* Multiple Overtime Rows */}
           <div className="space-y-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]/85 p-3.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold text-[#172033]">
                 Overtime hours &amp; multipliers
               </span>
@@ -860,7 +860,7 @@ export function OvertimePayCalculator() {
       </section>
 
       {/* Right: Results */}
-      <section aria-label="Overtime calculation results" className="lg:col-span-7">
+      <section aria-label="Overtime calculation results" className="min-w-0 lg:col-span-7">
         {result ? (
           <div
             aria-live="polite"
@@ -868,7 +868,7 @@ export function OvertimePayCalculator() {
           >
             {/* Results Top Bar */}
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-xl font-bold text-[#172033]">
                   2026/27 Overtime Pay Breakdown
                 </h2>
@@ -879,12 +879,12 @@ export function OvertimePayCalculator() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center print:hidden">
                 {includeTaxImpact && (
                   <div
                     role="group"
                     aria-label="Pay display mode"
-                    className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-1"
+                    className="grid w-full grid-cols-2 rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-1 sm:inline-flex sm:w-auto"
                   >
                     <button
                       type="button"
@@ -913,40 +913,42 @@ export function OvertimePayCalculator() {
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={handleCopySummary}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
-                >
-                  {copyFeedback === 'copied' ? (
-                    <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
-                  ) : (
-                    <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                  )}
-                  <span>{copyFeedback === 'copied' ? 'Copied' : 'Copy'}</span>
-                </button>
+                <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+                  <button
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  >
+                    {copyFeedback === 'copied' ? (
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
+                    ) : (
+                      <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    <span>{copyFeedback === 'copied' ? 'Copied' : 'Copy'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handleShareLink}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
-                >
-                  {shareFeedback === 'copied' ? (
-                    <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
-                  ) : (
-                    <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
-                  )}
-                  <span>{shareFeedback === 'copied' ? 'Link copied' : 'Share'}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleShareLink}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  >
+                    {shareFeedback === 'copied' ? (
+                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
+                    ) : (
+                      <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    )}
+                    <span>{shareFeedback === 'copied' ? 'Link copied' : 'Share'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
-                >
-                  <Printer aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Print</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handlePrint}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  >
+                    <Printer aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>Print</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1054,7 +1056,7 @@ export function OvertimePayCalculator() {
             {(result.entriesBreakdown.length > 1 ||
               rows.some((r) => r.multiplierPreset === 'custom')) && (
               <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
-                <table className="w-full border-collapse text-left text-xs">
+                <table className="w-full min-w-[440px] border-collapse text-left text-xs">
                   <thead className="bg-[#F8FAFC] text-[#475569]">
                     <tr className="border-b border-[#E2E8F0]">
                       <th scope="col" className="py-2.5 px-3 font-semibold">
@@ -1225,7 +1227,7 @@ export function OvertimePayCalculator() {
             </div>
 
             {/* Period Equivalents Strip (Monthly, Weekly, Daily) */}
-            <div className="grid gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/90 p-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/90 p-4 sm:grid-cols-4">
               <div>
                 <p className="text-[11px] font-medium text-[#475569]">Monthly total (gross / net)</p>
                 <p className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#172033]">

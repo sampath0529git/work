@@ -189,11 +189,11 @@ const OFFICIAL_IR35_SOURCES = [
 
 function DefaultIr35Fallback({ result }: { result: Ir35ComparisonResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 IR35 estimate (£500/day × 46 weeks = £115,000 gross, England/Wales/NI)
       </p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] p-3">
           <dt className="text-xs text-[#475569]">Inside IR35 Net</dt>
           <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[#172033]">
@@ -293,7 +293,7 @@ export default function Ir35CalculatorPage() {
       {/* Interactive Calculator Above the Fold */}
       <section aria-label="IR35 take home pay calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             <p className="font-semibold">
               JavaScript is required for interactive updates. Default {rules.taxYearLabel} UK IR35
               estimate (£500/day × 46 weeks = £115,000 contract pot, rUK):
@@ -317,7 +317,7 @@ export default function Ir35CalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="ir35-overview-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="ir35-overview-heading" className="text-xl font-bold text-[#172033]">
             Inside IR35 vs Outside IR35 in 2026/27
@@ -342,7 +342,7 @@ export default function Ir35CalculatorPage() {
 
         <section
           aria-labelledby="ir35-assumptions-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="ir35-assumptions-heading" className="text-xl font-bold text-[#172033]">
             Calculation Methodology &amp; Assumptions
@@ -408,7 +408,7 @@ export default function Ir35CalculatorPage() {
           ].map((card) => (
             <div
               key={card.title}
-              className={`rounded-xl border p-5 ${
+              className={`min-w-0 rounded-xl border p-4 sm:p-5 ${
                 card.featured
                   ? 'border-[#007958] bg-[#ECFDF5]/45'
                   : 'border-[#E2E8F0] bg-white'
@@ -417,35 +417,35 @@ export default function Ir35CalculatorPage() {
               <h3 className="text-base font-bold text-[#172033]">{card.title}</h3>
               <p className="mt-1 text-xs text-[#475569]">{card.subtitle}</p>
               <dl className="mt-4 divide-y divide-[#E2E8F0] text-xs">
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#475569]">Inside IR35 net take-home</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+                <div className="flex items-start justify-between gap-3 py-2">
+                  <dt className="min-w-0 text-[#475569]">Inside IR35 net take-home</dt>
+                  <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                     {formatPenceAsGbp(card.data.inside.netTakeHomeAnnualPence)} (
                     {formatPercent(card.data.inside.effectiveKeepPercent)})
                   </dd>
                 </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#475569]">Inside Employer NI (15%)</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#475569]">
+                <div className="flex items-start justify-between gap-3 py-2">
+                  <dt className="min-w-0 text-[#475569]">Inside Employer NI (15%)</dt>
+                  <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#475569]">
                     {formatPenceAsGbp(card.data.inside.employerNiPence)}
                   </dd>
                 </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#475569]">Outside IR35 net take-home</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#006B4E]">
+                <div className="flex items-start justify-between gap-3 py-2">
+                  <dt className="min-w-0 text-[#475569]">Outside IR35 net take-home</dt>
+                  <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#006B4E]">
                     {formatPenceAsGbp(card.data.outside.netTakeHomeAnnualPence)} (
                     {formatPercent(card.data.outside.effectiveKeepPercent)})
                   </dd>
                 </div>
-                <div className="flex justify-between py-2 font-bold text-[#005EB8]">
-                  <dt>Outside IR35 gain</dt>
-                  <dd className="font-mono tabular-nums">
+                <div className="flex items-start justify-between gap-3 py-2 font-bold text-[#005EB8]">
+                  <dt className="min-w-0">Outside IR35 gain</dt>
+                  <dd className="shrink-0 text-right font-mono tabular-nums">
                     +{formatPenceAsGbp(card.data.outsideAdvantageAnnualPence)}/yr
                   </dd>
                 </div>
-                <div className="flex justify-between py-2 font-bold text-[#172033]">
-                  <dt>Equivalent Inside rate</dt>
-                  <dd className="font-mono tabular-nums">
+                <div className="flex items-start justify-between gap-3 py-2 font-bold text-[#172033]">
+                  <dt className="min-w-0">Equivalent Inside rate</dt>
+                  <dd className="shrink-0 text-right font-mono tabular-nums">
                     {formatPenceAsGbp(card.data.equivalentInsideDayRatePence)}/day (+
                     {formatPercent(card.data.requiredDayRateUpliftPercent)})
                   </dd>
@@ -516,7 +516,7 @@ export default function Ir35CalculatorPage() {
         </p>
 
         <div className="mt-5 grid gap-6 lg:grid-cols-2">
-          <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
             <table className="w-full text-left text-sm">
               <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-left text-xs font-semibold text-[#475569]">
                 Inside IR35 PAYE &amp; Employer Cost Rates (2026/27)
@@ -557,7 +557,7 @@ export default function Ir35CalculatorPage() {
             </table>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="min-w-0 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white">
             <table className="w-full text-left text-sm">
               <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-left text-xs font-semibold text-[#475569]">
                 Outside IR35 Corporation Tax &amp; Dividend Rates (2026/27)
@@ -659,14 +659,14 @@ export default function Ir35CalculatorPage() {
           heading="Related UK Calculators"
           subtitle="Use these complementary 2026/27 UK calculators alongside our IR35 take-home pay tool:"
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Government Sources ({rules.taxYearLabel})
           </h2>
-          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 sm:p-5 lg:grid-cols-1">
             {OFFICIAL_IR35_SOURCES.map((src) => (
               <li key={src.url}>
                 <a
@@ -687,7 +687,7 @@ export default function Ir35CalculatorPage() {
       {/* Prominent Not Tax Advice Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Not Tax Advice — Planning Estimates Only:</strong> These

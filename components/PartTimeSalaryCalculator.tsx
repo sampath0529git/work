@@ -507,7 +507,7 @@ export function PartTimeSalaryCalculator() {
       {/* Input Panel */}
       <section
         aria-label="Part time salary calculator inputs"
-        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
+        className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
       >
         {/* 3-Tab Mode Switcher */}
         <div
@@ -571,7 +571,7 @@ export function PartTimeSalaryCalculator() {
           {/* Tab 1 & 2 Salary + Period */}
           {state.tab !== 'hourly-to-pt' ? (
             <div className="grid gap-3 sm:grid-cols-12">
-              <div className="sm:col-span-7">
+              <div className="min-w-0 sm:col-span-7">
                 <label
                   htmlFor="pt-salary-input"
                   className="block text-sm font-semibold text-[#172033]"
@@ -635,7 +635,7 @@ export function PartTimeSalaryCalculator() {
                 )}
               </div>
 
-              <div className="sm:col-span-5">
+              <div className="min-w-0 sm:col-span-5">
                 <label
                   htmlFor="pt-salary-period"
                   className="block text-sm font-semibold text-[#172033]"
@@ -1104,6 +1104,7 @@ export function PartTimeSalaryCalculator() {
                       <input
                         id="pt-weeks-worked-input"
                         type="number"
+                        inputMode="numeric"
                         min={1}
                         max={52}
                         step="1"
@@ -1385,7 +1386,7 @@ export function PartTimeSalaryCalculator() {
       </section>
 
       {/* Output Panel */}
-      <div className="lg:col-span-7">
+      <div className="min-w-0 lg:col-span-7">
         <PartTimeResults
           tab={state.tab}
           payView={state.payView}

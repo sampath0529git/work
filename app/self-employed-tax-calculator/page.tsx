@@ -142,11 +142,11 @@ const RELATED_TOOLS = [
 
 function DefaultCalculatorFallback({ result }: { result: SelfEmployedResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 estimate (£30,000 taxable profit, England/Wales/NI)
       </p>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] p-3">
           <dt className="text-xs text-[#475569]">Income Tax</dt>
           <dd className="mt-1 font-mono text-lg font-bold tabular-nums text-[#172033]">
@@ -243,7 +243,7 @@ export default function SelfEmployedTaxCalculatorPage() {
       {/* Interactive Calculator Above the Fold */}
       <section aria-label="Self employed tax calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit inputs live. Default {rules.taxYearLabel} UK summary for £30,000 taxable profit:
             </p>
@@ -265,7 +265,7 @@ export default function SelfEmployedTaxCalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="what-it-does-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="what-it-does-heading" className="text-xl font-bold text-[#172033]">
             What this self employed tax calculator UK tool covers
@@ -288,7 +288,7 @@ export default function SelfEmployedTaxCalculatorPage() {
 
         <section
           aria-labelledby="how-it-works-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="how-it-works-heading" className="text-xl font-bold text-[#172033]">
             How the calculator works and what is excluded
@@ -314,7 +314,7 @@ export default function SelfEmployedTaxCalculatorPage() {
       {/* Section 3: How to calculate self employment tax + Worked £30,000 Example */}
       <section
         aria-labelledby="how-to-calculate-heading"
-        className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
+        className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
       >
         <h2 id="how-to-calculate-heading" className="text-xl font-bold text-[#172033] sm:text-2xl">
           How to calculate self-employed tax in the UK (step by step)
@@ -326,7 +326,7 @@ export default function SelfEmployedTaxCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-12">
-          <ol className="space-y-3 text-sm leading-relaxed text-[#475569] lg:col-span-6">
+          <ol className="min-w-0 space-y-3 text-sm leading-relaxed text-[#475569] lg:col-span-6">
             <li>
               <strong className="text-[#172033]">1. Find taxable profit:</strong> Subtract actual
               allowable business expenses (or the £1,000 Trading Allowance, if higher) from your
@@ -354,7 +354,7 @@ export default function SelfEmployedTaxCalculatorPage() {
             </li>
           </ol>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-5 lg:col-span-6">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-5 lg:col-span-6">
             <p className="text-xs font-semibold text-[#006B4E]">
               Worked Example ({rules.taxYearLabel} · England, Wales &amp; NI)
             </p>
@@ -362,45 +362,45 @@ export default function SelfEmployedTaxCalculatorPage() {
               £30,000 self-employed taxable profit (no student loan)
             </h3>
             <dl className="mt-4 divide-y divide-[#E2E8F0] text-sm">
-              <div className="flex justify-between gap-4 py-2">
-                <dt className="text-[#475569]">Taxable profit</dt>
-                <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+              <div className="flex items-start justify-between gap-3 py-2">
+                <dt className="min-w-0 text-[#475569]">Taxable profit</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                   {formatPenceAsGbp(WORKED_30K.taxableSelfEmployedProfitPence)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2">
-                <dt className="text-[#475569]">Personal Allowance (0%)</dt>
-                <dd className="font-mono tabular-nums text-[#172033]">
+              <div className="flex items-start justify-between gap-3 py-2">
+                <dt className="min-w-0 text-[#475569]">Personal Allowance (0%)</dt>
+                <dd className="shrink-0 text-right font-mono tabular-nums text-[#172033]">
                   {formatPenceAsGbp(WORKED_30K.personalAllowancePence)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2">
-                <dt className="text-[#475569]">Income Tax (20% on £17,430)</dt>
-                <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+              <div className="flex items-start justify-between gap-3 py-2">
+                <dt className="min-w-0 text-[#475569]">Income Tax (20% on £17,430)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                   {formatPenceAsGbp(WORKED_30K.saIncomeTaxDuePence)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2">
-                <dt className="text-[#475569]">Class 4 NI (6% on £17,430)</dt>
-                <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+              <div className="flex items-start justify-between gap-3 py-2">
+                <dt className="min-w-0 text-[#475569]">Class 4 NI (6% on £17,430)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                   {formatPenceAsGbp(WORKED_30K.class4NiPence)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2 font-bold text-[#006B4E]">
-                <dt>Total Income Tax &amp; Class 4 NI</dt>
-                <dd className="font-mono tabular-nums">
+              <div className="flex items-start justify-between gap-3 py-2 font-bold text-[#006B4E]">
+                <dt className="min-w-0">Total Income Tax &amp; Class 4 NI</dt>
+                <dd className="shrink-0 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(WORKED_30K.estimatedSelfAssessmentDuePence)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2 font-semibold text-[#172033]">
-                <dt>Take-home profit (set aside {formatPenceAsGbp(WORKED_30K.monthlySetAsidePence)}/mo)</dt>
-                <dd className="font-mono tabular-nums">
+              <div className="flex items-start justify-between gap-3 py-2 font-semibold text-[#172033]">
+                <dt className="min-w-0">Take-home profit (set aside {formatPenceAsGbp(WORKED_30K.monthlySetAsidePence)}/mo)</dt>
+                <dd className="shrink-0 text-right font-mono tabular-nums">
                   {formatPenceAsGbp(WORKED_30K.netSelfEmployedProfitAfterTaxPence)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4 py-2 text-xs text-[#475569]">
-                <dt>Each Payment on Account (50%) / 1st Jan bill (150%)</dt>
-                <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+              <div className="flex items-start justify-between gap-3 py-2 text-xs text-[#475569]">
+                <dt className="min-w-0">Each Payment on Account (50%) / 1st Jan bill (150%)</dt>
+                <dd className="shrink-0 text-right font-mono font-semibold tabular-nums text-[#172033]">
                   {formatPenceAsGbp(WORKED_30K.suggestedFirstPaymentOnAccountPence)} /{' '}
                   {formatPenceAsGbp(WORKED_30K.firstJanuaryCashDemandPence)}
                 </dd>
@@ -413,7 +413,7 @@ export default function SelfEmployedTaxCalculatorPage() {
       {/* Section 4: Income Tax Bands Tables (rUK & Scotland) */}
       <section
         aria-labelledby="income-tax-bands-heading"
-        className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
+        className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
       >
         <h2 id="income-tax-bands-heading" className="text-xl font-bold text-[#172033] sm:text-2xl">
           2026/27 UK Income Tax rates and bands
@@ -425,7 +425,7 @@ export default function SelfEmployedTaxCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <h3 className="text-base font-bold text-[#172033]">
               England, Wales &amp; Northern Ireland (2026/27)
             </h3>
@@ -466,7 +466,7 @@ export default function SelfEmployedTaxCalculatorPage() {
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <h3 className="text-base font-bold text-[#172033]">
               Scotland Income Tax bands (2026/27)
             </h3>
@@ -513,7 +513,7 @@ export default function SelfEmployedTaxCalculatorPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="ni-rates-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="ni-rates-heading" className="text-xl font-bold text-[#172033]">
             Class 4 &amp; Class 2 National Insurance ({rules.taxYearLabel})
@@ -566,7 +566,7 @@ export default function SelfEmployedTaxCalculatorPage() {
 
         <section
           aria-labelledby="trading-allowance-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="trading-allowance-heading" className="text-xl font-bold text-[#172033]">
             The £1,000 Trading Allowance vs allowable business expenses
@@ -612,7 +612,7 @@ export default function SelfEmployedTaxCalculatorPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="employed-se-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="employed-se-heading" className="text-xl font-bold text-[#172033]">
             Employed and self employed tax calculator guide
@@ -649,7 +649,7 @@ export default function SelfEmployedTaxCalculatorPage() {
 
         <section
           aria-labelledby="student-loan-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="student-loan-heading" className="text-xl font-bold text-[#172033]">
             2026/27 Student Loan thresholds via Self Assessment
@@ -694,13 +694,13 @@ export default function SelfEmployedTaxCalculatorPage() {
       {/* Section 9: Payments on Account, Deadlines & MTD */}
       <section
         aria-labelledby="deadlines-mtd-heading"
-        className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
+        className="mt-8 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-8"
       >
         <h2 id="deadlines-mtd-heading" className="text-xl font-bold text-[#172033] sm:text-2xl">
           Self Assessment deadlines, Payments on Account &amp; Making Tax Digital
         </h2>
         <div className="mt-4 grid gap-8 lg:grid-cols-12">
-          <div className="space-y-3 text-sm leading-relaxed text-[#475569] lg:col-span-6">
+          <div className="min-w-0 space-y-3 text-sm leading-relaxed text-[#475569] lg:col-span-6">
             <p>
               <strong className="text-[#172033]">Key 2026/27 dates:</strong> Newly self-employed
               taxpayers must register by{' '}
@@ -721,7 +721,7 @@ export default function SelfEmployedTaxCalculatorPage() {
             </p>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <h3 className="text-base font-bold text-[#172033]">
               Making Tax Digital (MTD) for Income Tax timeline
             </h3>
@@ -775,14 +775,14 @@ export default function SelfEmployedTaxCalculatorPage() {
           heading="Related UK Calculators"
           subtitle="Use our tax calculator self employed hub alongside these complementary 2026/27 UK calculators:"
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Government Sources ({rules.taxYearLabel})
           </h2>
-          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 lg:grid-cols-1">
+          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:grid-cols-2 sm:p-5 lg:grid-cols-1">
             {rules.officialSources.map((src) => (
               <li key={src.url}>
                 <a
@@ -803,7 +803,7 @@ export default function SelfEmployedTaxCalculatorPage() {
       {/* Honest Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Honest Estimate Disclaimer (Not Tax Advice):</strong>{' '}

@@ -216,7 +216,7 @@ const UK_ANNUAL_LEAVE_RULES_TABLE = [
 
 function DefaultAnnualLeaveFallback({ result }: { result: AnnualLeaveResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 UK statutory annual leave illustration (5 days/week, full leave year)
       </p>
@@ -367,7 +367,7 @@ export default function AnnualLeaveCalculatorPage() {
       {/* Interactive Annual Leave Calculator Above the Fold */}
       <section aria-label="Annual leave calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit inputs live. Default 2026/27 statutory illustration (5
               days/week, full leave year):
@@ -390,7 +390,7 @@ export default function AnnualLeaveCalculatorPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         <section
           aria-labelledby="al-scope-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="al-scope-heading" className="text-xl font-bold text-[#172033]">
             How This Annual Leave Entitlement Calculator Works
@@ -415,7 +415,7 @@ export default function AnnualLeaveCalculatorPage() {
 
         <section
           aria-labelledby="al-rules-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6"
         >
           <h2 id="al-rules-heading" className="text-xl font-bold text-[#172033]">
             Statutory Minimum (5.6 Weeks / 28 Days) &amp; Rounding Rules
@@ -495,7 +495,7 @@ export default function AnnualLeaveCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               Pro-rata hours worked &amp; 12.07% irregular-hours accrual
             </h3>
@@ -518,7 +518,7 @@ export default function AnnualLeaveCalculatorPage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md sm:p-6">
             <h3 className="text-lg font-bold text-[#172033]">
               Final holiday pay calculation when leaving employment
             </h3>
@@ -553,7 +553,7 @@ export default function AnnualLeaveCalculatorPage() {
         </p>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Full-Time 5 Days (28 Days)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               5 days/wk, 37.5h full-time week, England &amp; Wales (8 BH included)
@@ -580,7 +580,7 @@ export default function AnnualLeaveCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Part-Time 3 Days/Week</h3>
             <p className="mt-1 text-xs text-[#475569]">
               3 days × 5.6 weeks (cannot be rounded down to 16 days)
@@ -607,7 +607,7 @@ export default function AnnualLeaveCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">20 Hours / 37.5h Week</h3>
             <p className="mt-1 text-xs text-[#475569]">
               Hourly contract at £15.00/hr across full leave year
@@ -634,7 +634,7 @@ export default function AnnualLeaveCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Leaving Job 30 Sep 2026</h3>
             <p className="mt-1 text-xs text-[#475569]">
               1 Apr 2026 – 30 Sep 2026 (183/365 days), 6 days taken, £135/day
@@ -661,7 +661,7 @@ export default function AnnualLeaveCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">Irregular Hours (12.07%)</h3>
             <p className="mt-1 text-xs text-[#475569]">
               1,000 hours worked at £13.50/hr under statutory 12.07% accrual
@@ -688,7 +688,7 @@ export default function AnnualLeaveCalculatorPage() {
             </dl>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <h3 className="text-base font-bold text-[#172033]">NHS 5–10 Years Service</h3>
             <p className="mt-1 text-xs text-[#475569]">
               Agenda for Change Section 13: 29 days + 8 bank holidays (37.5h wk)
@@ -733,7 +733,7 @@ export default function AnnualLeaveCalculatorPage() {
       {/* Official GOV.UK, NHS Employers & ACAS Sources + Prominent Non-Advice Disclaimer */}
       <section
         aria-labelledby="al-sources-heading"
-        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-6"
+        className="mt-12 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] p-4 sm:p-6"
       >
         <h2 id="al-sources-heading" className="text-lg font-bold text-[#172033]">
           Official GOV.UK, NHS Employers &amp; ACAS Sources (2026/27)

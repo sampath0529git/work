@@ -94,7 +94,7 @@ export function SelfAssessmentResults({ result }: SelfAssessmentResultsProps) {
       {/* Main KPI & Action Bar */}
       <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-xl font-bold text-[#172033]">
               Estimated 2026/27 Self Assessment Tax Bill
             </h2>
@@ -113,11 +113,11 @@ export function SelfAssessmentResults({ result }: SelfAssessmentResultsProps) {
               </span>
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center print:hidden">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedSummary ? (
                 <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
@@ -129,7 +129,7 @@ export function SelfAssessmentResults({ result }: SelfAssessmentResultsProps) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               <Printer aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Print / PDF</span>
@@ -191,7 +191,7 @@ export function SelfAssessmentResults({ result }: SelfAssessmentResultsProps) {
 
         {/* Income Aggregation by Source */}
         <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[460px] text-left text-sm">
             <caption className="border-b border-[#E2E8F0] bg-[#FAFBFD] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-[#475569]">
               Income Aggregation by Source (2026/27)
             </caption>
@@ -459,7 +459,7 @@ export function SelfAssessmentResults({ result }: SelfAssessmentResultsProps) {
 
       {/* Payments on Account & Key Deadlines Card */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
           <div className="flex items-center gap-2">
             <Calendar aria-hidden="true" className="h-4 w-4 text-[#006B4E]" />
             <h3 className="text-sm font-bold text-[#172033]">
@@ -501,7 +501,7 @@ export function SelfAssessmentResults({ result }: SelfAssessmentResultsProps) {
         </div>
 
         {/* Compliance Checks: MTD & VAT */}
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
           <div className="flex items-center gap-2">
             <Info aria-hidden="true" className="h-4 w-4 text-[#005EB8]" />
             <h3 className="text-sm font-bold text-[#172033]">

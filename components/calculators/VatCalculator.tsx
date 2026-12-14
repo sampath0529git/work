@@ -750,6 +750,7 @@ export function VatCalculator() {
                             <input
                               id={`${row.id}-amount`}
                               type="number"
+                              inputMode="decimal"
                               min={0}
                               max={999_999_999.99}
                               step="0.01"
@@ -789,6 +790,7 @@ export function VatCalculator() {
                             <input
                               id={`${row.id}-rate`}
                               type="number"
+                              inputMode="decimal"
                               min={0}
                               max={100}
                               step="0.5"

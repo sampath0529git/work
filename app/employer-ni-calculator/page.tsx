@@ -286,7 +286,7 @@ const CATEGORY_LETTERS_ORDER: NiCategoryLetter[] = ['A', 'B', 'C', 'H', 'J', 'M'
 
 function DefaultEmployerNiFallback({ result }: { result: EmployerNiPayrollResult }) {
   return (
-    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+    <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
       <p className="text-sm font-semibold text-[#172033]">
         Default 2026/27 Employer Class 1 NI illustration (£35,000 annual salary, Category A)
       </p>
@@ -436,7 +436,7 @@ export default function EmployerNiCalculatorPage() {
       {/* Interactive Calculator Above the Fold */}
       <section aria-label="Employers NI calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
-          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             <p className="font-semibold">
               JavaScript is required to edit payroll inputs live. Default 2026/27 Employer Class 1
               NI summary (£35,000 annual salary, Category A, no Employment Allowance):
@@ -573,7 +573,7 @@ export default function EmployerNiCalculatorPage() {
         aria-labelledby="erni-rules-heading"
         className="mt-12 grid gap-8 lg:grid-cols-12"
       >
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6">
           <h2 id="erni-rules-heading" className="text-xl font-bold text-[#172033]">
             Employment Allowance (£10,500) &amp; Sole-Director Rules
           </h2>
@@ -599,7 +599,7 @@ export default function EmployerNiCalculatorPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Director Annual NI, Apprenticeship Levy &amp; RTI Deadlines
           </h2>
@@ -629,7 +629,7 @@ export default function EmployerNiCalculatorPage() {
 
       {/* Section: Secondary Threshold vs LEL & Salary Sacrifice */}
       <section className="mt-12 grid gap-8 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             £5,000 Secondary Threshold vs £6,708 Lower Earnings Limit
           </h2>
@@ -654,7 +654,7 @@ export default function EmployerNiCalculatorPage() {
           </ul>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 lg:col-span-6">
+        <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-6 lg:col-span-6">
           <h2 className="text-xl font-bold text-[#172033]">
             Saving 15% Employer NI via Salary Sacrifice
           </h2>
@@ -685,7 +685,7 @@ export default function EmployerNiCalculatorPage() {
         </p>
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 1 · 1 Employee @ £35,000 (Cat A)
             </p>
@@ -700,7 +700,7 @@ export default function EmployerNiCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 2 · 5 Staff @ £30,000 (+ £10.5k EA)
             </p>
@@ -716,7 +716,7 @@ export default function EmployerNiCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 3 · Sole Director @ £12,570
             </p>
@@ -730,7 +730,7 @@ export default function EmployerNiCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 4 · Apprentice Under 25 @ £28,000 (Cat H)
             </p>
@@ -743,7 +743,7 @@ export default function EmployerNiCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 5 · £45,000 + £5,000 Salary Sacrifice
             </p>
@@ -758,7 +758,7 @@ export default function EmployerNiCalculatorPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
+          <div className="min-w-0 rounded-xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
             <p className="text-xs font-semibold text-[#006B4E]">
               Example 6 · £3.5m Payroll (+ EA &amp; Levy)
             </p>
@@ -796,14 +796,14 @@ export default function EmployerNiCalculatorPage() {
           heading="Related UK Payroll & Tax Calculators"
           subtitle="Explore hiring cost, salary sacrifice, and employee take-home pay alongside Employer NI:"
           columns={2}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         />
 
-        <section aria-labelledby="erni-sources-heading" className="lg:col-span-5">
+        <section aria-labelledby="erni-sources-heading" className="min-w-0 lg:col-span-5">
           <h2 id="erni-sources-heading" className="text-xl font-bold text-[#172033]">
             Official UK Government Sources (2026/27)
           </h2>
-          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+          <ul className="mt-4 grid gap-2 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-5">
             {OFFICIAL_ERNI_SOURCES.map((src) => (
               <li key={src.url}>
                 <a
@@ -824,7 +824,7 @@ export default function EmployerNiCalculatorPage() {
       {/* Prominent Estimate Disclaimer */}
       <aside
         aria-label="Calculator estimate disclaimer"
-        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm"
+        className="mt-8 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5"
       >
         <p>
           <strong className="text-[#172033]">Estimate Only — Not Tax or Payroll Advice:</strong>{' '}
