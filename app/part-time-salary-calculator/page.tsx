@@ -441,7 +441,7 @@ export default function PartTimeSalaryCalculatorPage() {
                     <tr key={days} className={isThree ? 'bg-[#ECFDF5]/50' : 'hover:bg-[#F8FAFC]'}>
                       <td className="px-4 py-2.5 font-semibold">
                         <Link
-                          href={`/part-time-salary-calculator/30000/${days}/`}
+                          href={`/part-time-salary-calculator/?basis=days&fte=30000&ptDays=${days}`}
                           className="text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
                         >
                           {days} {days === 1 ? 'day' : 'days'} a week ({formatHours(res.partTimeHours)}{' '}

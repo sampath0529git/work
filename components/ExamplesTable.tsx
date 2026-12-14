@@ -60,7 +60,7 @@ export function ExamplesTable() {
               <tr key={row.salary} className="transition-colors hover:bg-[#F8FAFC]">
                 <td className="px-4 py-3 font-semibold text-[#005EB8]">
                   <Link
-                    href={`/take-home-pay-calculator/${row.salary}/`}
+                    href={`/take-home-pay-calculator/?salary=${row.salary}`}
                     className="underline decoration-[#005EB8]/40 underline-offset-2 hover:decoration-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
                   >
                     {formatGBPWhole(row.salary)} after tax

@@ -84,7 +84,7 @@ export function ConversionTable({ mode = 'both' }: ConversionTableProps) {
                     <tr key={slug} className={isNlw ? 'bg-[#ECFDF5]/50' : 'hover:bg-[#F8FAFC]'}>
                       <td className="px-4 py-2.5 font-semibold">
                         <Link
-                          href={`/hourly-wage-calculator/hourly-to-annual/${slug}/`}
+                          href={`/hourly-wage-calculator/?mode=hourly-to-earnings&rate=${rate}`}
                           className="text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
                         >
                           {formatHourlyRate(rate)}/hr
@@ -165,7 +165,7 @@ export function ConversionTable({ mode = 'both' }: ConversionTableProps) {
                     <tr key={salary} className="hover:bg-[#F8FAFC]">
                       <td className="px-4 py-2.5 font-semibold">
                         <Link
-                          href={`/hourly-wage-calculator/annual-to-hourly/${salary}/`}
+                          href={`/hourly-wage-calculator/?mode=salary-to-hourly&salary=${salary}`}
                           className="text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
                         >
                           {formatCurrencyWhole(salary)}
@@ -274,7 +274,7 @@ export function ConversionTable({ mode = 'both' }: ConversionTableProps) {
                     <tr key={fteSalary} className="hover:bg-[#F8FAFC]">
                       <td className="px-4 py-2.5 font-semibold text-[#172033]">
                         <Link
-                          href={`/part-time-salary-calculator/${fteSalary}/3/`}
+                          href={`/part-time-salary-calculator/?basis=days&fte=${fteSalary}&ptDays=3`}
                           className="text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
                         >
                           {formatCurrencyWhole(fteSalary)}
@@ -291,7 +291,7 @@ export function ConversionTable({ mode = 'both' }: ConversionTableProps) {
                       </td>
                       <td className="px-4 py-2.5 text-right font-medium">
                         <Link
-                          href={`/part-time-salary-calculator/${fteSalary}/2/`}
+                          href={`/part-time-salary-calculator/?basis=days&fte=${fteSalary}&ptDays=2`}
                           className="text-[#005EB8] hover:underline"
                         >
                           {formatCurrencyWhole(d2.annualSalary)}
@@ -299,7 +299,7 @@ export function ConversionTable({ mode = 'both' }: ConversionTableProps) {
                       </td>
                       <td className="px-4 py-2.5 text-right font-semibold">
                         <Link
-                          href={`/part-time-salary-calculator/${fteSalary}/3/`}
+                          href={`/part-time-salary-calculator/?basis=days&fte=${fteSalary}&ptDays=3`}
                           className="text-[#006B4E] hover:underline"
                         >
                           {formatCurrencyWhole(d3.annualSalary)}
@@ -307,7 +307,7 @@ export function ConversionTable({ mode = 'both' }: ConversionTableProps) {
                       </td>
                       <td className="px-4 py-2.5 text-right font-medium">
                         <Link
-                          href={`/part-time-salary-calculator/${fteSalary}/4/`}
+                          href={`/part-time-salary-calculator/?basis=days&fte=${fteSalary}&ptDays=4`}
                           className="text-[#005EB8] hover:underline"
                         >
                           {formatCurrencyWhole(d4.annualSalary)}
