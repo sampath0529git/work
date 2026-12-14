@@ -143,7 +143,7 @@ export function WageResults({
     return (
       <div
         role="alert"
-        className="flex flex-col gap-4 rounded-xl border border-[#DC2626]/30 bg-red-50/70 p-6 shadow-xs"
+        className="flex flex-col gap-4 rounded-xl border border-[#DC2626]/30 bg-red-50/70 p-4 shadow-xs sm:p-6"
       >
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#DC2626]" aria-hidden="true" />
@@ -165,7 +165,7 @@ export function WageResults({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset to default values</span>
@@ -178,7 +178,7 @@ export function WageResults({
   return (
     <div
       aria-live="polite"
-      className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
+      className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
     >
       {/* Headline Summary */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
@@ -231,7 +231,7 @@ export function WageResults({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-2 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
@@ -244,7 +244,7 @@ export function WageResults({
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-2 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -259,7 +259,7 @@ export function WageResults({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-2 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Print / PDF</span>
@@ -268,7 +268,7 @@ export function WageResults({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
@@ -585,7 +585,7 @@ export function WageResults({
           type="button"
           aria-expanded={showMethodDetails}
           onClick={() => setShowMethodDetails((v) => !v)}
-          className="flex min-h-[38px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
+          className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
         >
           <span>How this hourly wage was calculated</span>
           <ChevronDown
@@ -664,7 +664,7 @@ export function WageResults({
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Link
             href={`/take-home-pay-calculator/?salary=${roundedAnnualForTax}`}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#007958] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#007958] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <span>
               Open full Take Home Pay breakdown for {formatCurrencyWhole(roundedAnnualForTax)}

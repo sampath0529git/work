@@ -6,6 +6,7 @@ import { FaqSection } from '@/components/FaqSection';
 import { JsonLd } from '@/components/JsonLd';
 import { MinimumWageTable } from '@/components/MinimumWageTable';
 import { WageCalculator } from '@/components/WageCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import {
   buildAbsoluteUrl,
@@ -188,13 +189,13 @@ export default function HourlyWageCalculatorPage() {
   ] as const;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd data={webAppSchema} />
       <JsonLd data={faqSchema} />
       <JsonLd data={breadcrumbSchema} />
 
       {/* 1. Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 text-xs text-[#475569] sm:mb-4">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href="/" className="hover:text-[#005EB8] hover:underline">
@@ -215,11 +216,11 @@ export default function HourlyWageCalculatorPage() {
       </nav>
 
       {/* 2. Single H1 + 3. Intro & Freshness Meta (>= 300 words) */}
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+      <header className="mb-4 sm:mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-[#172033] sm:text-4xl">
           Hourly Wage Calculator UK (2026/27)
         </h1>
-        <div className="mt-3 max-w-4xl space-y-3 text-base leading-relaxed text-[#475569]">
+        <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
           <p>
             Use our free <strong className="font-semibold text-[#172033]">hourly wage calculator</strong> to convert any <strong className="font-semibold text-[#172033]">wage per hour</strong> and shift schedule into daily, weekly, four-weekly, monthly and annual gross pay alongside estimated net take-home earnings—or switch tabs to convert an annual, monthly or weekly salary back into an exact hourly rate. Built as a complete <strong className="font-semibold text-[#172033]">hours and wage calculator</strong> for the 2026/27 UK tax year (6 April 2026 to 5 April 2027), it applies verified HMRC PAYE Income Tax bands for England, Wales, Northern Ireland and Scotland, Class 1 Employee or Class 4 self-employed National Insurance, workplace pensions and student loan repayments.
           </p>
@@ -229,8 +230,8 @@ export default function HourlyWageCalculatorPage() {
           <p>
             Every calculation checks your base hourly rate against statutory April 2026 UK National Minimum Wage and National Living Wage floors (£12.71/hr for age 21+, £10.85/hr for ages 18–20, and £8.00/hr for under-18s and eligible first-year apprentices) and shows daily pay across both your shift pattern and the 253 UK working-day benchmark. Adjust your 2026/27 tax code (1257L or Scottish S1257L), workplace pension method (Net Pay, Relief at Source or salary sacrifice), annual bonuses and student loan plan to review gross and take-home hourly earnings instantly.
           </p>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569]">
+        </CollapsibleIntro>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569] sm:mt-3">
           <span>Last updated: 6 April 2026</span>
           <span aria-hidden="true">·</span>
           <span>Rates for 6 April 2026 to 5 April 2027</span>
@@ -240,7 +241,7 @@ export default function HourlyWageCalculatorPage() {
       </header>
 
       {/* 4. Interactive Calculator above the fold in reserved min-height container */}
-      <section aria-label="Hourly wage calculator" className="min-h-[580px]">
+      <section aria-label="Hourly wage calculator" className="min-h-[420px] sm:min-h-[540px]">
         <noscript>
           <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-[#92400E]">
             JavaScript is disabled in your browser. Below is a static illustration for £15.00/hour at 37.5 hours a week, plus full UK conversion and minimum wage tables below.

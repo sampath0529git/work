@@ -507,7 +507,7 @@ export function PartTimeSalaryCalculator() {
       {/* Input Panel */}
       <section
         aria-label="Part time salary calculator inputs"
-        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
+        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
       >
         {/* 3-Tab Mode Switcher */}
         <div
@@ -522,7 +522,7 @@ export function PartTimeSalaryCalculator() {
             aria-selected={state.tab === 'fte-to-pt'}
             aria-controls="panel-part-time-calc"
             onClick={() => setState((prev) => ({ ...prev, tab: 'fte-to-pt' }))}
-            className={`min-h-[42px] rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+            className={`min-h-[44px] rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
               state.tab === 'fte-to-pt'
                 ? 'bg-[#007958] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#172033]'
@@ -537,7 +537,7 @@ export function PartTimeSalaryCalculator() {
             aria-selected={state.tab === 'pt-to-fte'}
             aria-controls="panel-part-time-calc"
             onClick={() => setState((prev) => ({ ...prev, tab: 'pt-to-fte' }))}
-            className={`min-h-[42px] rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+            className={`min-h-[44px] rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
               state.tab === 'pt-to-fte'
                 ? 'bg-[#007958] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#172033]'
@@ -552,7 +552,7 @@ export function PartTimeSalaryCalculator() {
             aria-selected={state.tab === 'hourly-to-pt'}
             aria-controls="panel-part-time-calc"
             onClick={() => setState((prev) => ({ ...prev, tab: 'hourly-to-pt' }))}
-            className={`min-h-[42px] rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+            className={`min-h-[44px] rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
               state.tab === 'hourly-to-pt'
                 ? 'bg-[#007958] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#172033]'
@@ -711,13 +711,13 @@ export function PartTimeSalaryCalculator() {
               <div
                 role="group"
                 aria-label="Work out by hours or days"
-                className="mt-1.5 grid grid-cols-2 gap-2"
+                className="mt-1.5 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2"
               >
                 <button
                   type="button"
                   aria-pressed={state.basis === 'hours'}
                   onClick={() => setState((prev) => ({ ...prev, basis: 'hours' }))}
-                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
+                  className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
                     state.basis === 'hours'
                       ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                       : 'border-[#CBD5E1] bg-white text-[#475569] hover:text-[#172033]'
@@ -729,7 +729,7 @@ export function PartTimeSalaryCalculator() {
                   type="button"
                   aria-pressed={state.basis === 'days'}
                   onClick={() => setState((prev) => ({ ...prev, basis: 'days' }))}
-                  className={`min-h-[42px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
+                  className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
                     state.basis === 'days'
                       ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                       : 'border-[#CBD5E1] bg-white text-[#475569] hover:text-[#172033]'
@@ -891,7 +891,7 @@ export function PartTimeSalaryCalculator() {
                     onClick={() =>
                       setState((prev) => ({ ...prev, fullTimeHours: preset }))
                     }
-                    className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
+                    className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
                       state.fullTimeHours === preset
                         ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                         : 'border-[#CBD5E1] bg-white text-[#475569] hover:text-[#172033]'
@@ -981,13 +981,13 @@ export function PartTimeSalaryCalculator() {
               <div
                 role="group"
                 aria-label="Toggle gross or net take-home pay focus"
-                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+                className="mt-1.5 grid grid-cols-1 gap-1 rounded-lg bg-[#F4F7FA] p-1 min-[360px]:grid-cols-2"
               >
                 <button
                   type="button"
                   aria-pressed={state.payView === 'gross'}
                   onClick={() => setState((prev) => ({ ...prev, payView: 'gross' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.payView === 'gross'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -999,7 +999,7 @@ export function PartTimeSalaryCalculator() {
                   type="button"
                   aria-pressed={state.payView === 'net'}
                   onClick={() => setState((prev) => ({ ...prev, payView: 'net' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.payView === 'net'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -1017,13 +1017,13 @@ export function PartTimeSalaryCalculator() {
               <div
                 role="group"
                 aria-label="UK tax region"
-                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+                className="mt-1.5 grid grid-cols-1 gap-1 rounded-lg bg-[#F4F7FA] p-1 min-[360px]:grid-cols-2"
               >
                 <button
                   type="button"
                   aria-pressed={state.region === 'rUK'}
                   onClick={() => setState((prev) => ({ ...prev, region: 'rUK' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.region === 'rUK'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -1035,7 +1035,7 @@ export function PartTimeSalaryCalculator() {
                   type="button"
                   aria-pressed={state.region === 'scotland'}
                   onClick={() => setState((prev) => ({ ...prev, region: 'scotland' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.region === 'scotland'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -1081,7 +1081,7 @@ export function PartTimeSalaryCalculator() {
                 type="button"
                 aria-expanded={showPartYear}
                 onClick={() => setShowPartYear((v) => !v)}
-                className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+                className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
               >
                 <span>Term-time &amp; part-year weeks worked</span>
                 {showPartYear ? (
@@ -1100,7 +1100,7 @@ export function PartTimeSalaryCalculator() {
                     >
                       Weeks worked per year (max 52)
                     </label>
-                    <div className="mt-1 flex items-center gap-2">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
                       <input
                         id="pt-weeks-worked-input"
                         type="number"
@@ -1116,14 +1116,14 @@ export function PartTimeSalaryCalculator() {
                         }
                         aria-invalid={Boolean(weeksError)}
                         aria-describedby={weeksError ? 'pt-weeks-error' : undefined}
-                        className="min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="min-h-[44px] min-w-[96px] flex-1 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() =>
                           setState((prev) => ({ ...prev, weeksWorked: '39' }))
                         }
-                        className="min-h-[40px] shrink-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#475569] hover:text-[#172033]"
+                        className="min-h-[44px] shrink-0 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#172033]"
                       >
                         39 wks
                       </button>
@@ -1132,7 +1132,7 @@ export function PartTimeSalaryCalculator() {
                         onClick={() =>
                           setState((prev) => ({ ...prev, weeksWorked: '52' }))
                         }
-                        className="min-h-[40px] shrink-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#475569] hover:text-[#172033]"
+                        className="min-h-[44px] shrink-0 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#172033]"
                       >
                         52 wks
                       </button>
@@ -1158,7 +1158,7 @@ export function PartTimeSalaryCalculator() {
                             partYearSchedule: 'spread',
                           }))
                         }
-                        className={`min-h-[38px] rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`min-h-[44px] rounded-md border px-2.5 py-2 text-xs font-semibold transition-colors ${
                           state.partYearSchedule === 'spread'
                             ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                             : 'border-[#CBD5E1] bg-white text-[#475569]'
@@ -1175,7 +1175,7 @@ export function PartTimeSalaryCalculator() {
                             partYearSchedule: 'worked-only',
                           }))
                         }
-                        className={`min-h-[38px] rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`min-h-[44px] rounded-md border px-2.5 py-2 text-xs font-semibold transition-colors ${
                           state.partYearSchedule === 'worked-only'
                             ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                             : 'border-[#CBD5E1] bg-white text-[#475569]'
@@ -1200,7 +1200,7 @@ export function PartTimeSalaryCalculator() {
               type="button"
               aria-expanded={showTaxOptions}
               onClick={() => setShowTaxOptions((v) => !v)}
-              className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+              className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
             >
               <span>Tax code, pension, student loan &amp; bonus</span>
               {showTaxOptions ? (
@@ -1232,7 +1232,7 @@ export function PartTimeSalaryCalculator() {
                       }
                       aria-invalid={Boolean(bonusError)}
                       aria-describedby={bonusError ? 'pt-bonus-error' : undefined}
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                     />
                     {bonusError && (
                       <p id="pt-bonus-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1261,7 +1261,7 @@ export function PartTimeSalaryCalculator() {
                       placeholder="1257L"
                       aria-invalid={Boolean(taxCodeError)}
                       aria-describedby={taxCodeError ? 'pt-tax-code-error' : undefined}
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm font-semibold uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm font-semibold uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
                     />
                     {taxCodeError && (
                       <p id="pt-tax-code-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1288,7 +1288,7 @@ export function PartTimeSalaryCalculator() {
                           pensionType: e.target.value as PensionSchemeType,
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
                     >
                       <option value="none">No pension</option>
                       <option value="salary-sacrifice">Salary sacrifice</option>
@@ -1321,7 +1321,7 @@ export function PartTimeSalaryCalculator() {
                         }
                         aria-invalid={Boolean(pensionError)}
                         aria-describedby={pensionError ? 'pt-pension-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                       {pensionError && (
                         <p id="pt-pension-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1354,7 +1354,7 @@ export function PartTimeSalaryCalculator() {
                         studentLoanPlan: e.target.value as StudentLoanPlan,
                       }))
                     }
-                    className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
                   >
                     <option value="none">No student loan</option>
                     <option value="plan1">Plan 1 (£26,900 threshold · 9%)</option>
@@ -1364,7 +1364,7 @@ export function PartTimeSalaryCalculator() {
                   </select>
                 </div>
 
-                <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
                   <input
                     type="checkbox"
                     checked={state.postgradLoan}

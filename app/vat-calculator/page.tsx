@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { VatCalculator } from '@/components/calculators/VatCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -213,7 +214,7 @@ function DefaultVatFallback({ result }: { result: VatCalculationResult }) {
 
 export default function VatCalculatorPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={[
           buildWebApplicationSchema({
@@ -227,8 +228,8 @@ export default function VatCalculatorPage() {
       />
 
       {/* Visible Breadcrumb Trail */}
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569] sm:text-sm">
           {BREADCRUMB_ITEMS.map((item, index) => {
             const isLast = index === BREADCRUMB_ITEMS.length - 1;
             return (
@@ -255,69 +256,71 @@ export default function VatCalculatorPage() {
       </nav>
 
       {/* Header, H1 & >300 Words Pre-Calculator UK VAT Guidance */}
-      <header className="mb-8 space-y-5">
+      <header className="mb-4 sm:mb-6">
         <div>
-          <p className="text-sm font-semibold text-[#006B4E]">
+          <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
             Last reviewed: 6 April 2026 · UK Tax Year 2026/27 (6 April 2026 – 5 April 2027)
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
             {spec.h1}
           </h1>
-          <p className="mt-3 max-w-4xl text-base leading-relaxed text-[#475569]">
-            Use this free{' '}
-            <strong className="font-semibold text-[#172033]">online VAT calculator</strong> to add
-            Value Added Tax to net quotes or{' '}
-            <strong className="font-semibold text-[#172033]">calculate VAT from gross</strong>{' '}
-            receipts for the 2026/27 UK tax year. Built as both a forward pricing tool and an
-            accurate <strong className="font-semibold text-[#172033]">remove VAT calculator</strong>
-            , it supports HMRC’s standard 20%, reduced 5%, zero 0%, and custom percentage rates with
-            exact nearest-penny half-up rounding and instant VAT fraction breakdowns.
-          </p>
-        </div>
+          <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
+            <p>
+              Use this free{' '}
+              <strong className="font-semibold text-[#172033]">online VAT calculator</strong> to add
+              Value Added Tax to net quotes or{' '}
+              <strong className="font-semibold text-[#172033]">calculate VAT from gross</strong>{' '}
+              receipts for the 2026/27 UK tax year. Built as both a forward pricing tool and an
+              accurate <strong className="font-semibold text-[#172033]">remove VAT calculator</strong>
+              , it supports HMRC’s standard 20%, reduced 5%, zero 0%, and custom percentage rates with
+              exact nearest-penny half-up rounding and instant VAT fraction breakdowns.
+            </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              What to enter in this VAT calculator 2026
-            </p>
-            <p className="mt-1.5">
-              Pick your calculation mode below: choose{' '}
-              <strong className="font-medium text-[#172033]">Add / Remove VAT</strong> for single
-              invoices, switch to{' '}
-              <strong className="font-medium text-[#172033]">Flat Rate Scheme</strong> for
-              sector-based HMRC returns (up to the £150,000 excl. VAT joining limit), model
-              second-hand profit margins under the{' '}
-              <strong className="font-medium text-[#172033]">Margin Scheme</strong>, or total
-              mixed-rate invoices in{' '}
-              <strong className="font-medium text-[#172033]">Bulk / Multi-Item</strong> mode.
-            </p>
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  What to enter in this VAT calculator 2026
+                </p>
+                <p className="mt-1.5">
+                  Pick your calculation mode below: choose{' '}
+                  <strong className="font-medium text-[#172033]">Add / Remove VAT</strong> for single
+                  invoices, switch to{' '}
+                  <strong className="font-medium text-[#172033]">Flat Rate Scheme</strong> for
+                  sector-based HMRC returns (up to the £150,000 excl. VAT joining limit), model
+                  second-hand profit margins under the{' '}
+                  <strong className="font-medium text-[#172033]">Margin Scheme</strong>, or total
+                  mixed-rate invoices in{' '}
+                  <strong className="font-medium text-[#172033]">Bulk / Multi-Item</strong> mode.
+                </p>
+              </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              Instant VAT fractions, thresholds &amp; registration checks
-            </p>
-            <p className="mt-1.5">
-              Whenever you use the{' '}
-              <strong className="font-medium text-[#172033]">VAT calculator remove VAT</strong>{' '}
-              toggle, results show the exact HMRC gross fraction—1/6 of gross at 20% and 1/21 of
-              gross at 5%—alongside net amount, VAT element, gross total, quarterly equivalent, and
-              automatic alerts when turnover reaches the 2026/27 £90,000 registration threshold. For
-              a full walkthrough of registration deadlines, read our{' '}
-              <Link
-                href="/blog/uk-vat-registration-and-pricing-guide-2026-27/"
-                className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
-              >
-                2026/27 UK VAT Registration &amp; Pricing Guide
-              </Link>
-              .
-            </p>
-          </div>
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  Instant VAT fractions, thresholds &amp; registration checks
+                </p>
+                <p className="mt-1.5">
+                  Whenever you use the{' '}
+                  <strong className="font-medium text-[#172033]">VAT calculator remove VAT</strong>{' '}
+                  toggle, results show the exact HMRC gross fraction—1/6 of gross at 20% and 1/21 of
+                  gross at 5%—alongside net amount, VAT element, gross total, quarterly equivalent, and
+                  automatic alerts when turnover reaches the 2026/27 £90,000 registration threshold. For
+                  a full walkthrough of registration deadlines, read our{' '}
+                  <Link
+                    href="/blog/uk-vat-registration-and-pricing-guide-2026-27/"
+                    className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
+                  >
+                    2026/27 UK VAT Registration &amp; Pricing Guide
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </CollapsibleIntro>
         </div>
       </header>
 
       {/* Interactive VAT Calculator Above the Fold */}
-      <section aria-label="Online VAT calculator" className="mb-12 min-h-[500px]">
+      <section aria-label="Online VAT calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[500px]">
         <noscript>
           <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
             <p className="font-semibold">

@@ -204,7 +204,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
   return (
     <div
       aria-live="polite"
-      className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
+      className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
         <div>
@@ -235,7 +235,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
           <button
             type="button"
             onClick={handleCopySummary}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-2 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
@@ -248,7 +248,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-2 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -263,7 +263,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1]/90 bg-white/85 px-3 py-2 text-xs font-semibold text-[#172033] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Print / PDF</span>
@@ -272,7 +272,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
@@ -296,7 +296,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setDisplayPeriod(opt.id)}
-                className={`min-h-[38px] flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                className={`min-h-[44px] flex-1 rounded-md px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                   active
                     ? 'bg-[#007958] text-white shadow-xs'
                     : 'text-[#475569] hover:bg-white hover:text-[#172033]'
@@ -458,7 +458,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
           type="button"
           aria-expanded={showMethodDetails}
           onClick={() => setShowMethodDetails((v) => !v)}
-          className="flex min-h-[40px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
+          className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
         >
           <span>Itemised Tax, NI &amp; Student Loan Calculation</span>
           <ChevronDown
@@ -517,7 +517,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
 
             <div className="grid gap-4 md:grid-cols-2">
               {/* Income Tax by band */}
-              <div className="overflow-hidden rounded-lg border border-[#E2E8F0]">
+              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
                 <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
                   Income Tax by band ({result.region === 'scotland' ? 'Scotland' : 'Eng / Wales / NI'})
                 </div>
@@ -556,7 +556,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
 
               {/* National Insurance & Student Loan Split */}
               <div className="space-y-3">
-                <div className="overflow-hidden rounded-lg border border-[#E2E8F0]">
+                <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
                   <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
                     Class 1 National Insurance (Category A)
                   </div>
@@ -590,7 +590,7 @@ export function ResultsBreakdown({ result, onReset }: ResultsBreakdownProps) {
                 </div>
 
                 {(activeLoanCfg || postgradCfg) && (
-                  <div className="overflow-hidden rounded-lg border border-[#E2E8F0]">
+                  <div className="overflow-x-auto rounded-lg border border-[#E2E8F0]">
                     <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs font-semibold text-[#172033]">
                       Student Loan Repayments (NI-able pay {formatGBP(result.niableIncome)})
                     </div>

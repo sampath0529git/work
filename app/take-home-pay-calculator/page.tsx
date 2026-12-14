@@ -6,6 +6,7 @@ import { ExamplesTable } from '@/components/ExamplesTable';
 import { FaqSection, TAKE_HOME_FAQS } from '@/components/FaqSection';
 import { JsonLd } from '@/components/JsonLd';
 import { RatesTables } from '@/components/RatesTables';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import {
   buildAbsoluteUrl,
@@ -126,13 +127,13 @@ export default function TakeHomePayCalculatorPage() {
   ] as const;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd data={webAppSchema} />
       <JsonLd data={faqSchema} />
       <JsonLd data={breadcrumbSchema} />
 
       {/* 1. Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 text-xs text-[#475569] sm:mb-4">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href="/" className="hover:text-[#005EB8] hover:underline">
@@ -153,11 +154,11 @@ export default function TakeHomePayCalculatorPage() {
       </nav>
 
       {/* 2. Single H1 + 3. Intro & Freshness Meta (>= 300 words) */}
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+      <header className="mb-4 sm:mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-[#172033] sm:text-4xl">
           Take Home Pay Calculator UK (2026/27)
         </h1>
-        <div className="mt-3 max-w-4xl space-y-3 text-base leading-relaxed text-[#475569]">
+        <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
           <p>
             Use our free <strong className="font-semibold text-[#172033]">take home pay calculator UK</strong> to work out exactly what lands in your bank account each month, four weeks, week, day or hour. Built as a comprehensive <strong className="font-semibold text-[#172033]">pay after tax calculator</strong> for the 2026/27 tax year (6 April 2026 to 5 April 2027), it applies verified HMRC PAYE Income Tax bands across England, Wales, Northern Ireland and Scotland alongside Class 1 Employee National Insurance (8% main rate and 2% upper rate), workplace pension contributions and student loan deductions.
           </p>
@@ -167,8 +168,8 @@ export default function TakeHomePayCalculatorPage() {
           <p>
             Unlike a basic uk pay after tax calculator that only estimates flat percentages, our uk take home pay calculator automatically models the £100,000 Personal Allowance taper (where the tax-free £12,570 allowance shrinks by £1 for every £2 earned up to £125,140), highlights your exact marginal deduction rate and effective tax rate, checks National Living Wage compliance (£12.71/hr) on salary sacrifice, and separates employee cash deductions from employer pension contributions so you can calculate take home pay accurately before accepting a job offer, pay rise or pension change.
           </p>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569]">
+        </CollapsibleIntro>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569] sm:mt-3">
           <span>Last updated: {cfg.lastUpdated}</span>
           <span aria-hidden="true">·</span>
           <span>
@@ -180,7 +181,7 @@ export default function TakeHomePayCalculatorPage() {
       </header>
 
       {/* 4. Interactive Calculator above the fold in reserved min-height container */}
-      <section aria-label="Take home pay calculator" className="min-h-[620px]">
+      <section aria-label="Take home pay calculator" className="min-h-[420px] sm:min-h-[580px]">
         <noscript>
           <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-[#92400E]">
             JavaScript is disabled in your browser. Below is a static 2026/27 illustration for a £30,000 salary, plus full rate tables and example breakdowns further down the page.

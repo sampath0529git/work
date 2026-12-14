@@ -33,7 +33,7 @@ export function EmployerCostResults({ result }: EmployerCostResultsProps) {
 
   if (!result) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <p className="text-sm font-medium text-[#475569]">
           Enter valid salary, pension percentage (0%–100%), headcount (1–500), and overhead figures
           to calculate total 2026/27 UK employment cost.
@@ -98,7 +98,7 @@ export function EmployerCostResults({ result }: EmployerCostResultsProps) {
 
   return (
     <div aria-live="polite" className="space-y-6">
-      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
+      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-[#172033]">
@@ -116,7 +116,7 @@ export function EmployerCostResults({ result }: EmployerCostResultsProps) {
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedSummary ? (
                 <Check className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function EmployerCostResults({ result }: EmployerCostResultsProps) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               <Printer className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
               Print
@@ -483,28 +483,28 @@ export function EmployerCostResults({ result }: EmployerCostResultsProps) {
         <div className="grid gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href="/take-home-pay-calculator/"
-            className="group flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
+            className="group flex min-h-[44px] items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
           >
             <span>Employee Take-Home Pay</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </Link>
           <Link
             href="/employer-ni-calculator/"
-            className="group flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
+            className="group flex min-h-[44px] items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
           >
             <span>Dedicated Employer NI</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </Link>
           <Link
             href="/salary-sacrifice-calculator/"
-            className="group flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
+            className="group flex min-h-[44px] items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
           >
             <span>Salary Sacrifice Savings</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </Link>
           <Link
             href="/national-insurance-calculator/"
-            className="group flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
+            className="group flex min-h-[44px] items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5 text-xs font-semibold text-[#172033] hover:border-[#005EB8] hover:text-[#005EB8]"
           >
             <span>National Insurance Rates</span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

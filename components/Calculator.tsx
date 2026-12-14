@@ -367,7 +367,7 @@ export function Calculator() {
         {/* Input Form Panel */}
         <section
           aria-label="Salary and tax inputs"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
         >
           <div className="space-y-4">
             {/* Quick scenario presets */}
@@ -383,7 +383,7 @@ export function Calculator() {
                       key={amt}
                       type="button"
                       onClick={() => applySalaryPreset(amt)}
-                      className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                      className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                         isActive
                           ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                           : 'border-[#CBD5E1] bg-white/80 text-[#172033] hover:bg-[#F8FAFC]'
@@ -396,7 +396,7 @@ export function Calculator() {
                 <button
                   type="button"
                   onClick={applyAutoEnrolmentPreset}
-                  className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.pensionType === 'relief-at-source' &&
                     state.pensionValue === '5' &&
                     state.employerPension === '3'
@@ -409,7 +409,7 @@ export function Calculator() {
                 <button
                   type="button"
                   onClick={applyTeacherTpsPreset}
-                  className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.pensionType === 'net-pay' && state.pensionMode === 'percent'
                       ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                       : 'border-[#CBD5E1] bg-white/80 text-[#172033] hover:bg-[#F8FAFC]'
@@ -492,13 +492,13 @@ export function Calculator() {
                 <div
                   role="group"
                   aria-label="UK tax region"
-                  className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+                  className="mt-1.5 grid grid-cols-1 gap-1 rounded-lg bg-[#F4F7FA] p-1 min-[360px]:grid-cols-2"
                 >
                   <button
                     type="button"
                     aria-pressed={state.region === 'rUK'}
                     onClick={() => setState((prev) => ({ ...prev, region: 'rUK' }))}
-                    className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                       state.region === 'rUK'
                         ? 'bg-[#007958] text-white shadow-xs'
                         : 'text-[#475569] hover:text-[#172033]'
@@ -510,7 +510,7 @@ export function Calculator() {
                     type="button"
                     aria-pressed={state.region === 'scotland'}
                     onClick={() => setState((prev) => ({ ...prev, region: 'scotland' }))}
-                    className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                    className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                       state.region === 'scotland'
                         ? 'bg-[#007958] text-white shadow-xs'
                         : 'text-[#475569] hover:text-[#172033]'
@@ -543,7 +543,7 @@ export function Calculator() {
                     }
                     aria-invalid={Boolean(hoursError)}
                     aria-describedby={hoursError ? 'hours-error' : undefined}
-                    className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                   />
                   {hoursError && (
                     <p id="hours-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
@@ -570,7 +570,7 @@ export function Calculator() {
                     }
                     aria-invalid={Boolean(daysError)}
                     aria-describedby={daysError ? 'days-error' : undefined}
-                    className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                   />
                   {daysError && (
                     <p id="days-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
@@ -630,7 +630,7 @@ export function Calculator() {
                         }
                         aria-invalid={Boolean(pensionError)}
                         aria-describedby={pensionError ? 'pension-value-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                     </div>
                     <div className="col-span-5">
@@ -642,7 +642,7 @@ export function Calculator() {
                           onClick={() =>
                             setState((prev) => ({ ...prev, pensionMode: 'percent' }))
                           }
-                          className={`min-h-[32px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
+                          className={`min-h-[44px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
                             state.pensionMode === 'percent'
                               ? 'bg-[#007958] text-white'
                               : 'text-[#475569]'
@@ -656,7 +656,7 @@ export function Calculator() {
                           onClick={() =>
                             setState((prev) => ({ ...prev, pensionMode: 'amount' }))
                           }
-                          className={`min-h-[32px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
+                          className={`min-h-[44px] rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
                             state.pensionMode === 'amount'
                               ? 'bg-[#007958] text-white'
                               : 'text-[#475569]'
@@ -692,7 +692,7 @@ export function Calculator() {
                       }
                       aria-invalid={Boolean(employerPensionError)}
                       aria-describedby={employerPensionError ? 'employer-pension-error' : undefined}
-                      className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                     />
                     {employerPensionError && (
                       <p
@@ -734,7 +734,7 @@ export function Calculator() {
                 <option value="plan5">Plan 5 (over £25,000 at 9%)</option>
               </select>
 
-              <label className="mt-3 flex min-h-[36px] cursor-pointer items-center gap-2.5 text-sm text-[#172033]">
+              <label className="mt-2 flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-[#172033]">
                 <input
                   id="postgrad-loan-checkbox"
                   type="checkbox"
@@ -754,7 +754,7 @@ export function Calculator() {
                 type="button"
                 aria-expanded={showAdvanced}
                 onClick={() => setShowAdvanced((v) => !v)}
-                className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+                className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
               >
                 <span>Bonus, tax code, Benefits in Kind &amp; NI options</span>
                 {showAdvanced ? (
@@ -784,7 +784,7 @@ export function Calculator() {
                         placeholder="1257L"
                         aria-invalid={Boolean(taxCodeWarning)}
                         aria-describedby={taxCodeWarning ? 'tax-code-error' : 'tax-code-help'}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
                       />
                       {!taxCodeWarning && (
                         <p id="tax-code-help" className="mt-1 text-[11px] text-[#475569]">
@@ -812,7 +812,7 @@ export function Calculator() {
                         }
                         aria-invalid={Boolean(bonusError)}
                         aria-describedby={bonusError ? 'bonus-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -833,7 +833,7 @@ export function Calculator() {
                         }
                         aria-invalid={Boolean(preTaxError)}
                         aria-describedby={preTaxError ? 'pretax-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -854,7 +854,7 @@ export function Calculator() {
                         }
                         aria-invalid={Boolean(bikError)}
                         aria-describedby={bikError ? 'bik-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -880,7 +880,7 @@ export function Calculator() {
                     </p>
                   )}
 
-                  <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
+                  <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
                     <input
                       id="ni-exempt-checkbox"
                       type="checkbox"
@@ -902,7 +902,7 @@ export function Calculator() {
                 type="button"
                 aria-expanded={compareEnabled}
                 onClick={() => setCompareEnabled((v) => !v)}
-                className="flex min-h-[40px] w-full items-center justify-between rounded-lg border border-[#CBD5E1]/90 bg-[#F8FAFC]/80 px-3.5 py-2 text-left text-xs font-semibold text-[#172033] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-[#CBD5E1]/90 bg-[#F8FAFC]/80 px-3.5 py-2 text-left text-xs font-semibold text-[#172033] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
               >
                 <span className="flex items-center gap-2">
                   <ArrowLeftRight className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
@@ -919,7 +919,7 @@ export function Calculator() {
           {hasBlockingError ? (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50/90 p-6 text-sm text-[#991B1B] shadow-xs"
+              className="rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-[#991B1B] shadow-xs sm:p-6"
             >
               <p className="text-base font-bold text-[#7F1D1D]">
                 Please fix the highlighted input before calculating
@@ -937,7 +937,7 @@ export function Calculator() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-4 inline-flex min-h-[40px] items-center rounded-lg border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-[#7F1D1D] transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+                className="mt-4 inline-flex min-h-[44px] items-center rounded-lg border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-[#7F1D1D] transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
               >
                 Reset to £30,000 default
               </button>
@@ -952,7 +952,7 @@ export function Calculator() {
       {compareEnabled && !hasBlockingError && (
         <section
           aria-labelledby="compare-salaries-heading"
-          className="rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
+          className="rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
             <div>
@@ -985,7 +985,7 @@ export function Calculator() {
                 value={compareSalary}
                 onChange={(e) => setCompareSalary(e.target.value)}
                 aria-invalid={Boolean(compareSalaryError)}
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
               />
               {compareSalaryError && (
                 <p role="alert" className="mt-1 text-xs text-[#DC2626]">
@@ -1004,7 +1004,7 @@ export function Calculator() {
                 id="compare-pension-type"
                 value={comparePensionType}
                 onChange={(e) => setComparePensionType(e.target.value as PensionSchemeType)}
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
               >
                 <option value="none">No pension</option>
                 <option value="salary-sacrifice">Salary sacrifice</option>
@@ -1029,7 +1029,7 @@ export function Calculator() {
                 value={comparePensionPercent}
                 onChange={(e) => setComparePensionPercent(e.target.value)}
                 aria-invalid={Boolean(comparePensionError)}
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none disabled:bg-[#F4F7FA] disabled:text-[#475569]"
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-semibold text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none disabled:bg-[#F4F7FA] disabled:text-[#475569]"
               />
               {comparePensionError && (
                 <p role="alert" className="mt-1 text-xs text-[#DC2626]">

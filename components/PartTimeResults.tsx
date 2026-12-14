@@ -196,7 +196,7 @@ export function PartTimeResults({
   return (
     <div
       aria-live="polite"
-      className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
+      className="flex flex-col gap-5 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
     >
       {/* Headline Summary */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
@@ -321,7 +321,7 @@ export function PartTimeResults({
               type="button"
               aria-pressed={payView === 'gross'}
               onClick={() => onPayViewChange('gross')}
-              className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+              className={`min-h-[44px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                 payView === 'gross'
                   ? 'bg-[#007958] text-white shadow-xs'
                   : 'text-[#475569] hover:text-[#172033]'
@@ -333,7 +333,7 @@ export function PartTimeResults({
               type="button"
               aria-pressed={payView === 'net'}
               onClick={() => onPayViewChange('net')}
-              className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+              className={`min-h-[44px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                 payView === 'net'
                   ? 'bg-[#007958] text-white shadow-xs'
                   : 'text-[#475569] hover:text-[#172033]'
@@ -346,7 +346,7 @@ export function PartTimeResults({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-[#006B4E]" aria-hidden="true" />
@@ -359,7 +359,7 @@ export function PartTimeResults({
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -374,7 +374,7 @@ export function PartTimeResults({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#172033] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Print</span>
@@ -383,7 +383,7 @@ export function PartTimeResults({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#172033] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
@@ -790,7 +790,7 @@ export function PartTimeResults({
           type="button"
           aria-expanded={showMethodDetails}
           onClick={() => setShowMethodDetails((v) => !v)}
-          className="flex min-h-[38px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
+          className="flex min-h-[44px] w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#172033] uppercase hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] print:hidden"
         >
           <span>How this part-time salary was calculated</span>
           <ChevronDown
@@ -906,7 +906,7 @@ export function PartTimeResults({
           {/* Query params ?pay=&period=annual are read by /components/Calculator.tsx */}
           <Link
             href={`/take-home-pay-calculator/?pay=${roundedAnnualForTax}&period=annual`}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#007958] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#007958] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#005941] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
           >
             <span>
               Open full Take Home Pay breakdown for {formatCurrencyWhole(roundedAnnualForTax)}

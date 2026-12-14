@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { MaternityPayCalculator } from '@/components/calculators/MaternityPayCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -205,7 +206,7 @@ function DefaultSmpFallback({ result }: { result: SmpResult }) {
 
 export default function MaternityPayCalculatorPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={[
           buildWebApplicationSchema({
@@ -219,8 +220,8 @@ export default function MaternityPayCalculatorPage() {
       />
 
       {/* Visible Breadcrumb Trail */}
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569] sm:text-sm">
           {BREADCRUMB_ITEMS.map((item, index) => {
             const isLast = index === BREADCRUMB_ITEMS.length - 1;
             return (
@@ -247,69 +248,71 @@ export default function MaternityPayCalculatorPage() {
       </nav>
 
       {/* Header, H1 & >300 Words Pre-Calculator UK SMP Guidance */}
-      <header className="mb-8 space-y-5">
+      <header className="mb-4 sm:mb-6">
         <div>
-          <p className="text-sm font-semibold text-[#006B4E]">
+          <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
             Last reviewed: 6 April 2026 · UK Tax Year 2026/27 (Statutory Maternity Pay &amp; Leave)
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
             {spec.h1}
           </h1>
-          <p className="mt-3 max-w-4xl text-base leading-relaxed text-[#475569]">
-            Use our free <strong className="font-semibold text-[#172033]">maternity pay calculator</strong>{' '}
-            to estimate your 2026/27 UK Statutory Maternity Pay (SMP) eligibility, weekly rates, and
-            full 39-week gross entitlement before tax. Built as a dedicated{' '}
-            <strong className="font-semibold text-[#172033]">statutory maternity pay calculator</strong>{' '}
-            for UK employees and agency workers, it models the two statutory pay phases—90% of
-            Average Weekly Earnings (AWE) for weeks 1 to 6, followed by the lower of £194.32 per
-            week or 90% of AWE for weeks 7 to 39—alongside the 2026/27 £129.00/week Lower Earnings
-            Limit.
-          </p>
-        </div>
+          <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
+            <p>
+              Use our free <strong className="font-semibold text-[#172033]">maternity pay calculator</strong>{' '}
+              to estimate your 2026/27 UK Statutory Maternity Pay (SMP) eligibility, weekly rates, and
+              full 39-week gross entitlement before tax. Built as a dedicated{' '}
+              <strong className="font-semibold text-[#172033]">statutory maternity pay calculator</strong>{' '}
+              for UK employees and agency workers, it models the two statutory pay phases—90% of
+              Average Weekly Earnings (AWE) for weeks 1 to 6, followed by the lower of £194.32 per
+              week or 90% of AWE for weeks 7 to 39—alongside the 2026/27 £129.00/week Lower Earnings
+              Limit.
+            </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              How to use this maternity pay calculator UK tool
-            </p>
-            <p className="mt-1.5">
-              Choose whether to enter your Average Weekly Earnings directly, your 8-week gross pay
-              total before the Qualifying Week, your monthly salary, or your annual salary so our{' '}
-              <strong className="font-medium text-[#172033]">maternity pay calculator uk</strong>{' '}
-              engine computes your exact weekly figure. Then select your employment status, choose
-              how many paid SMP weeks (up to 39) and total maternity leave weeks (up to 52) you plan
-              to take, and confirm the 26-week service check to{' '}
-              <strong className="font-medium text-[#172033]">calculate maternity pay</strong>{' '}
-              accurately to the penny.
-            </p>
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  How to use this maternity pay calculator UK tool
+                </p>
+                <p className="mt-1.5">
+                  Choose whether to enter your Average Weekly Earnings directly, your 8-week gross pay
+                  total before the Qualifying Week, your monthly salary, or your annual salary so our{' '}
+                  <strong className="font-medium text-[#172033]">maternity pay calculator uk</strong>{' '}
+                  engine computes your exact weekly figure. Then select your employment status, choose
+                  how many paid SMP weeks (up to 39) and total maternity leave weeks (up to 52) you plan
+                  to take, and confirm the 26-week service check to{' '}
+                  <strong className="font-medium text-[#172033]">calculate maternity pay</strong>{' '}
+                  accurately to the penny.
+                </p>
+              </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              Qualifying Week dates, 52-week leave &amp; Maternity Allowance
-            </p>
-            <p className="mt-1.5">
-              This <strong className="font-medium text-[#172033]">calculator for maternity pay</strong>{' '}
-              also includes an optional baby due-date input that automatically works out your
-              Expected Week of Childbirth, your Qualifying Week (the 15th week before your due
-              week), the 26-week continuous employment start deadline, and your earliest SMP start
-              date (11 weeks before birth). If your earnings fall below £129/week or you are
-              self-employed, the tool directs you toward Maternity Allowance, and you can read more
-              in our{' '}
-              <Link
-                href="/blog/uk-holiday-entitlement-and-ssp-rules-2026-27/"
-                className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
-              >
-                2026/27 UK Statutory Pay &amp; Leave Guide
-              </Link>
-              .
-            </p>
-          </div>
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  Qualifying Week dates, 52-week leave &amp; Maternity Allowance
+                </p>
+                <p className="mt-1.5">
+                  This <strong className="font-medium text-[#172033]">calculator for maternity pay</strong>{' '}
+                  also includes an optional baby due-date input that automatically works out your
+                  Expected Week of Childbirth, your Qualifying Week (the 15th week before your due
+                  week), the 26-week continuous employment start deadline, and your earliest SMP start
+                  date (11 weeks before birth). If your earnings fall below £129/week or you are
+                  self-employed, the tool directs you toward Maternity Allowance, and you can read more
+                  in our{' '}
+                  <Link
+                    href="/blog/uk-holiday-entitlement-and-ssp-rules-2026-27/"
+                    className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
+                  >
+                    2026/27 UK Statutory Pay &amp; Leave Guide
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </CollapsibleIntro>
         </div>
       </header>
 
       {/* Interactive Maternity Pay Calculator Above the Fold */}
-      <section aria-label="Statutory maternity pay calculator" className="mb-12 min-h-[540px]">
+      <section aria-label="Statutory maternity pay calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
           <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
             <p className="font-semibold">

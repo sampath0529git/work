@@ -30,7 +30,7 @@ export function FreelanceResults({
 
   if (!result) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <p className="text-sm font-medium text-[#475569]">
           Enter valid non-negative figures (£0 to £10,000,000) to calculate your 2026/27 UK freelance tax, Class 4 National Insurance, Student Loan, and take-home profit.
         </p>
@@ -106,7 +106,7 @@ export function FreelanceResults({
   return (
     <div aria-live="polite" className="space-y-6">
       {/* Main KPI Card & Breakdown Table */}
-      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
+      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-[#172033]">
@@ -124,11 +124,11 @@ export function FreelanceResults({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 print:hidden">
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedSummary ? (
                 <>
@@ -145,7 +145,7 @@ export function FreelanceResults({
             <button
               type="button"
               onClick={() => typeof window !== 'undefined' && window.print()}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               <Printer aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Print</span>
@@ -434,7 +434,7 @@ export function FreelanceResults({
 
       {/* Ltd Company vs Freelance & Optional Inside IR35 Comparison */}
       {(ltd || ir35) && (
-        <div className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
+        <div className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
           <div className="flex items-start gap-2.5">
             <Building2 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#005EB8]" />
             <div>
@@ -608,7 +608,7 @@ export function FreelanceResults({
 
       {/* Band Breakdowns */}
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
+        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
           <h3 className="text-sm font-bold text-[#172033]">
             Income Tax Bands ({tax.region === 'scotland' ? 'Scotland' : 'England, Wales & NI'})
           </h3>
@@ -658,7 +658,7 @@ export function FreelanceResults({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
+        <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
           <h3 className="text-sm font-bold text-[#172033]">
             Class 4 National Insurance Bands
           </h3>
@@ -700,7 +700,7 @@ export function FreelanceResults({
       </div>
 
       {/* Payments on Account & Deadlines */}
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <div className="flex items-start gap-3">
           <Calendar aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#007958]" />
           <div className="min-w-0 flex-1 space-y-3">
@@ -765,7 +765,7 @@ export function FreelanceResults({
       </div>
 
       {/* Step-by-Step Explanation */}
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <div className="flex items-start gap-3">
           <Layers aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#007958]" />
           <div className="min-w-0 flex-1 space-y-2 text-xs leading-relaxed text-[#475569]">
@@ -791,7 +791,7 @@ export function FreelanceResults({
       </div>
 
       {/* Status & Not Tax Advice Box */}
-      <div className="space-y-3 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-5 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm">
+      <div className="space-y-3 rounded-xl border border-white/80 bg-[#F4F7FA]/75 p-4 text-xs leading-relaxed text-[#475569] ring-1 ring-[#E2E8F0]/80 backdrop-blur-sm sm:p-5">
         <div className="flex items-start gap-2">
           <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#007958]" />
           <p>

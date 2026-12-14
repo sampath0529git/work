@@ -10,6 +10,7 @@ import type { FaqItem } from '@/lib/seo/schema';
 import { buildWebApplicationSchema } from '@/lib/seo/schema';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 
@@ -71,7 +72,7 @@ export function CalculatorPageLayout({
     .filter((item): item is CalculatorDefinition => Boolean(item));
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={buildWebApplicationSchema({
           name: calc.name,
@@ -90,25 +91,25 @@ export function CalculatorPageLayout({
       />
 
       {/* Header */}
-      <header className="mb-8">
-        <p className="text-sm font-semibold text-[#006B4E]">
+      <header className="mb-4 sm:mb-6">
+        <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
           {primaryCat.name} · 2026/27 UK Tax Year (6 April 2026 – 5 April 2027)
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
           {kw.h1}
         </h1>
-        <div className="mt-3 max-w-4xl space-y-2.5 text-base leading-relaxed text-[#475569]">
+        <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
           <p>{content.intro}</p>
           {content.introExtended?.map((para, idx) => (
             <p key={idx} className="text-sm sm:text-base">
               {para}
             </p>
           ))}
-        </div>
+        </CollapsibleIntro>
       </header>
 
       {/* Interactive Calculator (Form first on mobile, side-by-side on desktop) */}
-      <div className="mb-12">{children}</div>
+      <div className="mb-10 sm:mb-12">{children}</div>
 
       {/* Engine-Generated Worked Example & Methodology */}
       <div className="grid gap-8 lg:grid-cols-12">

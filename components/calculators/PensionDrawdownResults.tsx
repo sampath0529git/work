@@ -42,7 +42,7 @@ export function PensionDrawdownResults({
 
   if (!activeResult) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <p className="text-sm font-medium text-[#475569]">
           Enter valid non-negative pension figures (pot £0–£10,000,000, growth −100% to 50%, annual
           fee 0%–10%, inflation 0%–100%, starting age 55–95) to model your 2026/27 UK pension
@@ -107,7 +107,7 @@ export function PensionDrawdownResults({
 
   return (
     <div aria-live="polite" className="space-y-6">
-      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
+      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
         {/* Header + Copy / Print */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -125,11 +125,11 @@ export function PensionDrawdownResults({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 print:hidden">
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedSummary ? (
                 <>
@@ -146,7 +146,7 @@ export function PensionDrawdownResults({
             <button
               type="button"
               onClick={() => typeof window !== 'undefined' && window.print()}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               <Printer aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Print</span>
@@ -370,7 +370,7 @@ export function PensionDrawdownResults({
                     <button
                       type="button"
                       onClick={() => setShowAllScheduleRows((prev) => !prev)}
-                      className="min-h-[36px] rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#005EB8] hover:border-[#005EB8]"
+                      className="min-h-[44px] rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#005EB8] hover:border-[#005EB8]"
                     >
                       {showAllScheduleRows
                         ? 'Show key milestones'
@@ -492,7 +492,7 @@ export function PensionDrawdownResults({
               <p className="font-semibold text-[#005EB8]">
                 GOV.UK Formula (Drawdown Tables Effective 1 September 2025)
               </p>
-              <p className="mt-1 font-mono text-xs text-[#172033]">
+              <p className="mt-1 break-words font-mono text-xs text-[#172033]">
                 Basis Amount = ({formatPenceAsGbp(cappedResult.designatedDrawdownFundPence)} ÷ £1,000)
                 × £{cappedResult.gadRatePerThousandPounds.toFixed(2)} ={' '}
                 {formatPenceAsGbp(cappedResult.basisAmountAnnualPence)} · Limit ={' '}
@@ -582,7 +582,7 @@ export function PensionDrawdownResults({
             <span>Still contributing before retirement and checking HMRC tax relief?</span>
             <Link
               href="/pension-tax-relief-calculator/"
-              className="inline-flex items-center gap-1 font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
+              className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
             >
               <span>Open Pension Tax Relief Calculator</span>
               <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />

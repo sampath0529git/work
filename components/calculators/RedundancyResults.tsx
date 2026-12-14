@@ -24,7 +24,7 @@ export function RedundancyResults({ result }: RedundancyResultsProps) {
 
   if (!result) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <p className="text-sm font-medium text-[#DC2626]">
           Fix the highlighted input error(s) to calculate your 2026/27 UK statutory redundancy pay.
         </p>
@@ -72,7 +72,7 @@ export function RedundancyResults({ result }: RedundancyResultsProps) {
 
   return (
     <div aria-live="polite" className="space-y-6">
-      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
+      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-[#172033]">
@@ -91,7 +91,7 @@ export function RedundancyResults({ result }: RedundancyResultsProps) {
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedSummary ? (
                 <>
@@ -109,7 +109,7 @@ export function RedundancyResults({ result }: RedundancyResultsProps) {
             <button
               type="button"
               onClick={() => typeof window !== 'undefined' && window.print()}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8] print:hidden"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-[#005EB8] print:hidden"
             >
               <Printer aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Print</span>
@@ -280,26 +280,26 @@ export function RedundancyResults({ result }: RedundancyResultsProps) {
             Pay Conversion, Tax Treatment &amp; Package Summary
           </h3>
           <dl className="mt-2 divide-y divide-[#E2E8F0] rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] text-xs sm:text-sm">
-            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <dt className="text-[#475569]">Uncapped gross pay (Weekly / Monthly / Annual)</dt>
-              <dd className="text-right font-mono font-semibold tabular-nums text-[#172033]">
+              <dd className="break-words font-mono font-semibold tabular-nums text-[#172033] sm:text-right">
                 {formatPenceAsGbp(result.uncappedWeeklyPayPence)}/wk ·{' '}
                 {formatPenceAsGbp(result.monthlyEquivalentUncappedPence)}/mo ·{' '}
                 {formatPenceAsGbp(result.annualEquivalentUncappedPence)}/yr
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <dt className="text-[#475569]">
                 Statutory weekly pay cap ({result.jurisdiction === 'ni' ? 'NI 2026/27' : 'GB 2026/27'})
               </dt>
-              <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+              <dd className="break-words font-mono font-semibold tabular-nums text-[#172033] sm:text-right">
                 {formatPenceAsGbp(result.weeklyPayCapPence)}/wk (max payout{' '}
                 {formatPenceAsGbp(result.maxStatutoryPayoutPence)})
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+            <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <dt className="text-[#475569]">Statutory redundancy entitlement</dt>
-              <dd className="font-mono font-bold tabular-nums text-[#006B4E]">
+              <dd className="font-mono font-bold tabular-nums text-[#006B4E] sm:text-right">
                 {formatPenceAsGbp(result.statutoryRedundancyPayPence)}
               </dd>
             </div>
@@ -307,41 +307,41 @@ export function RedundancyResults({ result }: RedundancyResultsProps) {
             {hasExtraPackage && (
               <>
                 {result.contractualEnhancedPayPence > 0 && (
-                  <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="text-[#475569]">
                       Contractual / enhanced redundancy offer (replaces statutory if higher)
                     </dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+                    <dd className="font-mono font-semibold tabular-nums text-[#172033] sm:text-right">
                       {formatPenceAsGbp(result.totalRedundancyCompensationPence)}
                     </dd>
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <dt className="text-[#475569]">Tax-free redundancy portion (up to £30,000 limit)</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#006B4E]">
+                  <dd className="font-mono font-semibold tabular-nums text-[#006B4E] sm:text-right">
                     {formatPenceAsGbp(result.taxFreeRedundancyPortionPence)}
                   </dd>
                 </div>
                 {result.taxableExcessOver30kPence > 0 && (
-                  <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="text-[#92400E]">Taxable redundancy excess above £30,000</dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#92400E]">
+                    <dd className="font-mono font-semibold tabular-nums text-[#92400E] sm:text-right">
                       {formatPenceAsGbp(result.taxableExcessOver30kPence)}
                     </dd>
                   </div>
                 )}
                 {result.noticePayPence > 0 && (
-                  <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="text-[#475569]">Notice pay / PILON (taxed as normal earnings)</dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+                    <dd className="font-mono font-semibold tabular-nums text-[#172033] sm:text-right">
                       {formatPenceAsGbp(result.noticePayPence)}
                     </dd>
                   </div>
                 )}
                 {result.holidayPayPence > 0 && (
-                  <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+                  <div className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <dt className="text-[#475569]">Accrued unused holiday pay (taxed as normal earnings)</dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#172033]">
+                    <dd className="font-mono font-semibold tabular-nums text-[#172033] sm:text-right">
                       {formatPenceAsGbp(result.holidayPayPence)}
                     </dd>
                   </div>

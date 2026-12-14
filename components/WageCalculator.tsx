@@ -559,13 +559,13 @@ export function WageCalculator() {
       {/* Input Form Panel */}
       <section
         aria-label="Hourly wage calculator inputs"
-        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
+        className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6 lg:col-span-5 print:hidden"
       >
         {/* Two-way Mode Switcher */}
         <div
           role="tablist"
           aria-label="Conversion direction"
-          className="grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+          className="grid grid-cols-1 gap-1 rounded-lg bg-[#F4F7FA] p-1 min-[340px]:grid-cols-2"
         >
           <button
             type="button"
@@ -576,7 +576,7 @@ export function WageCalculator() {
             onClick={() =>
               setState((prev) => ({ ...prev, mode: 'hourly-to-earnings' }))
             }
-            className={`min-h-[42px] rounded-md px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
+            className={`min-h-[44px] rounded-md px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
               state.mode === 'hourly-to-earnings'
                 ? 'bg-[#007958] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#172033]'
@@ -593,7 +593,7 @@ export function WageCalculator() {
             onClick={() =>
               setState((prev) => ({ ...prev, mode: 'salary-to-hourly' }))
             }
-            className={`min-h-[42px] rounded-md px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
+            className={`min-h-[44px] rounded-md px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] sm:text-sm ${
               state.mode === 'salary-to-hourly'
                 ? 'bg-[#007958] text-white shadow-xs'
                 : 'text-[#475569] hover:text-[#172033]'
@@ -617,7 +617,7 @@ export function WageCalculator() {
                 key={preset.id}
                 type="button"
                 onClick={() => handleApplyPreset(preset)}
-                className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                   isActive
                     ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                     : 'border-[#CBD5E1] bg-white text-[#475569] hover:border-[#005EB8] hover:text-[#172033]'
@@ -911,7 +911,7 @@ export function WageCalculator() {
               <div
                 role="group"
                 aria-label="Employment status"
-                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+                className="mt-1.5 grid grid-cols-1 gap-1 rounded-lg bg-[#F4F7FA] p-1 min-[360px]:grid-cols-2"
               >
                 <button
                   type="button"
@@ -919,7 +919,7 @@ export function WageCalculator() {
                   onClick={() =>
                     setState((prev) => ({ ...prev, employmentStatus: 'employed' }))
                   }
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.employmentStatus === 'employed'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -933,7 +933,7 @@ export function WageCalculator() {
                   onClick={() =>
                     setState((prev) => ({ ...prev, employmentStatus: 'self-employed' }))
                   }
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.employmentStatus === 'self-employed'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -951,13 +951,13 @@ export function WageCalculator() {
               <div
                 role="group"
                 aria-label="UK tax region"
-                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-[#F4F7FA] p-1"
+                className="mt-1.5 grid grid-cols-1 gap-1 rounded-lg bg-[#F4F7FA] p-1 min-[360px]:grid-cols-2"
               >
                 <button
                   type="button"
                   aria-pressed={state.region === 'rUK'}
                   onClick={() => setState((prev) => ({ ...prev, region: 'rUK' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.region === 'rUK'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -969,7 +969,7 @@ export function WageCalculator() {
                   type="button"
                   aria-pressed={state.region === 'scotland'}
                   onClick={() => setState((prev) => ({ ...prev, region: 'scotland' }))}
-                  className={`min-h-[38px] rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8] ${
                     state.region === 'scotland'
                       ? 'bg-[#007958] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#172033]'
@@ -1015,7 +1015,7 @@ export function WageCalculator() {
                 type="button"
                 aria-expanded={showAdvancedHourly}
                 onClick={() => setShowAdvancedHourly((v) => !v)}
-                className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+                className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
               >
                 <span>Overtime, unpaid breaks, weeks &amp; holiday pay</span>
                 {showAdvancedHourly ? (
@@ -1047,7 +1047,7 @@ export function WageCalculator() {
                         }
                         aria-invalid={Boolean(weeksError)}
                         aria-describedby={weeksError ? 'weeks-per-year-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                       {weeksError && (
                         <p id="weeks-per-year-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1074,7 +1074,7 @@ export function WageCalculator() {
                         }
                         aria-invalid={Boolean(unpaidWeeksError)}
                         aria-describedby={unpaidWeeksError ? 'unpaid-weeks-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                       {unpaidWeeksError && (
                         <p id="unpaid-weeks-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1106,7 +1106,7 @@ export function WageCalculator() {
                       }
                       aria-invalid={Boolean(breakError)}
                       aria-describedby={breakError ? 'unpaid-breaks-error' : undefined}
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                     />
                     {breakError && (
                       <p id="unpaid-breaks-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1138,7 +1138,7 @@ export function WageCalculator() {
                         }
                         aria-invalid={Boolean(overtimeHoursError)}
                         aria-describedby={overtimeHoursError ? 'overtime-hours-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                       {overtimeHoursError && (
                         <p id="overtime-hours-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1168,14 +1168,14 @@ export function WageCalculator() {
                         }
                         aria-invalid={Boolean(overtimeMultError)}
                         aria-describedby={overtimeMultError ? 'overtime-mult-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                       {overtimeMultError && (
                         <p id="overtime-mult-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
                           {overtimeMultError}
                         </p>
                       )}
-                      <div className="mt-1.5 flex gap-1">
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {OVERTIME_MULTIPLIER_PRESETS.map((preset) => (
                           <button
                             key={preset}
@@ -1183,7 +1183,7 @@ export function WageCalculator() {
                             onClick={() =>
                               setState((prev) => ({ ...prev, overtimeMultiplier: preset }))
                             }
-                            className={`rounded border px-2 py-0.5 text-xs font-medium transition-colors ${
+                            className={`min-h-[44px] flex-1 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                               state.overtimeMultiplier === preset
                                 ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                                 : 'border-[#CBD5E1] bg-white text-[#475569] hover:text-[#172033]'
@@ -1212,7 +1212,7 @@ export function WageCalculator() {
                           holidayPayMode: e.target.value as HolidayPayMode,
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
                     >
                       <option value="included">
                         Paid annual leave included in 52 weeks
@@ -1233,7 +1233,7 @@ export function WageCalculator() {
               type="button"
               aria-expanded={showTaxOptions}
               onClick={() => setShowTaxOptions((v) => !v)}
-              className="flex min-h-[40px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
+              className="flex min-h-[44px] w-full items-center justify-between text-left text-sm font-semibold text-[#005EB8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005EB8]"
             >
               <span>Tax code, pension, student loan &amp; bonus</span>
               {showTaxOptions ? (
@@ -1265,7 +1265,7 @@ export function WageCalculator() {
                       }
                       aria-invalid={Boolean(bonusError)}
                       aria-describedby={bonusError ? 'wage-bonus-error' : undefined}
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                     />
                     {bonusError && (
                       <p id="wage-bonus-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1295,7 +1295,7 @@ export function WageCalculator() {
                         placeholder="1257L"
                         aria-invalid={Boolean(taxCodeError)}
                         aria-describedby={taxCodeError ? 'wage-tax-code-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm font-semibold uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm font-semibold uppercase text-[#172033] focus:border-[#005EB8] focus:outline-none"
                       />
                       {taxCodeError && (
                         <p id="wage-tax-code-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1325,7 +1325,7 @@ export function WageCalculator() {
                           pensionType: e.target.value as PensionSchemeType,
                         }))
                       }
-                      className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                      className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
                     >
                       <option value="none">No pension</option>
                       {state.employmentStatus === 'employed' ? (
@@ -1364,7 +1364,7 @@ export function WageCalculator() {
                         }
                         aria-invalid={Boolean(pensionError)}
                         aria-describedby={pensionError ? 'wage-pension-error' : undefined}
-                        className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
+                        className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#172033] tabular-nums focus:border-[#005EB8] focus:outline-none"
                       />
                       {pensionError && (
                         <p id="wage-pension-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
@@ -1391,7 +1391,7 @@ export function WageCalculator() {
                         studentLoanPlan: e.target.value as StudentLoanPlan,
                       }))
                     }
-                    className="mt-1 min-h-[40px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-medium text-[#172033] focus:border-[#005EB8] focus:outline-none"
                   >
                     <option value="none">No student loan</option>
                     <option value="plan1">Plan 1 (£26,900 threshold · 9%)</option>
@@ -1401,7 +1401,7 @@ export function WageCalculator() {
                   </select>
                 </div>
 
-                <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-[#172033]">
                   <input
                     type="checkbox"
                     checked={state.postgradLoan}

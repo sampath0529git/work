@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { PensionDrawdownCalculator } from '@/components/calculators/PensionDrawdownCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -232,7 +233,7 @@ function DefaultDrawdownFallback({ result }: { result: PensionDrawdownResult }) 
 
 export default function PensionDrawdownCalculatorPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={[
           buildWebApplicationSchema({
@@ -246,8 +247,8 @@ export default function PensionDrawdownCalculatorPage() {
       />
 
       {/* Visible Breadcrumb Trail */}
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569] sm:text-sm">
           {BREADCRUMB_ITEMS.map((item, index) => {
             const isLast = index === BREADCRUMB_ITEMS.length - 1;
             return (
@@ -274,70 +275,72 @@ export default function PensionDrawdownCalculatorPage() {
       </nav>
 
       {/* Header, H1 & >300 Words Pre-Calculator UK Pension Drawdown Guidance */}
-      <header className="mb-8 space-y-5">
+      <header className="mb-4 sm:mb-6">
         <div>
-          <p className="text-sm font-semibold text-[#006B4E]">
+          <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
             Last reviewed: 6 April 2026 · UK Tax Year 2026/27 (6 April 2026 – 5 April 2027)
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
             {spec.h1}
           </h1>
-          <p className="mt-3 max-w-4xl text-base leading-relaxed text-[#475569]">
-            Use this{' '}
-            <strong className="font-semibold text-[#172033]">
-              free pension drawdown calculator
-            </strong>{' '}
-            to estimate retirement income, 25% tax-free lump sum limits, Income Tax, and pot
-            longevity for the 2026/27 UK tax year. Built as an accurate{' '}
-            <strong className="font-semibold text-[#172033]">pension drawdown calculator</strong>{' '}
-            for both Flexi-Access projections and Capped Drawdown checks, it enforces the £268,275
-            Lump Sum Allowance cap, accounts for fees and inflation, and models real-terms
-            purchasing power year by year.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              What to enter in this pension income drawdown calculator
-            </p>
-            <p className="mt-1.5">
-              Start by entering your defined-contribution pot value and choosing whether to take
-              your 25% tax-free cash (PCLS) upfront. In our{' '}
-              <strong className="font-medium text-[#172033]">
-                pension drawdown calculator UK
+          <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
+            <p>
+              Use this{' '}
+              <strong className="font-semibold text-[#172033]">
+                free pension drawdown calculator
               </strong>{' '}
-              mode, pick inflation-linked withdrawals, fixed annual pounds, or a percentage of
-              remaining pot (such as the 4% rule), then set your expected annual growth, platform
-              fee, inflation rate, starting age (55+), and projection horizon.
+              to estimate retirement income, 25% tax-free lump sum limits, Income Tax, and pot
+              longevity for the 2026/27 UK tax year. Built as an accurate{' '}
+              <strong className="font-semibold text-[#172033]">pension drawdown calculator</strong>{' '}
+              for both Flexi-Access projections and Capped Drawdown checks, it enforces the £268,275
+              Lump Sum Allowance cap, accounts for fees and inflation, and models real-terms
+              purchasing power year by year.
             </p>
-          </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              State Pension, Income Tax &amp; GOV.UK GAD Basis checks
-            </p>
-            <p className="mt-1.5">
-              This <strong className="font-medium text-[#172033]">UK pension drawdown calculator</strong>{' '}
-              lets you include the 2026/27 full New State Pension (£12,547.60/year) and choose
-              England, Wales &amp; NI or Scottish tax bands so net take-home estimates reflect your
-              real Personal Allowance. You can also switch to Capped Drawdown mode to calculate the
-              150% maximum limit from GOV.UK’s 1 September 2025 GAD tables. Planning contributions
-              before retirement? See our{' '}
-              <Link
-                href="/blog/salary-sacrifice-pension-vs-ev-2026-27/"
-                className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
-              >
-                2026/27 UK Pension &amp; Salary Sacrifice Guide
-              </Link>
-              .
-            </p>
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  What to enter in this pension income drawdown calculator
+                </p>
+                <p className="mt-1.5">
+                  Start by entering your defined-contribution pot value and choosing whether to take
+                  your 25% tax-free cash (PCLS) upfront. In our{' '}
+                  <strong className="font-medium text-[#172033]">
+                    pension drawdown calculator UK
+                  </strong>{' '}
+                  mode, pick inflation-linked withdrawals, fixed annual pounds, or a percentage of
+                  remaining pot (such as the 4% rule), then set your expected annual growth, platform
+                  fee, inflation rate, starting age (55+), and projection horizon.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  State Pension, Income Tax &amp; GOV.UK GAD Basis checks
+                </p>
+                <p className="mt-1.5">
+                  This <strong className="font-medium text-[#172033]">UK pension drawdown calculator</strong>{' '}
+                  lets you include the 2026/27 full New State Pension (£12,547.60/year) and choose
+                  England, Wales &amp; NI or Scottish tax bands so net take-home estimates reflect your
+                  real Personal Allowance. You can also switch to Capped Drawdown mode to calculate the
+                  150% maximum limit from GOV.UK’s 1 September 2025 GAD tables. Planning contributions
+                  before retirement? See our{' '}
+                  <Link
+                    href="/blog/salary-sacrifice-pension-vs-ev-2026-27/"
+                    className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
+                  >
+                    2026/27 UK Pension &amp; Salary Sacrifice Guide
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </CollapsibleIntro>
         </div>
       </header>
 
       {/* Interactive Pension Drawdown Calculator Above the Fold */}
-      <section aria-label="Pension drawdown calculator" className="mb-12 min-h-[540px]">
+      <section aria-label="Pension drawdown calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
           <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
             <p className="font-semibold">

@@ -52,7 +52,7 @@ export function VatResults({
 
   if (!activeResult) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <p className="text-sm font-medium text-[#475569]">
           Enter valid non-negative figures (£0 to £999,999,999.99) and a VAT rate between 0% and
           100% to calculate your 2026/27 UK VAT breakdown.
@@ -112,7 +112,7 @@ export function VatResults({
 
   return (
     <div aria-live="polite" className="space-y-6">
-      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
+      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
         {/* Header + Copy / Print Actions */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -142,11 +142,11 @@ export function VatResults({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 print:hidden">
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedSummary ? (
                 <>
@@ -163,7 +163,7 @@ export function VatResults({
             <button
               type="button"
               onClick={() => typeof window !== 'undefined' && window.print()}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               <Printer aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Print</span>
@@ -207,7 +207,7 @@ export function VatResults({
             {/* Step-by-step formula box */}
             <div className="rounded-xl border border-[#005EB8]/20 bg-[#EFF6FF]/60 p-4 text-xs text-[#172033]">
               <p className="font-semibold text-[#005EB8]">Formula Applied (2026/27 UK Rules)</p>
-              <p className="mt-1 font-mono text-xs text-[#172033]">
+              <p className="mt-1 break-words font-mono text-xs text-[#172033]">
                 {standardResult.operation === 'add'
                   ? `VAT = ${formatPenceAsGbp(standardResult.netAmountPence)} × ${(standardResult.vatRatePercent / 100).toFixed(2)} = ${formatPenceAsGbp(standardResult.vatAmountPence)} · Gross = ${formatPenceAsGbp(standardResult.netAmountPence)} + ${formatPenceAsGbp(standardResult.vatAmountPence)} = ${formatPenceAsGbp(standardResult.grossAmountPence)}`
                   : `Net = ${formatPenceAsGbp(standardResult.grossAmountPence)} ÷ ${(1 + standardResult.vatRatePercent / 100).toFixed(2)} = ${formatPenceAsGbp(standardResult.netAmountPence)} · VAT = ${formatPenceAsGbp(standardResult.grossAmountPence)} − ${formatPenceAsGbp(standardResult.netAmountPence)} = ${formatPenceAsGbp(standardResult.vatAmountPence)}`}

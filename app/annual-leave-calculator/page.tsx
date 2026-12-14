@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { AnnualLeaveCalculator } from '@/components/calculators/AnnualLeaveCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -251,7 +252,7 @@ function DefaultAnnualLeaveFallback({ result }: { result: AnnualLeaveResult }) {
 
 export default function AnnualLeaveCalculatorPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={[
           buildWebApplicationSchema({
@@ -265,8 +266,8 @@ export default function AnnualLeaveCalculatorPage() {
       />
 
       {/* Visible Breadcrumb Trail */}
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569] sm:text-sm">
           {BREADCRUMB_ITEMS.map((item, index) => {
             const isLast = index === BREADCRUMB_ITEMS.length - 1;
             return (
@@ -293,76 +294,78 @@ export default function AnnualLeaveCalculatorPage() {
       </nav>
 
       {/* Header, H1 & >300 Words Pre-Calculator UK Annual Leave Guidance */}
-      <header className="mb-8 space-y-5">
+      <header className="mb-4 sm:mb-6">
         <div>
-          <p className="text-sm font-semibold text-[#006B4E]">
+          <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
             Last reviewed: 6 April 2026 · UK Leave Year 2026/27 (Working Time Regulations 1998)
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
             {spec.h1}
           </h1>
-          <p className="mt-3 max-w-4xl text-base leading-relaxed text-[#475569]">
-            Use our free{' '}
-            <strong className="font-semibold text-[#172033]">annual leave calculator</strong> to
-            check your UK statutory and contractual paid time off for 2026/27. Built as a complete{' '}
-            <strong className="font-semibold text-[#172033]">holiday entitlement calculator</strong>{' '}
-            for employees, HR teams, and payroll managers, it helps you{' '}
-            <strong className="font-medium text-[#172033]">calculate annual leave</strong> in days
-            or hours across full-time, part-time, irregular-hours, and NHS Agenda for Change
-            schedules without rounding statutory days down. Full-time staff working five or more days
-            per week receive at least 28 paid days, while part-timers receive a fair pro-rata
-            share based on contracted shifts or weekly hours.
-          </p>
-        </div>
+          <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
+            <p>
+              Use our free{' '}
+              <strong className="font-semibold text-[#172033]">annual leave calculator</strong> to
+              check your UK statutory and contractual paid time off for 2026/27. Built as a complete{' '}
+              <strong className="font-semibold text-[#172033]">holiday entitlement calculator</strong>{' '}
+              for employees, HR teams, and payroll managers, it helps you{' '}
+              <strong className="font-medium text-[#172033]">calculate annual leave</strong> in days
+              or hours across full-time, part-time, irregular-hours, and NHS Agenda for Change
+              schedules without rounding statutory days down. Full-time staff working five or more days
+              per week receive at least 28 paid days, while part-timers receive a fair pro-rata
+              share based on contracted shifts or weekly hours.
+            </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              How to use this annual leave calculator UK tool
-            </p>
-            <p className="mt-1.5">
-              Start by selecting whether you want to{' '}
-              <strong className="font-medium text-[#172033]">
-                calculate holiday entitlement based on hours worked
-              </strong>
-              , regular days per week, or 12.07% irregular-hours accrual. In this{' '}
-              <strong className="font-medium text-[#172033]">annual leave calculator UK</strong>{' '}
-              workspace, pick statutory 5.6 weeks, an NHS service tier, or your custom employer
-              allowance, then choose your UK nation so England &amp; Wales (8), Scotland (9), or
-              Northern Ireland (10) bank holidays are pro-rated accurately alongside optional gross
-              holiday pay estimates from your hourly, daily, or annual salary rate.
-            </p>
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  How to use this annual leave calculator UK tool
+                </p>
+                <p className="mt-1.5">
+                  Start by selecting whether you want to{' '}
+                  <strong className="font-medium text-[#172033]">
+                    calculate holiday entitlement based on hours worked
+                  </strong>
+                  , regular days per week, or 12.07% irregular-hours accrual. In this{' '}
+                  <strong className="font-medium text-[#172033]">annual leave calculator UK</strong>{' '}
+                  workspace, pick statutory 5.6 weeks, an NHS service tier, or your custom employer
+                  allowance, then choose your UK nation so England &amp; Wales (8), Scotland (9), or
+                  Northern Ireland (10) bank holidays are pro-rated accurately alongside optional gross
+                  holiday pay estimates from your hourly, daily, or annual salary rate.
+                </p>
+              </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              Part-year joiners, leavers &amp; carry-over balance checks
-            </p>
-            <p className="mt-1.5">
-              This <strong className="font-medium text-[#172033]">holiday entitlement calculator uk</strong>{' '}
-              doubles as a{' '}
-              <strong className="font-medium text-[#172033]">
-                holiday entitlement when leaving a job calculator
-              </strong>{' '}
-              by comparing your exact leave-year start and end dates (such as April to March or
-              January to December) against leave already taken and Regulation 13A carry-over.
-              Whether you are{' '}
-              <strong className="font-medium text-[#172033]">calculating annual leave</strong> for
-              a new starter or checking unused final pay, you can also review our{' '}
-              <Link
-                href="/blog/uk-holiday-entitlement-and-ssp-rules-2026-27/"
-                className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
-              >
-                2026/27 UK Holiday Entitlement &amp; SSP Guide
-              </Link>
-              .
-            </p>
-          </div>
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  Part-year joiners, leavers &amp; carry-over balance checks
+                </p>
+                <p className="mt-1.5">
+                  This <strong className="font-medium text-[#172033]">holiday entitlement calculator uk</strong>{' '}
+                  doubles as a{' '}
+                  <strong className="font-medium text-[#172033]">
+                    holiday entitlement when leaving a job calculator
+                  </strong>{' '}
+                  by comparing your exact leave-year start and end dates (such as April to March or
+                  January to December) against leave already taken and Regulation 13A carry-over.
+                  Whether you are{' '}
+                  <strong className="font-medium text-[#172033]">calculating annual leave</strong> for
+                  a new starter or checking unused final pay, you can also review our{' '}
+                  <Link
+                    href="/blog/uk-holiday-entitlement-and-ssp-rules-2026-27/"
+                    className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
+                  >
+                    2026/27 UK Holiday Entitlement &amp; SSP Guide
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </CollapsibleIntro>
         </div>
       </header>
 
       {/* Interactive Annual Leave Calculator Above the Fold */}
-      <section aria-label="Annual leave calculator" className="mb-12 min-h-[540px]">
+      <section aria-label="Annual leave calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
           <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
             <p className="font-semibold">

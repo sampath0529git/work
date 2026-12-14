@@ -45,7 +45,7 @@ export function NationalInsuranceResults({
 
   if (!result) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <p className="text-sm font-medium text-[#475569]">
           Enter valid non-negative figures (£0 to £999,999) to calculate your 2026/27 UK National
           Insurance contributions.
@@ -141,7 +141,7 @@ export function NationalInsuranceResults({
 
   return (
     <div aria-live="polite" className="space-y-6">
-      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
+      <div className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-[#172033]">
@@ -162,11 +162,11 @@ export function NationalInsuranceResults({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 print:hidden">
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedSummary ? (
                 <>
@@ -183,7 +183,7 @@ export function NationalInsuranceResults({
             <button
               type="button"
               onClick={() => typeof window !== 'undefined' && window.print()}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               <Printer aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Print</span>
@@ -672,7 +672,7 @@ export function NationalInsuranceResults({
             {result.mode === 'employee' && (
               <Link
                 href="/take-home-pay-calculator/"
-                className="inline-flex items-center gap-1 font-semibold text-[#005EB8] hover:underline underline-offset-4"
+                className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[#005EB8] hover:underline underline-offset-4"
               >
                 <span>Add Income Tax in Take-Home Pay Calculator</span>
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -681,7 +681,7 @@ export function NationalInsuranceResults({
             {result.mode === 'employer' && (
               <Link
                 href="/employment-cost-calculator/"
-                className="inline-flex items-center gap-1 font-semibold text-[#005EB8] hover:underline underline-offset-4"
+                className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[#005EB8] hover:underline underline-offset-4"
               >
                 <span>Add Pension in Employment Cost Calculator</span>
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -690,7 +690,7 @@ export function NationalInsuranceResults({
             {(result.mode === 'self-employed' || result.mode === 'voluntary') && (
               <Link
                 href="/self-employed-tax-calculator/"
-                className="inline-flex items-center gap-1 font-semibold text-[#005EB8] hover:underline underline-offset-4"
+                className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[#005EB8] hover:underline underline-offset-4"
               >
                 <span>Estimate Income Tax in Self-Employed Calculator</span>
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />

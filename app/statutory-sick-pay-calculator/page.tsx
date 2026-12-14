@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { StatutorySickPayCalculator } from '@/components/calculators/StatutorySickPayCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -208,7 +209,7 @@ function DefaultSspFallback({ result }: { result: SspResult }) {
 
 export default function StatutorySickPayCalculatorPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={[
           buildWebApplicationSchema({
@@ -222,8 +223,8 @@ export default function StatutorySickPayCalculatorPage() {
       />
 
       {/* Visible Breadcrumb Trail */}
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569] sm:text-sm">
           {BREADCRUMB_ITEMS.map((item, index) => {
             const isLast = index === BREADCRUMB_ITEMS.length - 1;
             return (
@@ -250,64 +251,66 @@ export default function StatutorySickPayCalculatorPage() {
       </nav>
 
       {/* Header, H1 & >300 Words Pre-Calculator UK SSP Guidance */}
-      <header className="mb-8 space-y-5">
+      <header className="mb-4 sm:mb-6">
         <div>
-          <p className="text-sm font-semibold text-[#006B4E]">
+          <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
             Last reviewed: 6 April 2026 · UK Tax Year 2026/27 (Employment Rights Act Day-1 SSP Rules)
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
             {spec.h1}
           </h1>
-          <p className="mt-3 max-w-4xl text-base leading-relaxed text-[#475569]">
-            Use our free <strong className="font-semibold text-[#172033]">sick pay calculator</strong>{' '}
-            to check 2026/27 UK Statutory Sick Pay (SSP) eligibility, weekly and daily rates, and
-            total payable amounts from Day 1 of illness. Designed as an up-to-date{' '}
-            <strong className="font-semibold text-[#172033]">statutory sick pay calculator</strong>{' '}
-            for employees, agency workers, zero-hours staff, and payroll teams, it applies the 6
-            April 2026 reforms—paying the lower of £123.25 per week or 80% of average weekly
-            earnings (AWE) with zero waiting days and no Lower Earnings Limit.
-          </p>
-        </div>
+          <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
+            <p>
+              Use our free <strong className="font-semibold text-[#172033]">sick pay calculator</strong>{' '}
+              to check 2026/27 UK Statutory Sick Pay (SSP) eligibility, weekly and daily rates, and
+              total payable amounts from Day 1 of illness. Designed as an up-to-date{' '}
+              <strong className="font-semibold text-[#172033]">statutory sick pay calculator</strong>{' '}
+              for employees, agency workers, zero-hours staff, and payroll teams, it applies the 6
+              April 2026 reforms—paying the lower of £123.25 per week or 80% of average weekly
+              earnings (AWE) with zero waiting days and no Lower Earnings Limit.
+            </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              How to use this sick pay calculator UK tool
-            </p>
-            <p className="mt-1.5">
-              Start by entering your Average Weekly Earnings (AWE), your total gross pay over the 8
-              weeks prior to sickness, or your annual salary so our{' '}
-              <strong className="font-medium text-[#172033]">sick pay calculator uk</strong> engine
-              computes your exact 80% benchmark. Next, select your employment status and enter your
-              contracted qualifying days per week (1–7) along with total qualifying sick days missed
-              to <strong className="font-medium text-[#172033]">calculate statutory sick pay</strong>{' '}
-              accurate to the penny.
-            </p>
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  How to use this sick pay calculator UK tool
+                </p>
+                <p className="mt-1.5">
+                  Start by entering your Average Weekly Earnings (AWE), your total gross pay over the 8
+                  weeks prior to sickness, or your annual salary so our{' '}
+                  <strong className="font-medium text-[#172033]">sick pay calculator uk</strong> engine
+                  computes your exact 80% benchmark. Next, select your employment status and enter your
+                  contracted qualifying days per week (1–7) along with total qualifying sick days missed
+                  to <strong className="font-medium text-[#172033]">calculate statutory sick pay</strong>{' '}
+                  accurate to the penny.
+                </p>
+              </div>
 
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
-            <p className="font-semibold text-[#172033]">
-              Linked 8-week spells, 28-week limits &amp; company sick pay
-            </p>
-            <p className="mt-1.5">
-              When <strong className="font-medium text-[#172033]">calculating statutory sick pay</strong>{' '}
-              for repeat absences, tick the linked-spell option if an earlier SSP spell ended within
-              8 weeks so prior paid weeks are deducted from your 28-week statutory cap. You can
-              also add contractual daily sick pay to compare employer top-ups, and read our{' '}
-              <Link
-                href="/blog/uk-holiday-entitlement-and-ssp-rules-2026-27/"
-                className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
-              >
-                2026/27 UK Holiday Entitlement &amp; SSP Rules Guide
-              </Link>
-              .
-            </p>
-          </div>
+              <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 text-sm leading-relaxed text-[#475569] backdrop-blur-md">
+                <p className="font-semibold text-[#172033]">
+                  Linked 8-week spells, 28-week limits &amp; company sick pay
+                </p>
+                <p className="mt-1.5">
+                  When <strong className="font-medium text-[#172033]">calculating statutory sick pay</strong>{' '}
+                  for repeat absences, tick the linked-spell option if an earlier SSP spell ended within
+                  8 weeks so prior paid weeks are deducted from your 28-week statutory cap. You can
+                  also add contractual daily sick pay to compare employer top-ups, and read our{' '}
+                  <Link
+                    href="/blog/uk-holiday-entitlement-and-ssp-rules-2026-27/"
+                    className="font-semibold text-[#005EB8] underline underline-offset-4 hover:text-[#004A94]"
+                  >
+                    2026/27 UK Holiday Entitlement &amp; SSP Rules Guide
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </CollapsibleIntro>
         </div>
       </header>
 
       {/* Interactive Statutory Sick Pay Calculator Above the Fold */}
-      <section aria-label="Statutory sick pay calculator" className="mb-12 min-h-[540px]">
+      <section aria-label="Statutory sick pay calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
           <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md">
             <p className="font-semibold">

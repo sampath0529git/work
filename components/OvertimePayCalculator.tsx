@@ -483,7 +483,7 @@ export function OvertimePayCalculator() {
       <section aria-label="Overtime pay calculator inputs" className="lg:col-span-5">
         <form
           onSubmit={(e) => e.preventDefault()}
-          className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
+          className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
         >
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
@@ -521,7 +521,7 @@ export function OvertimePayCalculator() {
                   key={preset.id}
                   type="button"
                   onClick={() => applyPreset(preset.id)}
-                  className="min-h-[36px] rounded-md border border-[#E2E8F0] bg-[#F4F7FA] px-2.5 py-1 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  className="min-h-[44px] rounded-md border border-[#E2E8F0] bg-[#F4F7FA] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
                 >
                   {preset.label}
                 </button>
@@ -586,7 +586,7 @@ export function OvertimePayCalculator() {
                   key={hrs}
                   type="button"
                   onClick={() => setNormalHoursPerWeek(hrs)}
-                  className={`min-h-[32px] rounded-md border px-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
+                  className={`min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#005EB8] ${
                     normalHoursPerWeek === hrs
                       ? 'border-[#007958] bg-[#ECFDF5] text-[#006B4E]'
                       : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#172033]'
@@ -657,9 +657,9 @@ export function OvertimePayCalculator() {
                         value={row.label}
                         onChange={(e) => updateRow(row.id, { label: e.target.value })}
                         placeholder={`Overtime rate ${idx + 1}`}
-                        className="h-9 flex-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#172033] focus:border-[#007958] focus:outline-none"
+                        className="min-h-[44px] min-w-0 flex-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 text-xs font-semibold text-[#172033] focus:border-[#007958] focus:outline-none"
                       />
-                      <span className="font-mono text-xs font-semibold tabular-nums text-[#006B4E]">
+                      <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-[#006B4E]">
                         {formatPenceAsGbp(rowGrossPreview)}
                       </span>
                       {rows.length > 1 && (
@@ -667,7 +667,7 @@ export function OvertimePayCalculator() {
                           type="button"
                           onClick={() => removeRow(row.id)}
                           aria-label={`Remove overtime row ${idx + 1}`}
-                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md border border-[#E2E8F0] text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
                         >
                           <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                         </button>
@@ -864,7 +864,7 @@ export function OvertimePayCalculator() {
         {result ? (
           <div
             aria-live="polite"
-            className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/84 p-6 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7"
+            className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/84 p-4 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7"
           >
             {/* Results Top Bar */}
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -890,7 +890,7 @@ export function OvertimePayCalculator() {
                       type="button"
                       onClick={() => setPayView('net')}
                       aria-pressed={payView === 'net'}
-                      className={`min-h-[36px] rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                      className={`min-h-[44px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                         payView === 'net'
                           ? 'bg-[#007958] text-white'
                           : 'text-[#475569] hover:text-[#172033]'
@@ -902,7 +902,7 @@ export function OvertimePayCalculator() {
                       type="button"
                       onClick={() => setPayView('gross')}
                       aria-pressed={payView === 'gross'}
-                      className={`min-h-[36px] rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                      className={`min-h-[44px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                         payView === 'gross'
                           ? 'bg-[#007958] text-white'
                           : 'text-[#475569] hover:text-[#172033]'
@@ -916,7 +916,7 @@ export function OvertimePayCalculator() {
                 <button
                   type="button"
                   onClick={handleCopySummary}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
                 >
                   {copyFeedback === 'copied' ? (
                     <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
@@ -929,7 +929,7 @@ export function OvertimePayCalculator() {
                 <button
                   type="button"
                   onClick={handleShareLink}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
                 >
                   {shareFeedback === 'copied' ? (
                     <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
@@ -942,7 +942,7 @@ export function OvertimePayCalculator() {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F4F7FA] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
                 >
                   <Printer aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>Print</span>
@@ -1326,7 +1326,7 @@ export function OvertimePayCalculator() {
             </p>
           </div>
         ) : (
-          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09)]">
+          <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09)] sm:p-6">
             <p className="text-sm font-semibold text-[#172033]">Check your overtime inputs</p>
             <p className="mt-1 text-sm text-[#475569]">
               Please resolve the highlighted input validation error(s) to calculate your 2026/27 overtime pay and take-home estimate.

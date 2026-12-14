@@ -400,7 +400,7 @@ export function SelfAssessmentTaxCalculator() {
       form={
         <form
           onSubmit={(e) => e.preventDefault()}
-          className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
+          className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
         >
           <FormHeaderBar onReset={() => applyPreset(SA_PRESETS[0])} />
 
@@ -413,7 +413,7 @@ export function SelfAssessmentTaxCalculator() {
                   key={preset.label}
                   type="button"
                   onClick={() => applyPreset(preset)}
-                  className="min-h-[34px] whitespace-nowrap shrink-0 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1 text-xs font-medium text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+                  className="min-h-[44px] shrink-0 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2 text-xs font-medium text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
                 >
                   {preset.label}
                 </button>
@@ -442,7 +442,7 @@ export function SelfAssessmentTaxCalculator() {
               onChange={(e) => setTaxCode(e.target.value)}
               placeholder={region === 'scotland' ? 'S1257L (default)' : '1257L (default)'}
               aria-invalid={Boolean(fieldErrors.taxCode?.[0])}
-              className="w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#005EB8] focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#172033] focus:border-[#005EB8] focus:outline-none"
             />
             {fieldErrors.taxCode?.[0] && (
               <p role="alert" className="text-xs font-medium text-red-700">
@@ -520,7 +520,7 @@ export function SelfAssessmentTaxCalculator() {
                   value={payeTaxOverride}
                   onChange={(e) => setPayeTaxOverride(e.target.value)}
                   placeholder="Auto-estimated from salary"
-                  className="w-full rounded-lg border border-[#E2E8F0] bg-white py-2 pl-7 pr-3 font-mono text-sm tabular-nums text-[#172033] focus:border-[#005EB8] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-white py-2 pl-7 pr-3 font-mono text-sm tabular-nums text-[#172033] focus:border-[#005EB8] focus:outline-none"
                 />
               </div>
               {fieldErrors.payeTaxOverride?.[0] && (
@@ -666,7 +666,7 @@ export function SelfAssessmentTaxCalculator() {
             <button
               type="button"
               onClick={handleCopyShareUrl}
-              className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-medium text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2 text-xs font-medium text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {copiedLink ? (
                 <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />

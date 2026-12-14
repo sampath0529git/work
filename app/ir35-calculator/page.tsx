@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { Ir35Calculator } from '@/components/calculators/Ir35Calculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -224,7 +225,7 @@ function DefaultIr35Fallback({ result }: { result: Ir35ComparisonResult }) {
 
 export default function Ir35CalculatorPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={[
           buildWebApplicationSchema({
@@ -238,8 +239,8 @@ export default function Ir35CalculatorPage() {
       />
 
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569] sm:text-sm">
           {BREADCRUMB_ITEMS.map((item, index) => {
             const isLast = index === BREADCRUMB_ITEMS.length - 1;
             return (
@@ -266,29 +267,31 @@ export default function Ir35CalculatorPage() {
       </nav>
 
       {/* Header & H1 */}
-      <header className="mb-8">
-        <p className="text-sm font-semibold text-[#006B4E]">
+      <header className="mb-4 sm:mb-6">
+        <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
           Last reviewed: {rules.lastReviewedLabel} · Tax year {rules.taxYearLabel} ({rules.startsOn}{' '}
           – {rules.endsOn})
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
           {spec.h1}
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
-          Use this free{' '}
-          <strong className="font-semibold text-[#172033]">IR35 take home pay calculator</strong> to
-          compare <strong className="font-semibold text-[#172033]">Inside IR35</strong> umbrella or
-          deemed PAYE earnings against{' '}
-          <strong className="font-semibold text-[#172033]">Outside IR35</strong> Limited Company
-          salary and dividends for the {rules.taxYearLabel} UK tax year. Model 15% Employer Class 1
-          NI above £5,000, umbrella margins, Apprenticeship Levy, salary-sacrifice pensions,
-          19%–25% Corporation Tax, 10.75%/35.75%/39.35% dividend tax, Student Loans, and your exact
-          equivalent Inside IR35 day rate.
-        </p>
+        <CollapsibleIntro className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
+          <p>
+            Use this free{' '}
+            <strong className="font-semibold text-[#172033]">IR35 take home pay calculator</strong> to
+            compare <strong className="font-semibold text-[#172033]">Inside IR35</strong> umbrella or
+            deemed PAYE earnings against{' '}
+            <strong className="font-semibold text-[#172033]">Outside IR35</strong> Limited Company
+            salary and dividends for the {rules.taxYearLabel} UK tax year. Model 15% Employer Class 1
+            NI above £5,000, umbrella margins, Apprenticeship Levy, salary-sacrifice pensions,
+            19%–25% Corporation Tax, 10.75%/35.75%/39.35% dividend tax, Student Loans, and your exact
+            equivalent Inside IR35 day rate.
+          </p>
+        </CollapsibleIntro>
       </header>
 
       {/* Interactive Calculator Above the Fold */}
-      <section aria-label="IR35 take home pay calculator" className="mb-12 min-h-[540px]">
+      <section aria-label="IR35 take home pay calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
           <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
             <p className="font-semibold">

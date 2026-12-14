@@ -6,6 +6,7 @@ import { FaqSection } from '@/components/FaqSection';
 import { JsonLd } from '@/components/JsonLd';
 import { MinimumWageTable } from '@/components/MinimumWageTable';
 import { PartTimeSalaryCalculator } from '@/components/PartTimeSalaryCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import {
   buildAbsoluteUrl,
@@ -264,13 +265,13 @@ export default function PartTimeSalaryCalculatorPage() {
   const roundedDefaultForTax = Math.round(worked30k.annualSalary);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd data={webAppSchema} />
       <JsonLd data={faqSchema} />
       <JsonLd data={breadcrumbSchema} />
 
       {/* 1. Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 text-xs text-[#475569] sm:mb-4">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href="/" className="hover:text-[#005EB8] hover:underline">
@@ -291,14 +292,16 @@ export default function PartTimeSalaryCalculatorPage() {
       </nav>
 
       {/* 2. Single H1 + 3. Intro & Freshness Meta */}
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+      <header className="mb-4 sm:mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-[#172033] sm:text-4xl">
           Part Time Salary Calculator UK (2026/27)
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-[#475569]">
-          Use our free part time salary calculator to convert any full-time annual salary or hourly rate into pro-rata annual, monthly, weekly, daily and hourly pay based on your contracted hours or days. Built for the <strong className="text-[#172033]">2026/27 UK tax year</strong>, this salary calculator part time tool works out gross and net take-home pay across England, Wales, NI and Scotland after Income Tax, Class 1 National Insurance, student loans and workplace pensions, while checking April 2026 minimum wage compliance and 5.6-week statutory holiday entitlement.
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569]">
+        <CollapsibleIntro className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
+          <p>
+            Use our free part time salary calculator to convert any full-time annual salary or hourly rate into pro-rata annual, monthly, weekly, daily and hourly pay based on your contracted hours or days. Built for the <strong className="text-[#172033]">2026/27 UK tax year</strong>, this salary calculator part time tool works out gross and net take-home pay across England, Wales, NI and Scotland after Income Tax, Class 1 National Insurance, student loans and workplace pensions, while checking April 2026 minimum wage compliance and 5.6-week statutory holiday entitlement.
+          </p>
+        </CollapsibleIntro>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475569] sm:mt-3">
           <span>Last updated: 6 April 2026</span>
           <span aria-hidden="true">·</span>
           <span>2026/27 UK Tax &amp; NI Rules</span>
@@ -308,7 +311,7 @@ export default function PartTimeSalaryCalculatorPage() {
       </header>
 
       {/* 4. Interactive Calculator above the fold in reserved min-height container */}
-      <section aria-label="Part time salary calculator" className="min-h-[600px]">
+      <section aria-label="Part time salary calculator" className="min-h-[420px] sm:min-h-[560px]">
         <noscript>
           <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-[#92400E]">
             JavaScript is disabled in your browser. Below is a server-rendered illustration for a £30,000 full-time salary at 22.5 hours per week (37.5h full-time), plus complete UK pro rata salary and tax breakdowns further down the page.

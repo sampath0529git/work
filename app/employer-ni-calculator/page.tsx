@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { EmployerNiCalculator } from '@/components/calculators/EmployerNiCalculator';
+import { CollapsibleIntro } from '@/components/shared/CollapsibleIntro';
 import { FaqSection } from '@/components/shared/FaqSection';
 import { RelatedCalculatorsSection } from '@/components/shared/RelatedCalculatorsSection';
 import { KEYWORD_MAP } from '@/data/seo/keywords';
@@ -321,7 +322,7 @@ function DefaultEmployerNiFallback({ result }: { result: EmployerNiPayrollResult
 
 export default function EmployerNiCalculatorPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 lg:px-8">
       <JsonLd
         data={[
           buildWebApplicationSchema({
@@ -335,8 +336,8 @@ export default function EmployerNiCalculatorPage() {
       />
 
       {/* Visible Breadcrumb Trail */}
-      <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-[#475569]">
+      <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569] sm:text-sm">
           {BREADCRUMB_ITEMS.map((item, index) => {
             const isLast = index === BREADCRUMB_ITEMS.length - 1;
             return (
@@ -363,14 +364,14 @@ export default function EmployerNiCalculatorPage() {
       </nav>
 
       {/* Header, Single H1 & Detailed Pre-Calculator UK Guide (>=300 words) */}
-      <header className="mb-8">
-        <p className="text-sm font-semibold text-[#006B4E]">
+      <header className="mb-4 sm:mb-6">
+        <p className="text-xs font-semibold text-[#006B4E] sm:text-sm">
           Last reviewed: 6 April 2026 · UK Tax Year 2026/27 (6 April 2026 – 5 April 2027)
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172033] sm:text-4xl">
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172033] sm:mt-2 sm:text-4xl">
           {spec.h1}
         </h1>
-        <div className="mt-3 max-w-4xl space-y-3 text-base leading-relaxed text-[#475569]">
+        <CollapsibleIntro className="mt-2.5 max-w-4xl text-sm leading-relaxed text-[#475569] sm:mt-3 sm:text-base">
           <p>
             Use this free UK{' '}
             <strong className="font-semibold text-[#172033]">employers NI calculator</strong> to{' '}
@@ -429,11 +430,11 @@ export default function EmployerNiCalculatorPage() {
             </Link>
             .
           </p>
-        </div>
+        </CollapsibleIntro>
       </header>
 
       {/* Interactive Calculator Above the Fold */}
-      <section aria-label="Employers NI calculator" className="mb-12 min-h-[540px]">
+      <section aria-label="Employers NI calculator" className="mb-10 min-h-[420px] sm:mb-12 sm:min-h-[540px]">
         <noscript>
           <div className="mb-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-5 text-sm text-[#172033] backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
             <p className="font-semibold">

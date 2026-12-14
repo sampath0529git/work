@@ -420,7 +420,7 @@ export function Ir35Calculator() {
   return (
     <div className="space-y-4">
       {/* Quick Presets & Browser Privacy Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0]/90 bg-white/80 px-4 py-3 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0]/90 bg-white/80 px-3.5 py-2.5 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[#475569]">Quick rates:</span>
           {PRESETS.map((preset) => (
@@ -428,22 +428,22 @@ export function Ir35Calculator() {
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="min-h-[36px] rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-2.5 py-1 text-xs font-medium text-[#172033] whitespace-nowrap transition-colors hover:border-[#007958] hover:bg-[#ECFDF5] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="min-h-[44px] rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-medium text-[#172033] transition-colors hover:border-[#007958] hover:bg-[#ECFDF5] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {preset.label}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
-            <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-[#007958]" />
-            Calculations run locally in your browser
+            <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#007958]" />
+            <span>Calculations run locally in your browser</span>
           </span>
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#005EB8] whitespace-nowrap backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#005EB8] backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-[#005EB8]"
           >
             {copiedLink ? (
               <>
@@ -464,7 +464,7 @@ export function Ir35Calculator() {
         form={
           <form
             onSubmit={(e) => e.preventDefault()}
-            className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
+            className="space-y-4 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
           >
             <FormHeaderBar onReset={handleReset} />
 
@@ -491,7 +491,7 @@ export function Ir35Calculator() {
                   onChange={setDayRate}
                   error={fieldErrors.dayRate?.[0]}
                 />
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                   <NumberInputField
                     id="ir35-days-week"
                     label="Days / week"
@@ -536,7 +536,7 @@ export function Ir35Calculator() {
                   onChange={setHourlyRate}
                   error={fieldErrors.hourlyRate?.[0]}
                 />
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                   <NumberInputField
                     id="ir35-hours-week"
                     label="Hours / week"

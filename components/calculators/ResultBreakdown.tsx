@@ -39,7 +39,7 @@ export function ResultPanel({
 }: ResultPanelProps) {
   if (emptyMessage) {
     return (
-      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]">
+      <div className="rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6">
         <p className="text-sm font-medium text-[#475569]">{emptyMessage}</p>
       </div>
     );
@@ -48,7 +48,7 @@ export function ResultPanel({
   return (
     <div
       aria-live="polite"
-      className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-6 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7"
+      className="space-y-6 rounded-xl border border-[#E2E8F0]/90 bg-white/82 p-4 backdrop-blur-md shadow-[0_8px_30px_-14px_rgba(23,32,51,0.10),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-7"
     >
       <div>
         <h2 className="text-xl font-bold text-[#172033]">{title}</h2>
@@ -192,11 +192,11 @@ export function TwoColumnCalculatorGrid({
   results: React.ReactNode;
 }) {
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-12">
-      <section aria-label="Calculator inputs" className="lg:col-span-5">
+    <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-12">
+      <section aria-label="Calculator inputs" className="min-w-0 lg:col-span-5">
         {form}
       </section>
-      <section aria-label="Calculation results" className="lg:col-span-7">
+      <section aria-label="Calculation results" className="min-w-0 lg:col-span-7">
         {results}
       </section>
     </div>

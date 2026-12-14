@@ -397,7 +397,7 @@ export function VatCalculator() {
   return (
     <div className="space-y-4">
       {/* Quick Presets & Local Privacy Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0]/90 bg-white/80 px-4 py-3 backdrop-blur-md shadow-[0_4px_18px_-10px_rgba(23,32,51,0.08)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0]/90 bg-white/80 px-3.5 py-2.5 backdrop-blur-md shadow-[0_4px_18px_-10px_rgba(23,32,51,0.08)] sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[#475569]">Quick scenarios:</span>
           {VAT_PRESETS.map((preset) => (
@@ -405,7 +405,7 @@ export function VatCalculator() {
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="min-h-[36px] rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+              className="min-h-[44px] rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#007958] hover:text-[#006B4E] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
             >
               {preset.label}
             </button>
@@ -421,7 +421,7 @@ export function VatCalculator() {
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#172033] transition-colors hover:border-[#005EB8] hover:text-[#005EB8] focus-visible:outline-2 focus-visible:outline-[#005EB8]"
           >
             {copiedLink ? (
               <>
@@ -442,7 +442,7 @@ export function VatCalculator() {
         form={
           <form
             onSubmit={(e) => e.preventDefault()}
-            className="space-y-5 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-6 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)]"
+            className="space-y-5 rounded-xl border border-[#E2E8F0]/90 bg-white/80 p-4 backdrop-blur-md shadow-[0_8px_28px_-14px_rgba(23,32,51,0.09),inset_0_1px_0_0_rgba(255,255,255,0.92)] sm:p-6"
           >
             <FormHeaderBar onReset={handleReset} />
 
@@ -452,7 +452,7 @@ export function VatCalculator() {
               <div
                 role="group"
                 aria-label="VAT calculation mode"
-                className="grid grid-cols-2 gap-1 rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-1"
+                className="grid grid-cols-1 gap-1 rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-1 min-[360px]:grid-cols-2"
               >
                 {[
                   { value: 'standard' as const, label: 'Add / Remove VAT' },
@@ -686,14 +686,14 @@ export function VatCalculator() {
             {/* Bulk / Multi-Item Inputs */}
             {mode === 'bulk' && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-medium text-[#172033]">
                     Invoice / expense lines ({bulkRows.length})
                   </span>
                   <button
                     type="button"
                     onClick={addBulkRow}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-[#007958] bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#006B4E] hover:bg-[#D1FAE5]"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-[#007958] bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#006B4E] hover:bg-[#D1FAE5]"
                   >
                     <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                     <span>Add row</span>
@@ -725,21 +725,21 @@ export function VatCalculator() {
                             value={row.label}
                             onChange={(e) => updateBulkRow(row.id, { label: e.target.value })}
                             placeholder={`Item ${idx + 1}`}
-                            className="h-9 flex-1 rounded-md border border-[#E2E8F0] bg-white px-2.5 text-xs font-medium text-[#172033] focus:border-[#007958] focus:outline-none"
+                            className="min-h-[44px] min-w-0 flex-1 rounded-md border border-[#E2E8F0] bg-white px-2.5 text-xs font-medium text-[#172033] focus:border-[#007958] focus:outline-none"
                           />
                           {bulkRows.length > 1 && (
                             <button
                               type="button"
                               onClick={() => removeBulkRow(row.id)}
                               aria-label={`Remove ${row.label || `Item ${idx + 1}`}`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626]"
+                              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626]"
                             >
                               <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                             </button>
                           )}
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                           <div>
                             <label
                               htmlFor={`${row.id}-amount`}
@@ -755,7 +755,7 @@ export function VatCalculator() {
                               step="0.01"
                               value={row.amount}
                               onChange={(e) => updateBulkRow(row.id, { amount: e.target.value })}
-                              className="mt-1 h-9 w-full rounded-md border border-[#E2E8F0] bg-white px-2 font-mono text-xs text-[#172033]"
+                              className="mt-1 min-h-[44px] w-full rounded-md border border-[#E2E8F0] bg-white px-2.5 font-mono text-xs text-[#172033]"
                             />
                           </div>
                           <div>
@@ -773,7 +773,7 @@ export function VatCalculator() {
                                   operation: e.target.value as VatOperation,
                                 })
                               }
-                              className="mt-1 h-9 w-full rounded-md border border-[#E2E8F0] bg-white px-1.5 text-xs text-[#172033]"
+                              className="mt-1 min-h-[44px] w-full rounded-md border border-[#E2E8F0] bg-white px-2 text-xs text-[#172033]"
                             >
                               <option value="add">Add VAT</option>
                               <option value="remove">Remove VAT</option>
@@ -796,7 +796,7 @@ export function VatCalculator() {
                               onChange={(e) =>
                                 updateBulkRow(row.id, { vatRatePercent: e.target.value })
                               }
-                              className="mt-1 h-9 w-full rounded-md border border-[#E2E8F0] bg-white px-2 font-mono text-xs text-[#172033]"
+                              className="mt-1 min-h-[44px] w-full rounded-md border border-[#E2E8F0] bg-white px-2.5 font-mono text-xs text-[#172033]"
                             />
                           </div>
                         </div>
