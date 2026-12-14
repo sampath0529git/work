@@ -420,6 +420,7 @@ describe('Hourly Wage On-Page SEO & Strict 4-Question FAQ Compliance', () => {
     ).map((m) => m[1]);
 
     expect(questionMatches).toEqual(REQUIRED_FOUR_QUESTIONS);
-    expect(registryContent.faqs.map((f) => f.question)).toEqual(REQUIRED_FOUR_QUESTIONS);
+    expect(registryContent).toBeDefined();
+    expect(registryContent?.faqs.map((f) => f.question)).toEqual(REQUIRED_FOUR_QUESTIONS);
   });
 });
